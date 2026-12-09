@@ -1,0 +1,18 @@
+# Local environment
+.venv/
+
+# Reference clones (read-only upstream bases)
+refs/
+
+# Generated artifacts (replays, checkpoints, logs)
+artifacts/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# macOS
+.DS_Store
