@@ -1,11 +1,29 @@
-# Local environment
+# Local environment — never commit venvs or machine state
 .venv/
+venv/
+.env
+.env.*
+!.env.example
 
-# Reference clones (read-only upstream bases)
+# Reference clones (read-only upstream bases, see README "Optional references")
 refs/
 
-# Generated artifacts (replays, checkpoints, logs)
+# Generated artifacts: replays, checkpoints, datasets, logs, APKs (tens of GB)
 artifacts/
+
+# Secrets & signing material — hard deny, defense in depth
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+debug.keystore
+
+# Trained weights are published via GitHub Releases, not in-tree
+*.pt
+*.pth
+*.ckpt
+*.safetensors
 
 # Python
 __pycache__/
@@ -13,6 +31,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+*.egg-info/
+build/
+dist/
 
-# macOS
+# OS / editor noise
 .DS_Store
+.idea/
+.vscode/

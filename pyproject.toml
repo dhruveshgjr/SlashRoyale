@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "slashroyale"
+version = "0.1.0"
+description = "Classic 2.6 Hog Cycle imitation learning + PPO on RoyaleGym, with FirstLight_CR bridge and RoyaleBot live play"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Dhruvesh Gujar", username = "dhruveshgjr" }]
+keywords = ["clash-royale", "reinforcement-learning", "imitation-learning", "ppo", "behavior-cloning"]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+]
+
+# Tested-good stack (see docs/AUDIT.md). The Royale* packages interlock, so
+# they are pinned together; torch is floored rather than pinned because its
+# wheel choice depends on platform/accelerator.
+dependencies = [
+    "royalegym==0.1.36",
+    "royalesim==0.1.68",
+    "royalelearn==0.5.27",
+    "royaleimitate==0.2.18",
+    "royaleviser==0.1.2",
+    "torch>=2.2",
+    "numpy>=1.26",
+    "gymnasium>=1.0",
+    "msgpack",
+    "pyyaml",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+live = ["royalebot>=0.1.0", "pillow", "imageio-ffmpeg"]
+firstlight = ["orjson", "zstandard", "sc-compression"]
+replay-crawl = ["polars", "huggingface-hub", "httpx"]
+
+[project.urls]
+Homepage = "https://github.com/dhruveshgjr/SlashRoyale"
+Repository = "https://github.com/dhruveshgjr/SlashRoyale"
+Issues = "https://github.com/dhruveshgjr/SlashRoyale/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hog26"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"

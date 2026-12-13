@@ -1,6 +1,6 @@
 # Slash_royale — environment + compatibility audit
 
-Date: 2026-12-09. Workspace: `/Users/dhruveshgujar/Desktop/Slash_royale`.
+Date: 2026-12-09. Workspace: the SlashRoyale repository root.
 No training run was started. Reference clones are read-only under `refs/` (gitignored).
 
 ## 1. Environment
