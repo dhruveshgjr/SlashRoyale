@@ -20,7 +20,7 @@ uv run python scripts/smoke_test.py
   `*.keystore`, `*.pem`, …) is load-bearing; don't weaken it.
 - **No personal machine state in code**: no absolute home paths, no device
   serials, no usernames. Use env vars (`ANDROID_SERIAL`, `ADB_BIN`, …) or
-  repo-relative paths — see `hog26/recording/start_mirror.sh` for the pattern.
+  repo-relative paths.
 - **Deck changes go through `hog26/deck.py`** — it is the single contract
   between the scanner, simulator, trainers, and live bot. Update
   `tests/test_deck.py` in the same PR.

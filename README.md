@@ -107,7 +107,7 @@ The exact 2-Evo environment used for training/eval/live
 ```
 hog26/        The codebase: deck/env contracts, BC dataset+trainers,
               PPO trainers, decoders (sampled/sharp/factorized),
-              evaluators, FirstLight bridge, live player, recording rig
+              evaluators, FirstLight bridge, live player, standalone video editor
 scripts/      check_env.py · smoke_test.py · bench_throughput.py · bench_torch.py
 tests/        fast unit tests (no simulator/torch needed)
 docs/         AUDIT.md (env/compat audit) · PROGRESS.md (cycle log) · STAGE3_PLAN.md
