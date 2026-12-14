@@ -78,7 +78,8 @@ from native_runner.training.v4.learning import (  # noqa: E402
 from native_runner.training.v4.model import ShadowCandidateLegality  # noqa: E402
 from native_runner.training.v4.policy_session import load_policy_v4  # noqa: E402
 from native_runner.training.v4.tensors import (  # noqa: E402
-    GATE_ACT, PolicyContextV4, RecurrentPolicyStateV4, concatenate_padded_tensor_records,
+    GATE_ACT, EncodedObservationV4, PolicyContextV4, RecurrentPolicyStateV4,
+    concatenate_padded_tensor_records,
 )
 
 try:
@@ -571,12 +572,32 @@ class BatchedPolicy:
 
     def __init__(self, model, *, device: str, mode: str, gate_bias: float = 1.5,
                  capture: bool = False, anchor_model=None, bf16_nograd: bool = False,
-                 anchor_bf16: bool = False, cpu_decode: bool = True) -> None:
+                 anchor_bf16: bool = False, cpu_decode: bool = True,
+                 anchor_shared: bool = False, cache_encoded: bool = False,
+                 trunk_dtype: str | None = None) -> None:
+        if anchor_shared and anchor_model is None:
+            raise ValueError("anchor_shared requires anchor_model")
+        if anchor_shared and bf16_nograd:
+            raise ValueError("anchor_shared requires the fp32 learner forward "
+                             "(bf16_nograd would diverge from the fp32 anchor replay)")
         self.model = model
         self.device = torch.device(device)
         self.mode = mode
         self.gate_bias = float(gate_bias)
         self.capture = capture
+        # Stage-1 speedup (frozen trunk): anchor_shared computes the frozen
+        # v80 anchor's policy context from the LEARNER's encoded observation
+        # + recurrent hidden (identical trunk/LSTM weights) with only the
+        # anchor's head params — one trunk pass per tick serves both.
+        # cache_encoded stores the detached encoded summaries/memories +
+        # recurrent next state per capture for heads-only PPO epochs.
+        self.anchor_shared = bool(anchor_shared)
+        self.cache_encoded = bool(cache_encoded)
+        # Trunk-only autocast (frozen encoder/LSTM pass); policy context is
+        # recomputed fp32 outside autocast so all heads stay fp32.
+        if trunk_dtype not in (None, "bf16", "fp16"):
+            raise ValueError(f"trunk_dtype must be None/'bf16'/'fp16', got {trunk_dtype!r}")
+        self.trunk_dtype = trunk_dtype
         # Smoke4: optional frozen-anchor capture on the SAME concatenated
         # batch (per-lane anchor recurrent states), bf16 autocast for
         # no-grad forwards (opponents), and bulk-CPU decode/record.
@@ -622,10 +643,27 @@ class BatchedPolicy:
         model = self.model
         _bf16_ctx = (torch.autocast("mps", dtype=torch.bfloat16)
                      if self.bf16_nograd and self.device.type == "mps" else contextlib.nullcontext())
-        ag_cpu = ac_cpu = agm_cpu = acm_cpu = None
+        _trunk_active = bool(self.trunk_dtype and not self.bf16_nograd
+                             and self.device.type == "mps")
+        _trunk_ctx = (torch.autocast("mps", dtype=(torch.bfloat16 if self.trunk_dtype == "bf16"
+                                                   else torch.float16))
+                      if _trunk_active else contextlib.nullcontext())
+        ag_cpu = ac_cpu = agm_cpu = acm_cpu = at_cpu = acont_cpu = None
         with torch.no_grad():
-            with _bf16_ctx:
+            with _trunk_ctx:
                 ctx = model.forward(batch, state, episode_start=ep_start, validate=False)
+            if _trunk_active:
+                _ef = {}
+                for _fn in ("scene_state", "token_memory", "token_mask",
+                            "own_card_memory", "group_memory", "child_memory",
+                            "spatial_memory", "spatial_summary", "scalar_summary",
+                            "event_summary", "previous_action_summary",
+                            "candidate_memory", "candidate_summary"):
+                    _ft = getattr(ctx.encoded, _fn)
+                    _ef[_fn] = _ft.float() if _ft.is_floating_point() else _ft
+                ctx = model._policy_context(EncodedObservationV4(**_ef),
+                                            ctx.next_state.hidden, ctx.next_state.cell)
+            with _bf16_ctx:
                 cap_gate = cap_cand = None
                 if self.capture:
                     # Rollout-policy head logits (fp16 cache for epoch KL audit;
@@ -646,7 +684,33 @@ class BatchedPolicy:
                         gate_temperature=1.0, action_temperature=1.0, continue_temperature=1.0,
                         validate=False, preselected_gate=preselected,
                     )
-            if self.anchor_model is not None:
+            if self.anchor_shared and self.anchor_model is not None:
+                # Frozen-trunk shared pass: anchor policy context from the
+                # learner's encoded obs + next hidden, anchor heads only.
+                # Also evaluates the learner's selected actions under the
+                # anchor (target/continue components) for the k3 terms.
+                _at0 = time.perf_counter()
+                actx = self.anchor_model._policy_context(
+                    ctx.encoded, ctx.next_state.hidden, ctx.next_state.cell)
+                ag_t, ac_t = policy_head_logits(self.anchor_model, actx)
+                agm_t, acm_t = legality_masks(self.anchor_model, batch)
+                aev = self.anchor_model._evaluate_sparse_forced_actions(
+                    batch, actx, output.actions,
+                    gate_temperature=float(self.anchor_model.ppo_gate_temperature),
+                    action_temperature=float(self.anchor_model.ppo_action_temperature),
+                    continue_temperature=float(self.anchor_model.ppo_continue_temperature),
+                    validate=False, return_components=True)
+                _acomp = aev[2]
+                ag_cpu = ag_t.half().cpu()
+                ac_cpu = ac_t.half().cpu()
+                agm_cpu = agm_t.cpu()
+                acm_cpu = acm_t.cpu()
+                at_cpu = _acomp.target_log_prob.reshape(len(lane_ids), -1).sum(dim=-1).detach().cpu().float()
+                acont_cpu = _acomp.continue_log_prob.reshape(len(lane_ids)).detach().cpu().float()
+                if self.profile is not None:
+                    _k = f"{self.profile_prefix}_anchor_forward"
+                    self.profile[_k] = self.profile.get(_k, 0.0) + (time.perf_counter() - _at0)
+            elif self.anchor_model is not None:
                 # Smoke4: frozen-v80 anchor logits on the SAME batch tensor,
                 # advancing a per-lane anchor recurrent state. Replaces the
                 # separate post-rollout replay (re-tensorize + transfers).
@@ -722,6 +786,25 @@ class BatchedPolicy:
             play = bridge._actions_to_play(frame, team, [a.to_dict() for a in decoded.actions])
             cap = None
             if self.capture:
+                _act_j = bool(int(_gate_l[j]) == GATE_ACT)
+                enc_row = None
+                if self.cache_encoded:
+                    _e = ctx.encoded
+                    enc_row = {
+                        "scene_state": _e.scene_state[j:j + 1].detach().float().cpu().clone(),
+                        "spatial_summary": _e.spatial_summary[j:j + 1].detach().float().cpu().clone(),
+                        "scalar_summary": _e.scalar_summary[j:j + 1].detach().float().cpu().clone(),
+                        "event_summary": _e.event_summary[j:j + 1].detach().float().cpu().clone(),
+                        "candidate_summary": _e.candidate_summary[j:j + 1].detach().float().cpu().clone(),
+                        "token_mask": _e.token_mask[j:j + 1].detach().cpu().clone(),
+                        "token_memory": _e.token_memory[j:j + 1].detach().half().cpu().clone(),
+                        "candidate_memory": _e.candidate_memory[j:j + 1].detach().half().cpu().clone(),
+                        # Sparse ACT decode only: WAIT rows never read the
+                        # spatial map, so cache it only for ACT captures.
+                        "spatial_memory": (_e.spatial_memory[j:j + 1].detach().half().cpu().clone()
+                                           if _act_j else None),
+                        "spatial_shape": tuple(int(_s) for _s in _e.spatial_memory.shape[1:]),
+                    }
                 cap = {
                     "batch": batches[j].detach(),
                     "actions": (actions_cpu.index_select(torch.tensor([j])) if self.cpu_decode
@@ -737,13 +820,18 @@ class BatchedPolicy:
                         cell=cell[j:j + 1].detach().clone()),
                     "episode_start": bool(_ep_l[j]),
                     "tick": int(frame.tick),
-                    "act": bool(int(_gate_l[j]) == GATE_ACT),
+                    "act": _act_j,
+                    "encoded": enc_row,
+                    "hidden_next": output.next_state.hidden[j:j + 1].detach().float().cpu().clone(),
+                    "cell_next": output.next_state.cell[j:j + 1].detach().float().cpu().clone(),
                     "gate_logits": cap_gate[j].half().cpu() if cap_gate is not None else None,
                     "cand_logits": cap_cand[j].half().cpu() if cap_cand is not None else None,
                     "anchor_gate": ag_cpu[j].clone() if ag_cpu is not None else None,
                     "anchor_cand": ac_cpu[j].clone() if ac_cpu is not None else None,
                     "anchor_gate_mask": agm_cpu[j].clone() if agm_cpu is not None else None,
                     "anchor_cand_mask": acm_cpu[j].clone() if acm_cpu is not None else None,
+                    "anchor_target_logp": float(at_cpu[j]) if at_cpu is not None else None,
+                    "anchor_continue_logp": float(acont_cpu[j]) if acont_cpu is not None else None,
                 }
             out[lane] = (play, cap)
         if self.profile is not None:
@@ -916,6 +1004,78 @@ def _eval_chunk_dev_with_logits(model, obs_d, acts, ep_start, init_state, device
         value=context.value.reshape(T, B),
         components=evaluated[2] if len(evaluated) > 2 else None,
         final_state=RecurrentPolicyStateV4(hidden=final_hidden[0], cell=final_cell[0]),
+    )
+    return ev, gate_logits, cand_logits
+
+
+_ENC_MEM_FIELDS = ("token_memory", "spatial_memory", "candidate_memory")
+
+
+def _encoded_from_captures(traj_slice, device) -> EncodedObservationV4:
+    """Rebuild one chunk's EncodedObservationV4 from per-step capture rows.
+
+    Summaries stay fp32; token/candidate/spatial memories were cached fp16
+    (max logit deviation ~1e-6 on real batches). Fields the heads never read
+    after encode (own_card/group/child_memory, previous_action_summary —
+    the latter only feeds the frozen LSTM core, whose output hidden is
+    cached per step) are empty placeholders. WAIT-row spatial maps are
+    zero-filled: the sparse ACT decoder indexes only ACT rows.
+    """
+    rows = len(traj_slice)
+    fields: dict[str, torch.Tensor] = {}
+    for name in ("scene_state", "spatial_summary", "scalar_summary",
+                 "event_summary", "candidate_summary", "token_mask"):
+        fields[name] = torch.cat(
+            [t["encoded"][name] for t in traj_slice], 0).to(device)
+    fields["token_memory"] = torch.cat(
+        [t["encoded"]["token_memory"] for t in traj_slice], 0).to(device).float()
+    fields["candidate_memory"] = torch.cat(
+        [t["encoded"]["candidate_memory"] for t in traj_slice], 0).to(device).float()
+    sp_parts = []
+    for t in traj_slice:
+        sp = t["encoded"]["spatial_memory"]
+        if sp is None:
+            sp = torch.zeros((1,) + tuple(t["encoded"]["spatial_shape"]),
+                             dtype=torch.float16)
+        sp_parts.append(sp)
+    fields["spatial_memory"] = torch.cat(sp_parts, 0).to(device).float()
+    for name in ("own_card_memory", "group_memory", "child_memory",
+                 "previous_action_summary"):
+        fields[name] = torch.empty((rows, 0), device=device)
+    return EncodedObservationV4(**fields)
+
+
+def _eval_chunk_cached_with_logits(model, obs_d, acts, traj_slice, device):
+    """Heads-only twin of ``_eval_chunk_dev_with_logits`` for frozen-trunk
+    PPO epochs: identical math (policy context from cached encoded +
+    cached recurrent hidden, dense head logits, sparse forced-action
+    evaluation) with NO trunk re-encode and NO LSTM/graph through the
+    frozen 12.8M trunk. Chunk rows are B=1 per capture (ppo_update4
+    narrow_batch), so hidden rows align 1:1 with traj_slice."""
+    T = len(traj_slice)
+    B = int(obs_d[0].match_scalars.shape[0])
+    if B != 1:
+        raise ValueError(f"cached chunk eval expects B=1 rows, got B={B}")
+    acts_d = tuple(a.to(device) if hasattr(a, "to") else a for a in acts)
+    flat_obs = concatenate_padded_tensor_records(tuple(obs_d))
+    flat_actions = concatenate_padded_tensor_records(tuple(acts_d))
+    encoded = _encoded_from_captures(traj_slice, device)
+    hidden = torch.cat([t["hidden_next"] for t in traj_slice], 0).to(device)
+    cell = torch.cat([t["cell_next"] for t in traj_slice], 0).to(device)
+    context = model._policy_context(encoded, hidden, torch.zeros_like(hidden))
+    gate_logits, cand_logits = policy_head_logits(model, context)
+    evaluated = model._evaluate_sparse_forced_actions(
+        flat_obs, context, flat_actions,
+        gate_temperature=float(model.ppo_gate_temperature),
+        action_temperature=float(model.ppo_action_temperature),
+        continue_temperature=float(model.ppo_continue_temperature),
+        validate=False, return_components=True)
+    ev = types.SimpleNamespace(
+        log_prob=evaluated[0].reshape(T, B),
+        entropy=evaluated[1].reshape(T, B),
+        value=context.value.reshape(T, B),
+        components=evaluated[2] if len(evaluated) > 2 else None,
+        final_state=RecurrentPolicyStateV4(hidden=hidden[-B:], cell=cell[-B:]),
     )
     return ev, gate_logits, cand_logits
 
@@ -2135,7 +2295,8 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                 kl_coef_continue: float | None = None,
                 normalize_adv: bool = False, max_epochs: int = 2,
                 step_gate_limit: float = 0.012, step_cand_limit: float = 0.008,
-                step_hard_limit: float = 0.025, gamma: float = 0.9997, lam: float = 0.98) -> dict:
+                step_hard_limit: float = 0.025, gamma: float = 0.9997, lam: float = 0.98,
+                use_cached_trunk: bool = False, profile_out: dict | None = None) -> dict:
     """Smoke4 PPO: split anchor-KL vs per-update step-KL (no 0.015 freeze).
 
     - Anchor KL(pi_rollout || pi_v80) from rollout-captured logits vs the
@@ -2169,8 +2330,13 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
             terminated[-1, 0] = True
         elif ep["trunc"] or not ep["term"]:
             truncated[-1, 0] = True
+        # GAE discounts per CAPTURE (per decision step). Lanes recorded at
+        # 10-tick decisions (500ms) must discount gamma^2 per step to match
+        # the per-tick rate of 5-tick (250ms) lanes; 250ms lanes are exact.
+        _gdms = float(ep.get("decision_ms", 250) or 250)
+        _gamma_ep = gamma ** (_gdms / 250.0)
         adv, ret = generalized_advantage_estimate(
-            rewards, values, next_values, terminated, truncated, gamma=gamma, gae_lambda=lam)
+            rewards, values, next_values, terminated, truncated, gamma=_gamma_ep, gae_lambda=lam)
         prepared.append((ep_idx, ep, adv.reshape(-1), ret.reshape(-1)))
     if not prepared:
         return {"error": "no prepared episodes"}
@@ -2246,12 +2412,23 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                 init_state = traj[start]["state_pre"]
                 concat = concatenate_padded_tensor_records(tuple(obs)).to(device)
                 obs_d = tuple(concat.narrow_batch(i, 1) for i in range(clen))
-                if warmup:
+                _cached = (use_cached_trunk and traj[start].get("encoded") is not None
+                           and all(t.get("encoded") is not None for t in traj[sl]))
+                _pt0 = time.perf_counter() if profile_out is not None else 0.0
+                if _cached:
+                    ev, g_logits, c_logits = _eval_chunk_cached_with_logits(
+                        model, obs_d, acts, traj[sl], device)
+                    if warmup:
+                        g_logits = c_logits = None
+                elif warmup:
                     ev = _eval_chunk_dev(model, obs_d, acts, ep_start, init_state, device)
                     g_logits = c_logits = None
                 else:
                     ev, g_logits, c_logits = _eval_chunk_dev_with_logits(
                         model, obs_d, acts, ep_start, init_state, device)
+                if profile_out is not None:
+                    profile_out["ppo_heads_s"] = profile_out.get("ppo_heads_s", 0.0) \
+                        + (time.perf_counter() - _pt0)
                 new_logp = ev.log_prob.reshape(-1)
                 new_val = ev.value.reshape(-1)
                 old_logp = old_logp_all[sl].to(device)
@@ -2350,7 +2527,11 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                     if bool(act_mask.any()):
                         st["c_sum"] += float(a_ckl[act_mask].sum().cpu())
                         st["c_rows"] += int(act_mask.sum().cpu())
+                _pt0 = time.perf_counter() if profile_out is not None else 0.0
                 (loss * w).backward()
+                if profile_out is not None:
+                    profile_out["ppo_heads_s"] = profile_out.get("ppo_heads_s", 0.0) \
+                        + (time.perf_counter() - _pt0)
                 st["losses"].append(float(loss.detach().cpu()))
                 st["steps"] += clen
                 st["chunks"] += 1
@@ -3142,7 +3323,10 @@ def _episode_adv_mean_centered(ep, gamma: float = 0.9997, lam: float = 0.98):
 
 def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, capture: bool,
                     opp_models: dict, specs: list[dict], device: str,
-                    decision_ms: int, max_steps: int):
+                    decision_ms: int, max_steps: int, anchor_model=None,
+                    anchor_shared: bool = False, cache_encoded: bool = False,
+                    profile: dict | None = None, trunk_dtype: str | None = None,
+                    opp_bf16: bool = False):
     """Lockstep batched games (smoke4 loop generalized). specs: dicts with
     policy_key (into opp_models), deck_pair [seat0_deck, seat1_deck], seat
     (agent seat), seed, plus arbitrary tags copied to the returned lanes."""
@@ -3151,15 +3335,22 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
     from hog26.arena import EVO_CARDS_26
 
     agent_policy = BatchedPolicy(agent_model, device=device, mode=agent_mode,
-                                 gate_bias=agent_gate_bias, capture=capture)
-    groups = {k: BatchedPolicy(m, device=device, mode="argmax", gate_bias=1.5)
+                                 gate_bias=agent_gate_bias, capture=capture,
+                                 anchor_model=anchor_model, anchor_shared=anchor_shared,
+                                 cache_encoded=cache_encoded, trunk_dtype=trunk_dtype)
+    if profile is not None:
+        for _k in ("sim_step_s", "bridge_obs_s", "mps_fwd_s", "ppo_heads_s"):
+            profile.setdefault(_k, 0.0)
+    groups = {k: BatchedPolicy(m, device=device, mode="argmax", gate_bias=1.5,
+                                bf16_nograd=opp_bf16)
               for k, m in opp_models.items()}
     lanes: list[dict] = []
     for li, spec in enumerate(specs):
         pair = spec["deck_pair"]
         evolved = tuple(c for c in EVO_CARDS_26 if c in pair[0] and c in pair[1])
         env = make_env(deck=pair, evolved=evolved,
-                       command_delay_ticks=20, decision_ms=decision_ms)
+                       command_delay_ticks=20,
+                       decision_ms=int(spec.get("decision_ms", decision_ms)))
         env.reset(seed=int(spec["seed"]))
         seat = int(spec["seat"])
         op_seat = 1 - seat
@@ -3168,8 +3359,11 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
                              gate_bias=1.5, device=device)
         af = state_to_frame(env, env.battle_state, seat)
         of = state_to_frame(env, env.battle_state, op_seat)
+        _pt0 = time.perf_counter() if profile is not None else 0.0
         aobs = bridge_prepare_obs(ab, af, seat)
         oobs = bridge_prepare_obs(ob, of, op_seat)
+        if profile is not None:
+            profile["bridge_obs_s"] += time.perf_counter() - _pt0
         if aobs is None or oobs is None:
             env.close(); ab.close(); ob.close()
             raise RuntimeError("invalid initial sim frame")
@@ -3189,10 +3383,13 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
         for li2, lane in enumerate(lanes):
             if not lane["alive"]:
                 continue
+            _pt0 = time.perf_counter() if profile is not None else 0.0
             af = state_to_frame(lane["env"], lane["env"].battle_state, lane["seat"])
             of = state_to_frame(lane["env"], lane["env"].battle_state, lane["op_seat"])
             aobs = bridge_prepare_obs(lane["ab"], af, lane["seat"])
             oobs = bridge_prepare_obs(lane["ob"], of, lane["op_seat"])
+            if profile is not None:
+                profile["bridge_obs_s"] += time.perf_counter() - _pt0
             if lane["ab"]._queued:
                 lane["_queued_agent"] = lane["ab"]._pop_queued(af, lane["seat"])
             elif aobs is not None:
@@ -3202,8 +3399,12 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
             elif oobs is not None:
                 opp_items_by_group.setdefault(lane["policy_key"], []).append(
                     (li2, of, lane["op_seat"], oobs))
+        _pt0 = time.perf_counter() if profile is not None else 0.0
         ares = agent_policy.decide(agent_items) if agent_items else {}
         oresp = {k: groups[k].decide(v) for k, v in opp_items_by_group.items()}
+        if profile is not None:
+            profile["mps_fwd_s"] += time.perf_counter() - _pt0
+        _jobs = []
         for li2, lane in enumerate(lanes):
             if not lane["alive"]:
                 continue
@@ -3224,8 +3425,16 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
             if op_play is not None:
                 lane["oplays"][str(op_play.card)] += 1
                 lane["ob"].sent(True, op_play)
-            _obs, _r, td, trd, _info = lane["env"].step(
-                {lane["agent_name"]: a_act, lane["opp_name"]: o_act})
+            _jobs.append((lane, a_act, o_act, cap))
+        # Serial lane stepping (benchmarked ThreadPoolExecutor variant was
+        # not faster: sim_step_s is ~1% of rollout; see bench report).
+        _pt0 = time.perf_counter() if profile is not None else 0.0
+        _results = [lane["env"].step({lane["agent_name"]: a_act,
+                                       lane["opp_name"]: o_act})
+                    for (lane, a_act, o_act, _cap) in _jobs]
+        if profile is not None:
+            profile["sim_step_s"] += time.perf_counter() - _pt0
+        for (lane, _a_act, _o_act, cap), (_obs, _r, td, trd, _info) in zip(_jobs, _results):
             lane["steps"] += 1
             lane["term"] = bool(td[lane["agent_name"]])
             lane["trunc"] = bool(trd[lane["agent_name"]])

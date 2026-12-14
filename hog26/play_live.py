@@ -26,6 +26,11 @@ wrapper:
 * ``--auto-reconnect`` (enabled by default; disable with ``--no-auto-reconnect``) catches
   post-match ``connection ended`` / socket drops, waits cleanly for Null's Royale to reopen on
   the phone, and re-attaches without restarting the command.
+* ``--auto-requeue`` (off by default) plays match after match until ``Ctrl+C``: a background
+  worker (``hog26.auto_requeue``, strict ``adb -P 5039``) taps color-calibrated
+  post-match/conformation/Battle buttons ONLY while out of battle. Calibrate once with
+  ``python -m hog26.auto_requeue --calibrate``. ``--max-games N`` stops after N games
+  (``0`` = unlimited).
 
 Run from the repository root::
 
@@ -56,6 +61,16 @@ RECONNECT_POLL_SECONDS = 1.5
 
 class _PermanentLinkError(RuntimeError):
     """Non-transient link refusal (official app, unprepared APK, or link problem)."""
+
+
+class _MaxGamesReached(RuntimeError):
+    """--max-games reached: unwind the session loop and exit cleanly (rc=0)."""
+
+
+def _session_line(session: dict, max_games: int) -> str:
+    cap = str(max_games) if max_games else "inf"
+    return (f"[session] {session['w']}W-{session['l']}L-{session['d']}D "
+            f"({session['games']}/{cap} games)")
 
 
 def _auto_adb() -> None:
@@ -171,7 +186,8 @@ def _make_bridge(bot: str, team, gate_bias=None, sample=None):
     return Bridge(bot, team=team, greedy=False)
 
 
-def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame_bytes, recorder=None) -> None:
+def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame_bytes, recorder=None,
+                  battle_start_cb=None, battle_over_cb=None) -> None:
     """Run one connected game-link session until disconnect or BridgeError."""
     next_id, waiting_for = 1, None
     inflight: dict[int, object] = {}
@@ -208,6 +224,8 @@ def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame
                 in_battle, sent, made = True, 0, 0
                 inflight.clear()
                 print(f"battle at tick {frame.tick}", flush=True)
+                if battle_start_cb is not None:
+                    battle_start_cb()
             play = bridge.step(frame)
             if frame.game_over and in_battle:
                 in_battle = False
@@ -220,6 +238,8 @@ def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame
                     f"battle over: winner {winner}, crowns {list(frame.crowns)}; {made}/{sent} plays made",
                     flush=True,
                 )
+                if battle_over_cb is not None:
+                    battle_over_cb(winner)  # may raise _MaxGamesReached (unwinds cleanly)
                 continue
             if play is None:
                 continue
@@ -274,6 +294,43 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
 
         publisher = Publisher()
 
+    # --- auto-requeue (off by default; existing behaviour unchanged) ---
+    auto_requeue = bool(getattr(args, "auto_requeue", False))
+    max_games = int(getattr(args, "max_games", 0) or 0)
+    session = {"w": 0, "l": 0, "d": 0, "games": 0}
+    requeue_worker = None
+    if auto_requeue and args.dry_run:
+        print("play_live: --auto-requeue disabled under --dry-run (no real taps).", flush=True)
+        auto_requeue = False
+    if auto_requeue:
+        from hog26.auto_requeue import RequeueWorker, load_profile
+
+        profile = load_profile(getattr(args, "requeue_profile", None))
+        serial = getattr(args, "serial", None) or getattr(device, "serial", None)
+        requeue_worker = RequeueWorker(
+            profile["buttons"], serial=serial,
+            requeue_delay=float(getattr(args, "requeue_delay", 3.0) or 0.0),
+        )
+        calibrated = sorted(n for n, b in profile["buttons"].items() if b.get("rgb") is not None)
+        print(f"play_live: auto-requeue ON (profile={getattr(args, 'requeue_profile', None)}, "
+              f"calibrated={calibrated or 'none — run --calibrate'}); "
+              "plays match after match until Ctrl+C.", flush=True)
+        requeue_worker.start()
+
+    def _on_battle_start() -> None:
+        if requeue_worker is not None:
+            requeue_worker.set_in_battle(True)
+
+    def _on_battle_over(winner: str) -> None:
+        if requeue_worker is not None:
+            requeue_worker.set_in_battle(False)
+        session["games"] += 1
+        session["w" if winner == "us" else "l" if winner == "them" else "d"] += 1
+        if auto_requeue or max_games > 0:
+            print(_session_line(session, max_games), flush=True)
+        if max_games > 0 and session["games"] >= max_games:
+            raise _MaxGamesReached()
+
     mode = "Dry run: plays are shown, not made." if args.dry_run else "Plays are made."
     attempt = 0
     waiting_logged = False
@@ -308,7 +365,13 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
                     decode_frame=decode_frame,
                     frame_bytes=frame_bytes,
                     recorder=recorder,
+                    battle_start_cb=_on_battle_start,
+                    battle_over_cb=_on_battle_over,
                 )
+            except _MaxGamesReached:
+                print(f"play_live: --max-games {max_games} reached.", flush=True)
+                print(_session_line(session, max_games), flush=True)
+                return 0
             except BridgeError as e:
                 print(f"royalebot-play: {e}", file=sys.stderr)
                 return 1
@@ -322,8 +385,13 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
             time.sleep(RECONNECT_POLL_SECONDS)
     except KeyboardInterrupt:
         print("\nplay_live: stopped by user.", flush=True)
+        if session["games"] or auto_requeue or max_games > 0:
+            print(_session_line(session, max_games), flush=True)
         return 0
     finally:
+        if requeue_worker is not None:
+            requeue_worker.stop()
+            requeue_worker.join(timeout=3.0)
         device.remove_forward(LINK_PORT)
         if publisher is not None:
             publisher.close()
@@ -366,6 +434,15 @@ def main(argv: list[str] | None = None) -> int:
         default=True,
         help="wait for Null's Royale to reopen and re-attach after disconnect (default: enabled)",
     )
+    parser.add_argument("--auto-requeue", action="store_true",
+                        help="play match after match: ADB worker taps calibrated buttons "
+                             "while out of battle until Ctrl+C (default: off)")
+    parser.add_argument("--requeue-profile", default="artifacts/requeue_profile.json",
+                        help="auto-requeue calibration profile (default: %(default)s)")
+    parser.add_argument("--max-games", type=int, default=0,
+                        help="stop after N games (default: 0 = unlimited until Ctrl+C)")
+    parser.add_argument("--requeue-delay", type=float, default=3.0,
+                        help="seconds to wait after battle over before polling buttons (default: %(default)s)")
     args = parser.parse_args(argv)
 
     _auto_adb()
@@ -406,6 +483,9 @@ def main(argv: list[str] | None = None) -> int:
 
     from royalebot.play import main as play_main
 
+    if args.auto_requeue or args.max_games > 0:
+        print("play_live: --auto-requeue/--max-games need the reconnect loop; "
+              "ignored with --no-auto-reconnect.", file=sys.stderr)
     passthrough = ["--bot", args.bot]
     if args.serial:
         passthrough += ["--serial", args.serial]

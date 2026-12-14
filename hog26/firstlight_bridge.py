@@ -243,6 +243,12 @@ FORM_ALIASES: dict[str, str] = {
     # the base troop (exact native Evo/Hero gids, where the FL catalog has
     # them, still win via _form_candidates exact-first ordering).
     "ElectroWizardHero": "ElectroWizard",
+    # Hero Ice Wizard (u75 live M11): FloatingCube is the hero's attached
+    # display cube (SpawnAttach, follows parent, same HP, no attack/target);
+    # IceCube is the ability's immobile ground cube (NO_MOVE/NO_ATTACK,
+    # 5s life, targetable occluder) -> stationary Cannon building proxy.
+    "IceWizardHeroFloatingCube": "IceWizard",
+    "IceWizardHero_IceCube": "Cannon",
     "Witch_EV1_Healing_Skeleton": "Skeleton",
     "Witch_EV1_Skeleton_Interval": "Skeleton",
     # Phase-2 hotfix (t4 Match 2): Evo RageBarbarian death ghost is a
