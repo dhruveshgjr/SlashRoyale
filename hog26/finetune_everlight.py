@@ -524,6 +524,7 @@ OVERTIME_SECONDS = 120.0
 # 15s headroom prevents artificial truncation of full-duration tiebreaker games.
 TIEBREAKER_HEADROOM_SECONDS = 15.0
 DEFAULT_MAX_SIM_SECONDS = REGULATION_SECONDS + OVERTIME_SECONDS + TIEBREAKER_HEADROOM_SECONDS
+SIM_TICK_MS = 50.0
 
 
 def max_steps_for_cadence(
@@ -538,9 +539,9 @@ def max_steps_for_cadence(
 def scale_gae_params(
     gamma_base: float, lambda_base: float, decision_ms: int | float
 ) -> tuple[float, float]:
-    """Scale GAE discount and trace decay consistently with decision cadence."""
-    if float(decision_ms) <= 0.0:
-        raise ValueError(f"decision_ms must be positive, got {decision_ms}")
+    """Scale GAE discount and trace decay consistently with elapsed duration."""
+    if float(decision_ms) < 0.0:
+        raise ValueError(f"decision_ms must be non-negative, got {decision_ms}")
     scale = float(decision_ms) / 250.0
     return float(gamma_base) ** scale, float(lambda_base) ** scale
 
@@ -956,6 +957,36 @@ def tower_diff(state, seat: int) -> float:
     return float(me - op)
 
 
+def compute_terminal_outcome(state, seat: int) -> dict:
+    """Explicit three-way terminal outcome: win (1, +1.0), loss (0, -1.0), draw (-1, 0.0)."""
+    cm = int(state.players[seat].crowns)
+    co = int(state.players[1 - seat].crowns)
+    winner = int(getattr(state, "winner", -1))
+    if winner == seat:
+        won = 1
+        outcome = "win"
+        base_reward = 1.0
+    elif winner == 1 - seat:
+        won = 0
+        outcome = "loss"
+        base_reward = -1.0
+    else:
+        # Simultaneous tiebreaker / draw (royalesim sets winner == 2).
+        won = -1
+        outcome = "draw"
+        base_reward = 0.0
+    tiebreak = tower_diff(state, seat) / 20000.0 + 0.3 * (cm - co)
+    return {
+        "won": won,
+        "outcome": outcome,
+        "winner": winner,
+        "crowns": [cm, co],
+        "base_reward": base_reward,
+        "tiebreak": tiebreak,
+        "terminal_reward": base_reward + tiebreak,
+    }
+
+
 def run_episode(env, agent: InProcessBridge, opp: Opponent, agent_seat: int,
                 seed: int, *, capture: bool) -> dict:
     """One delay-native game.  Agent plays InProcessBridge (sampled if capture);
@@ -994,24 +1025,25 @@ def run_episode(env, agent: InProcessBridge, opp: Opponent, agent_seat: int,
         if term or trunc:
             break
     state = env.battle_state
-    crowns_me = int(state.players[agent_seat].crowns)
-    crowns_op = int(state.players[1 - agent_seat].crowns)
-    winner = int(getattr(state, "winner", -1))
     if term:
-        won = 1 if winner == agent_seat else (0 if winner == 1 - agent_seat else -1)
-        tiebreak = tower_diff(state, agent_seat) / 20000.0 + 0.3 * (crowns_me - crowns_op)
-        terminal = (1.0 if won == 1 else (-1.0 if won == 0 else 0.0)) + tiebreak
+        out_info = compute_terminal_outcome(state, agent_seat)
+        won = out_info["won"]
+        outcome = out_info["outcome"]
+        crowns_me, crowns_op = out_info["crowns"]
         if rewards:
-            rewards[-1] += terminal
+            rewards[-1] += out_info["terminal_reward"]
         end_reason = "terminated"
     else:
+        crowns_me = int(state.players[agent_seat].crowns)
+        crowns_op = int(state.players[1 - agent_seat].crowns)
         trunc = True
         won = -1
+        outcome = "truncated"
         end_reason = "truncated"
     traj = list(agent.trajectory) if capture else []
     return {
-        "trajectory": traj, "rewards": rewards, "won": won, "term": term, "trunc": trunc,
-        "interrupted": False, "end_reason": end_reason,
+        "trajectory": traj, "rewards": rewards, "won": won, "outcome": outcome,
+        "term": term, "trunc": trunc, "interrupted": False, "end_reason": end_reason,
         "crowns": [crowns_me, crowns_op], "plays": dict(plays),
         "opp_plays": dict(opp.plays), "steps": steps, "ticks": int(state.tick),
     }
@@ -2431,6 +2463,100 @@ def compute_bootstrap_value(model, ep: dict, device: torch.device | str) -> floa
     raise ValueError("Truncated episode requires 'final_batch' or 'bootstrap_value' for bootstrapping")
 
 
+def aggregate_transition_rewards(ep: dict, T: int, gamma_base: float) -> torch.Tensor:
+    """Aggregate sub-step rewards under the base-step discount convention.
+
+    For macro-transition t with sub-steps [(offset_ms_m, r_m), ...], each sub-step
+    occurring offset_ms_m after the start of transition t is discounted by
+    gamma_base ** (offset_ms_m / 250.0), matching the expanded base-step return.
+    """
+    substeps = ep.get("transition_substeps")
+    if substeps is not None:
+        if len(substeps) < T:
+            raise ValueError(f"transition_substeps length {len(substeps)} < trajectory length {T}")
+        agg = []
+        g_b = float(gamma_base)
+        for t in range(T):
+            total_r = 0.0
+            for offset_ms, r_val in substeps[t]:
+                if float(offset_ms) < 0.0:
+                    raise ValueError(f"sub-step offset_ms must be non-negative, got {offset_ms}")
+                total_r += (g_b ** (float(offset_ms) / 250.0)) * float(r_val)
+            agg.append(total_r)
+        return torch.tensor(agg, dtype=torch.float32).reshape(T, 1)
+    if len(ep["rewards"]) < T:
+        raise ValueError(f"rewards length {len(ep['rewards'])} < trajectory length {T}")
+    return torch.tensor(ep["rewards"][:T], dtype=torch.float32).reshape(T, 1)
+
+
+def resolve_transition_durations_ms(ep: dict, T: int) -> list[float]:
+    """Return per-transition elapsed durations in ms for each of T recorded steps."""
+    if ep.get("elapsed_ms") is not None:
+        raw = list(ep["elapsed_ms"])
+        if len(raw) != T:
+            raise ValueError(f"elapsed_ms length {len(raw)} != trajectory length {T}")
+        out = [float(d) for d in raw]
+    elif ep.get("elapsed_ticks") is not None:
+        raw = list(ep["elapsed_ticks"])
+        if len(raw) != T:
+            raise ValueError(f"elapsed_ticks length {len(raw)} != trajectory length {T}")
+        out = [float(tk) * SIM_TICK_MS for tk in raw]
+    else:
+        default_dms = float(ep.get("decision_ms", 250) or 250)
+        out = [default_dms] * T
+    for idx, d in enumerate(out):
+        if not math.isfinite(d) or d < 0.0:
+            raise ValueError(f"Invalid elapsed duration at step {idx}: {d!r}")
+    return out
+
+
+def generalized_advantage_estimate_variable(
+    rewards: torch.Tensor,
+    values: torch.Tensor,
+    next_values: torch.Tensor,
+    terminated: torch.Tensor,
+    truncated: torch.Tensor,
+    *,
+    gamma_t: torch.Tensor,
+    gae_lambda_t: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Compute variable-duration GAE without leaking traces across episode boundaries."""
+    if (
+        rewards.ndim != 2
+        or tuple(values.shape) != tuple(rewards.shape)
+        or tuple(next_values.shape) != tuple(rewards.shape)
+        or tuple(gamma_t.shape) != tuple(rewards.shape)
+        or tuple(gae_lambda_t.shape) != tuple(rewards.shape)
+    ):
+        raise ValueError("rewards, values, next_values, gamma_t, and gae_lambda_t must share [T,B]")
+    time_steps, batch_size = rewards.shape
+    for mask, label in ((terminated, "terminated"), (truncated, "truncated")):
+        if mask.dtype != torch.bool or tuple(mask.shape) != (time_steps, batch_size):
+            raise ValueError(f"{label} must be bool [T,B]")
+    if torch.any(terminated & truncated):
+        raise ValueError("a transition cannot be both terminated and truncated")
+    for name, tensor in (
+        ("rewards", rewards), ("values", values), ("next_values", next_values),
+        ("gamma_t", gamma_t), ("gae_lambda_t", gae_lambda_t),
+    ):
+        if not tensor.is_floating_point() or not bool(torch.isfinite(tensor).all()):
+            raise ValueError(f"{name} must be finite floating-point")
+    if bool(((gamma_t < 0.0) | (gamma_t > 1.0)).any()):
+        raise ValueError("gamma_t must be in [0, 1]")
+    if bool(((gae_lambda_t < 0.0) | (gae_lambda_t > 1.0)).any()):
+        raise ValueError("gae_lambda_t must be in [0, 1]")
+
+    not_terminal = (~terminated).to(rewards.dtype)
+    deltas = rewards + gamma_t * not_terminal * next_values - values
+    trace_continues = (~(terminated | truncated)).to(rewards.dtype)
+    advantage = torch.empty_like(rewards)
+    running = torch.zeros(batch_size, device=rewards.device, dtype=rewards.dtype)
+    for step in range(time_steps - 1, -1, -1):
+        running = deltas[step] + gamma_t[step] * gae_lambda_t[step] * trace_continues[step] * running
+        advantage[step] = running
+    return advantage, advantage + values
+
+
 def prepare_episode_gae(
     ep: dict,
     *,
@@ -2439,20 +2565,22 @@ def prepare_episode_gae(
     gamma: float = 0.9997,
     lam: float = 0.98,
 ) -> dict:
-    """Separate terminated, truncated, and interrupted episodes and compute cadence-scaled GAE."""
+    """Separate terminated, truncated, and interrupted episodes and compute variable-duration GAE."""
     traj = ep["trajectory"]
     T = len(traj)
     if T == 0:
         return {"status": "empty", "adv": None, "ret": None, "bootstrap_value": None,
-                "gamma_dt": None, "lambda_dt": None}
+                "gamma_dt": None, "lambda_dt": None, "gamma_t": None, "lambda_t": None,
+                "elapsed_ms": None, "rewards": None}
     ep_term = bool(ep.get("term", False))
     ep_trunc = bool(ep.get("trunc", False))
     ep_interrupted = bool(ep.get("interrupted", False)) or ep.get("end_reason") == "interrupted" or (not ep_term and not ep_trunc)
     if ep_interrupted:
         return {"status": "interrupted", "adv": None, "ret": None, "bootstrap_value": None,
-                "gamma_dt": None, "lambda_dt": None}
+                "gamma_dt": None, "lambda_dt": None, "gamma_t": None, "lambda_t": None,
+                "elapsed_ms": None, "rewards": None}
 
-    rewards = torch.tensor(ep["rewards"][:T], dtype=torch.float32).reshape(T, 1)
+    rewards = aggregate_transition_rewards(ep, T, gamma)
     values = torch.tensor([t["value"] for t in traj], dtype=torch.float32).reshape(T, 1)
     next_values = torch.zeros(T, 1)
     if T > 1:
@@ -2469,19 +2597,29 @@ def prepare_episode_gae(
         bootstrap_val = compute_bootstrap_value(model, ep, device)
         next_values[-1, 0] = bootstrap_val
 
-    _gdms = float(ep.get("decision_ms", 250) or 250)
-    gamma_dt, lambda_dt = scale_gae_params(gamma, lam, _gdms)
-    adv, ret = generalized_advantage_estimate(
+    elapsed_ms = resolve_transition_durations_ms(ep, T)
+    g_list, l_list = [], []
+    for d_ms in elapsed_ms:
+        g_i, l_i = scale_gae_params(gamma, lam, d_ms)
+        g_list.append(g_i)
+        l_list.append(l_i)
+    gamma_t = torch.tensor(g_list, dtype=torch.float32).reshape(T, 1)
+    lambda_t = torch.tensor(l_list, dtype=torch.float32).reshape(T, 1)
+    adv, ret = generalized_advantage_estimate_variable(
         rewards, values, next_values, terminated, truncated,
-        gamma=gamma_dt, gae_lambda=lambda_dt,
+        gamma_t=gamma_t, gae_lambda_t=lambda_t,
     )
     return {
         "status": status,
         "adv": adv.reshape(-1),
         "ret": ret.reshape(-1),
+        "rewards": rewards.reshape(-1),
         "bootstrap_value": bootstrap_val,
-        "gamma_dt": gamma_dt,
-        "lambda_dt": lambda_dt,
+        "elapsed_ms": elapsed_ms,
+        "gamma_t": gamma_t.reshape(-1),
+        "lambda_t": lambda_t.reshape(-1),
+        "gamma_dt": float(gamma_t.mean().item()),
+        "lambda_dt": float(lambda_t.mean().item()),
     }
 
 
@@ -3511,14 +3649,19 @@ def episodes_from_lanes(lanes: list[dict]) -> list[dict]:
         episodes.append({
             "trajectory": l["captures"],
             "rewards": l["rewards"],
+            "transition_substeps": l.get("transition_substeps"),
+            "elapsed_ms": l.get("transition_elapsed_ms"),
+            "elapsed_ticks": l.get("transition_elapsed_ticks"),
             "term": l["term"],
             "trunc": l["trunc"],
             "interrupted": bool(l.get("interrupted", False)),
             "end_reason": l.get("end_reason"),
+            "outcome": l.get("outcome"),
             "final_batch": l.get("final_batch"),
             "final_state": l.get("final_state"),
             "final_first": bool(l.get("final_first", False)),
             "bootstrap_value": l.get("bootstrap_value"),
+            "trunk_dtype": l.get("trunk_dtype"),
             "plays": dict(l["plays"]),
             "won": l["won"],
             "crowns": l["crowns"],
@@ -3594,12 +3737,17 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
         groups[spec["policy_key"]].register(li, ob)
         lanes.append({**spec, "li": li, "env": env, "ab": ab, "ob": ob,
                       "decision_ms": lane_dms, "max_steps": lane_max_steps,
+                      "trunk_dtype": trunk_dtype,
                       "agent_name": ("blue", "red")[seat],
                       "opp_name": ("blue", "red")[op_seat], "op_seat": op_seat,
-                      "rewards": [], "captures": [], "plays": Counter(),
-                      "oplays": Counter(), "prev_diff": tower_diff(env.battle_state, seat),
+                      "rewards": [], "captures": [],
+                      "transition_substeps": [], "transition_elapsed_ticks": [],
+                      "transition_elapsed_ms": [], "_cur_start_tick": None,
+                      "plays": Counter(), "oplays": Counter(),
+                      "prev_diff": tower_diff(env.battle_state, seat),
                       "alive": True, "term": False, "trunc": False, "interrupted": False,
-                      "end_reason": None, "final_obs": None, "final_batch": None,
+                      "end_reason": None, "outcome": None,
+                      "final_obs": None, "final_batch": None,
                       "final_state": None, "final_first": False, "bootstrap_value": None,
                       "steps": 0, "won": -1, "crowns": [0, 0]})
     try:
@@ -3633,6 +3781,7 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
             for li2, lane in enumerate(lanes):
                 if not lane["alive"]:
                     continue
+                tick_before = int(lane["env"].battle_state.tick)
                 if "_queued_agent" in lane:
                     ap, cap = lane.pop("_queued_agent"), None
                 else:
@@ -3650,57 +3799,70 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
                 if op_play is not None:
                     lane["oplays"][str(op_play.card)] += 1
                     lane["ob"].sent(True, op_play)
-                _jobs.append((lane, a_act, o_act, cap))
+                _jobs.append((lane, a_act, o_act, cap, tick_before))
             # Serial lane stepping (benchmarked ThreadPoolExecutor variant was
             # not faster: sim_step_s is ~1% of rollout; see bench report).
             _pt0 = time.perf_counter() if profile is not None else 0.0
             _results = [lane["env"].step({lane["agent_name"]: a_act,
                                            lane["opp_name"]: o_act})
-                        for (lane, a_act, o_act, _cap) in _jobs]
+                        for (lane, a_act, o_act, _cap, _tb) in _jobs]
             if profile is not None:
                 profile["sim_step_s"] += time.perf_counter() - _pt0
-            for (lane, _a_act, _o_act, cap), (_obs, _r, td, trd, _info) in zip(_jobs, _results):
+            for (lane, _a_act, _o_act, cap, tick_before), (_obs, _r, td, trd, _info) in zip(_jobs, _results):
                 lane["steps"] += 1
+                st_after = lane["env"].battle_state
+                tick_after = int(st_after.tick)
+                raw_dt_ticks = tick_after - tick_before
+                dt_ticks = raw_dt_ticks if raw_dt_ticks > 0 else max(1, int(round(lane["decision_ms"] / SIM_TICK_MS)))
+                dt_ms = float(raw_dt_ticks) * SIM_TICK_MS if raw_dt_ticks > 0 else float(lane["decision_ms"])
                 env_term = bool(td[lane["agent_name"]])
                 env_trunc = bool(trd[lane["agent_name"]])
                 hit_step_limit = (not env_term) and (lane["steps"] >= lane["max_steps"])
                 lane["term"] = env_term
                 lane["trunc"] = (not env_term) and (env_trunc or hit_step_limit)
-                diff = tower_diff(lane["env"].battle_state, lane["seat"])
+                diff = tower_diff(st_after, lane["seat"])
                 step_r = max(-0.1, min(0.1, (diff - lane["prev_diff"]) / 5000.0))
                 lane["prev_diff"] = diff
                 if cap is not None:
+                    lane["_cur_start_tick"] = tick_before
                     lane["captures"].append(cap)
-                    lane["rewards"].append(step_r)
-                elif lane["rewards"]:
-                    lane["rewards"][-1] += step_r
+                    lane["transition_substeps"].append([(0.0, float(step_r))])
+                    lane["transition_elapsed_ticks"].append(int(dt_ticks))
+                    lane["transition_elapsed_ms"].append(float(dt_ms))
+                    lane["rewards"].append(float(step_r))
+                elif lane["captures"]:
+                    offset_ms = float(lane["transition_elapsed_ms"][-1])
+                    lane["transition_substeps"][-1].append((offset_ms, float(step_r)))
+                    lane["transition_elapsed_ticks"][-1] += int(dt_ticks)
+                    lane["transition_elapsed_ms"][-1] += float(dt_ms)
+                    lane["rewards"][-1] += (0.9997 ** (offset_ms / 250.0)) * float(step_r)
                 if lane["term"]:
-                    st = lane["env"].battle_state
-                    cm = int(st.players[lane["seat"]].crowns)
-                    co = int(st.players[lane["op_seat"]].crowns)
-                    won = int(getattr(st, "winner", -1)) == lane["seat"]
-                    terminal = (1.0 if won else -1.0) + tower_diff(st, lane["seat"]) / 20000.0 \
-                        + 0.3 * (cm - co)
-                    if lane["rewards"]:
-                        lane["rewards"][-1] += terminal
-                    lane["won"] = int(won)
-                    lane["crowns"] = [cm, co]
+                    out_info = compute_terminal_outcome(st_after, lane["seat"])
+                    terminal = float(out_info["terminal_reward"])
+                    if lane["transition_substeps"]:
+                        last_offset_ms, last_r = lane["transition_substeps"][-1][-1]
+                        lane["transition_substeps"][-1][-1] = (last_offset_ms, last_r + terminal)
+                        lane["rewards"][-1] += (0.9997 ** (last_offset_ms / 250.0)) * terminal
+                    lane["won"] = int(out_info["won"])
+                    lane["outcome"] = str(out_info["outcome"])
+                    lane["crowns"] = list(out_info["crowns"])
                     lane["end_reason"] = "terminated"
                     lane["alive"] = False
                 elif lane["trunc"]:
-                    st = lane["env"].battle_state
-                    cm = int(st.players[lane["seat"]].crowns)
-                    co = int(st.players[lane["op_seat"]].crowns)
+                    cm = int(st_after.players[lane["seat"]].crowns)
+                    co = int(st_after.players[lane["op_seat"]].crowns)
                     # Time-limit truncation: never assign terminal win/loss outcome reward.
                     lane["won"] = -1
+                    lane["outcome"] = "truncated"
                     lane["crowns"] = [cm, co]
                     lane["end_reason"] = "truncated"
                     if capture and lane["captures"]:
-                        af_t = state_to_frame(lane["env"], st, lane["seat"])
+                        af_t = state_to_frame(lane["env"], st_after, lane["seat"])
                         aobs_t = bridge_prepare_obs(lane["ab"], af_t, lane["seat"])
                         if aobs_t is None or lane["ab"]._fl_state is None:
                             lane["trunc"] = False
                             lane["interrupted"] = True
+                            lane["outcome"] = "interrupted"
                             lane["end_reason"] = "interrupted"
                         else:
                             obs_t = ObservationV1.from_mapping(aobs_t)
@@ -3725,6 +3887,7 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
                 lane["term"] = False
                 lane["trunc"] = False
                 lane["interrupted"] = True
+                lane["outcome"] = "interrupted"
                 lane["end_reason"] = "interrupted"
         raise
     finally:
