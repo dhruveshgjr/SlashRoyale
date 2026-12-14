@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import copy
 import json
 import math
 import resource
@@ -495,8 +496,8 @@ META_DECKS: dict[str, list[str]] = {
                         "Musketeer", "InfernoTower", "Log", "Rocket"],
     "evo_mk_fc": ["MegaKnight", "Firecracker", "ElectroWizard", "Tornado",
                   "Skeletons", "DarkPrince", "Wizard", "Log"],
-    "pekka_bridge": ["Pekka", "BattleRam", "ElectroWizard", "Bandit",
-                     "RoyalGhost", "Wizard", "ElectroDragon", "Poison"],
+    "pekka_bridge": ["Pekka", "BattleRam", "ElectroWizard", "Assassin",
+                     "Ghost", "Wizard", "ElectroDragon", "Poison"],
     "lava_loon": ["LavaHound", "Balloon", "BabyDragon", "Musketeer",
                   "Arrows", "Tombstone", "IceWizard", "MegaMinion"],
     "mortar_bats": ["Mortar", "Bats", "SkeletonArmy", "Tornado",
@@ -507,15 +508,55 @@ META_DECKS: dict[str, list[str]] = {
                        "Skeletons", "IceSpirits", "Log", "Fireball"],
 }
 
+COUNTER_DECK_NAMES: tuple[str, ...] = (
+    "log_bait_rocket",
+    "evo_mk_fc",
+    "pekka_bridge",
+    "lava_loon",
+    "mortar_bats",
+    "beatdown",
+    "anti_spam_push",
+)
 
-def covered_decks(bridge: FirstLightBridge) -> dict[str, list[str]]:
+REGULATION_SECONDS = 180.0
+OVERTIME_SECONDS = 120.0
+# Tiebreaker drains towers after 300s (~7.4s / 148 ticks observed on full HP);
+# 15s headroom prevents artificial truncation of full-duration tiebreaker games.
+TIEBREAKER_HEADROOM_SECONDS = 15.0
+DEFAULT_MAX_SIM_SECONDS = REGULATION_SECONDS + OVERTIME_SECONDS + TIEBREAKER_HEADROOM_SECONDS
+
+
+def max_steps_for_cadence(
+    decision_ms: int, max_sim_seconds: float = DEFAULT_MAX_SIM_SECONDS
+) -> int:
+    """Return explicit decision-step limit for ``decision_ms`` over ``max_sim_seconds``."""
+    if int(decision_ms) <= 0:
+        raise ValueError(f"decision_ms must be positive, got {decision_ms}")
+    return int(math.ceil((float(max_sim_seconds) * 1000.0) / float(decision_ms)))
+
+
+def scale_gae_params(
+    gamma_base: float, lambda_base: float, decision_ms: int | float
+) -> tuple[float, float]:
+    """Scale GAE discount and trace decay consistently with decision cadence."""
+    if float(decision_ms) <= 0.0:
+        raise ValueError(f"decision_ms must be positive, got {decision_ms}")
+    scale = float(decision_ms) / 250.0
+    return float(gamma_base) ** scale, float(lambda_base) ** scale
+
+
+def covered_decks(bridge: FirstLightBridge, *, strict: bool = False) -> dict[str, list[str]]:
     out = {}
+    missing_by_deck: dict[str, list[str]] = {}
     for name, deck in META_DECKS.items():
         missing = [c for c in deck if bridge._fl_card_id(c) is None]
         if missing:
+            missing_by_deck[name] = missing
             print(f"[finetune] deck {name} dropped (not in FL catalog): {missing}", flush=True)
             continue
         out[name] = deck
+    if strict and missing_by_deck:
+        raise RuntimeError(f"Missing FL catalog cards for meta deck(s): {missing_by_deck}")
     return out
 
 
@@ -565,6 +606,23 @@ def bridge_start(bridge: InProcessBridge, frame, team: int, obs: dict) -> bool:
         bridge.stats["episodes_started"] += 1
         return True
     return False
+
+
+_ENCODED_FP32_FIELDS = (
+    "scene_state", "token_memory", "token_mask",
+    "own_card_memory", "group_memory", "child_memory",
+    "spatial_memory", "spatial_summary", "scalar_summary",
+    "event_summary", "previous_action_summary",
+    "candidate_memory", "candidate_summary",
+)
+
+
+def _cast_encoded_fp32(encoded: EncodedObservationV4) -> EncodedObservationV4:
+    ef = {}
+    for fn in _ENCODED_FP32_FIELDS:
+        ft = getattr(encoded, fn)
+        ef[fn] = ft.float() if ft.is_floating_point() else ft
+    return EncodedObservationV4(**ef)
 
 
 class BatchedPolicy:
@@ -653,16 +711,9 @@ class BatchedPolicy:
             with _trunk_ctx:
                 ctx = model.forward(batch, state, episode_start=ep_start, validate=False)
             if _trunk_active:
-                _ef = {}
-                for _fn in ("scene_state", "token_memory", "token_mask",
-                            "own_card_memory", "group_memory", "child_memory",
-                            "spatial_memory", "spatial_summary", "scalar_summary",
-                            "event_summary", "previous_action_summary",
-                            "candidate_memory", "candidate_summary"):
-                    _ft = getattr(ctx.encoded, _fn)
-                    _ef[_fn] = _ft.float() if _ft.is_floating_point() else _ft
-                ctx = model._policy_context(EncodedObservationV4(**_ef),
-                                            ctx.next_state.hidden, ctx.next_state.cell)
+                ctx = model._policy_context(
+                    _cast_encoded_fp32(ctx.encoded), ctx.next_state.hidden, ctx.next_state.cell
+                )
             with _bf16_ctx:
                 cap_gate = cap_cand = None
                 if self.capture:
@@ -838,6 +889,35 @@ class BatchedPolicy:
             self.profile[f"{self.profile_prefix}_decode"] += time.perf_counter() - _pt
         return out
 
+    def evaluate_value(self, batch_cpu, state_cpu, *, episode_start: bool = False) -> float:
+        """Compute scalar V(s) for a single observation (e.g. truncation bootstrap)."""
+        batch = batch_cpu.to(self.device)
+        if state_cpu is None:
+            state = self.model.initial_state(1, device=self.device)
+        else:
+            state = RecurrentPolicyStateV4(
+                hidden=state_cpu.hidden.to(self.device),
+                cell=state_cpu.cell.to(self.device),
+            )
+        ep_start = torch.tensor([bool(episode_start)], dtype=torch.bool, device=self.device)
+        model = self.model
+        _bf16_ctx = (torch.autocast("mps", dtype=torch.bfloat16)
+                     if self.bf16_nograd and self.device.type == "mps" else contextlib.nullcontext())
+        _trunk_active = bool(self.trunk_dtype and not self.bf16_nograd
+                             and self.device.type == "mps")
+        _trunk_ctx = (torch.autocast("mps", dtype=(torch.bfloat16 if self.trunk_dtype == "bf16"
+                                                   else torch.float16))
+                      if _trunk_active else contextlib.nullcontext())
+        with torch.no_grad():
+            with _trunk_ctx:
+                ctx = model.forward(batch, state, episode_start=ep_start, validate=False)
+            if _trunk_active:
+                ctx = model._policy_context(
+                    _cast_encoded_fp32(ctx.encoded), ctx.next_state.hidden, ctx.next_state.cell
+                )
+            with _bf16_ctx:
+                return float(ctx.value.detach().cpu().reshape(-1)[0])
+
 
 # ---------------------------------------------------------------------------
 # Rollout collector
@@ -917,14 +997,21 @@ def run_episode(env, agent: InProcessBridge, opp: Opponent, agent_seat: int,
     crowns_me = int(state.players[agent_seat].crowns)
     crowns_op = int(state.players[1 - agent_seat].crowns)
     winner = int(getattr(state, "winner", -1))
-    won = 1 if winner == agent_seat else (0 if winner == 1 - agent_seat else -1)
-    tiebreak = tower_diff(state, agent_seat) / 20000.0 + 0.3 * (crowns_me - crowns_op)
-    terminal = (1.0 if won == 1 else (-1.0 if won == 0 else 0.0)) + tiebreak
-    if rewards:
-        rewards[-1] += terminal
+    if term:
+        won = 1 if winner == agent_seat else (0 if winner == 1 - agent_seat else -1)
+        tiebreak = tower_diff(state, agent_seat) / 20000.0 + 0.3 * (crowns_me - crowns_op)
+        terminal = (1.0 if won == 1 else (-1.0 if won == 0 else 0.0)) + tiebreak
+        if rewards:
+            rewards[-1] += terminal
+        end_reason = "terminated"
+    else:
+        trunc = True
+        won = -1
+        end_reason = "truncated"
     traj = list(agent.trajectory) if capture else []
     return {
         "trajectory": traj, "rewards": rewards, "won": won, "term": term, "trunc": trunc,
+        "interrupted": False, "end_reason": end_reason,
         "crowns": [crowns_me, crowns_op], "plays": dict(plays),
         "opp_plays": dict(opp.plays), "steps": steps, "ticks": int(state.tick),
     }
@@ -2271,20 +2358,131 @@ def _write_overnight_report(*, history, mid_evals, final_evals, best_info, abort
     return out
 
 
+def _clone_state_dict_cpu(obj):
+    if torch.is_tensor(obj):
+        return obj.detach().cpu().clone()
+    if isinstance(obj, dict):
+        return {k: _clone_state_dict_cpu(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_clone_state_dict_cpu(v) for v in obj]
+    if isinstance(obj, tuple):
+        return tuple(_clone_state_dict_cpu(v) for v in obj)
+    return copy.deepcopy(obj)
+
+
 def _snapshot_params_and_opts(model, opts):
-    # Params only; Adam moments are cleared on rollback (rare path) rather
-    # than deep-copied -- a rolled-back step's moments must not survive.
     params = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-    return params, None
+    opt_snaps = []
+    seen_ids: dict[int, int] = {}
+    for o in opts:
+        if o is None:
+            opt_snaps.append(None)
+            continue
+        oid = id(o)
+        if oid in seen_ids:
+            opt_snaps.append(("alias", seen_ids[oid]))
+        else:
+            seen_ids[oid] = len(opt_snaps)
+            opt_snaps.append(_clone_state_dict_cpu(o.state_dict()))
+    return params, opt_snaps
 
 
 def _restore_params_and_opts(model, opts, snap):
-    params, _ = snap
+    params, opt_snaps = snap
     dev = next(model.parameters()).device
     model.load_state_dict({k: v.to(dev) for k, v in params.items()}, strict=True)
-    for o in opts:
-        if o is not None:
-            o.state.clear()
+    if opt_snaps is None:
+        return
+    for o, osnap in zip(opts, opt_snaps):
+        if o is None or osnap is None:
+            continue
+        if isinstance(osnap, tuple) and len(osnap) == 2 and osnap[0] == "alias":
+            continue
+        o.load_state_dict(_clone_state_dict_cpu(osnap))
+        o.zero_grad(set_to_none=True)
+
+
+def compute_bootstrap_value(model, ep: dict, device: torch.device | str) -> float:
+    """Compute bootstrap V(s_T) for a truncated episode from its final observation."""
+    final_batch = ep.get("final_batch")
+    if final_batch is not None and model is not None:
+        final_state = ep.get("final_state")
+        if final_state is None:
+            traj = ep.get("trajectory") or []
+            if traj and traj[-1].get("hidden_next") is not None and traj[-1].get("cell_next") is not None:
+                final_state = RecurrentPolicyStateV4(
+                    hidden=traj[-1]["hidden_next"],
+                    cell=traj[-1]["cell_next"],
+                )
+            else:
+                final_state = model.initial_state(1, device=device)
+        st = RecurrentPolicyStateV4(
+            hidden=final_state.hidden.to(device),
+            cell=final_state.cell.to(device),
+        )
+        ep_start = torch.tensor(
+            [bool(ep.get("final_first", False))], dtype=torch.bool, device=device
+        )
+        with torch.no_grad():
+            ctx = model.forward(final_batch.to(device), st, episode_start=ep_start, validate=False)
+            return float(ctx.value.detach().cpu().reshape(-1)[0])
+    if ep.get("bootstrap_value") is not None:
+        return float(ep["bootstrap_value"])
+    raise ValueError("Truncated episode requires 'final_batch' or 'bootstrap_value' for bootstrapping")
+
+
+def prepare_episode_gae(
+    ep: dict,
+    *,
+    model=None,
+    device: torch.device | str = "cpu",
+    gamma: float = 0.9997,
+    lam: float = 0.98,
+) -> dict:
+    """Separate terminated, truncated, and interrupted episodes and compute cadence-scaled GAE."""
+    traj = ep["trajectory"]
+    T = len(traj)
+    if T == 0:
+        return {"status": "empty", "adv": None, "ret": None, "bootstrap_value": None,
+                "gamma_dt": None, "lambda_dt": None}
+    ep_term = bool(ep.get("term", False))
+    ep_trunc = bool(ep.get("trunc", False))
+    ep_interrupted = bool(ep.get("interrupted", False)) or ep.get("end_reason") == "interrupted" or (not ep_term and not ep_trunc)
+    if ep_interrupted:
+        return {"status": "interrupted", "adv": None, "ret": None, "bootstrap_value": None,
+                "gamma_dt": None, "lambda_dt": None}
+
+    rewards = torch.tensor(ep["rewards"][:T], dtype=torch.float32).reshape(T, 1)
+    values = torch.tensor([t["value"] for t in traj], dtype=torch.float32).reshape(T, 1)
+    next_values = torch.zeros(T, 1)
+    if T > 1:
+        next_values[:-1] = values[1:]
+    terminated = torch.zeros(T, 1, dtype=torch.bool)
+    truncated = torch.zeros(T, 1, dtype=torch.bool)
+    bootstrap_val: float | None = None
+    if ep_term:
+        status = "terminated"
+        terminated[-1, 0] = True
+    else:
+        status = "truncated"
+        truncated[-1, 0] = True
+        bootstrap_val = compute_bootstrap_value(model, ep, device)
+        next_values[-1, 0] = bootstrap_val
+
+    _gdms = float(ep.get("decision_ms", 250) or 250)
+    gamma_dt, lambda_dt = scale_gae_params(gamma, lam, _gdms)
+    adv, ret = generalized_advantage_estimate(
+        rewards, values, next_values, terminated, truncated,
+        gamma=gamma_dt, gae_lambda=lambda_dt,
+    )
+    return {
+        "status": status,
+        "adv": adv.reshape(-1),
+        "ret": ret.reshape(-1),
+        "bootstrap_value": bootstrap_val,
+        "gamma_dt": gamma_dt,
+        "lambda_dt": lambda_dt,
+    }
 
 
 def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
@@ -2314,32 +2512,28 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
     metrics: Counter = Counter()
     losses: list[float] = []
     prepared = []
+    bootstrap_values: list[float] = []
     for ep_idx, ep in enumerate(episodes):
-        traj = ep["trajectory"]
-        T = len(traj)
-        if T == 0:
+        gae_res = prepare_episode_gae(ep, model=model, device=device, gamma=gamma, lam=lam)
+        status = gae_res["status"]
+        if status == "empty":
             continue
-        rewards = torch.tensor(ep["rewards"][:T], dtype=torch.float32).reshape(T, 1)
-        values = torch.tensor([t["value"] for t in traj], dtype=torch.float32).reshape(T, 1)
-        next_values = torch.zeros(T, 1)
-        if T > 1:
-            next_values[:-1] = values[1:]
-        terminated = torch.zeros(T, 1, dtype=torch.bool)
-        truncated = torch.zeros(T, 1, dtype=torch.bool)
-        if ep["term"]:
-            terminated[-1, 0] = True
-        elif ep["trunc"] or not ep["term"]:
-            truncated[-1, 0] = True
-        # GAE discounts per CAPTURE (per decision step). Lanes recorded at
-        # 10-tick decisions (500ms) must discount gamma^2 per step to match
-        # the per-tick rate of 5-tick (250ms) lanes; 250ms lanes are exact.
-        _gdms = float(ep.get("decision_ms", 250) or 250)
-        _gamma_ep = gamma ** (_gdms / 250.0)
-        adv, ret = generalized_advantage_estimate(
-            rewards, values, next_values, terminated, truncated, gamma=_gamma_ep, gae_lambda=lam)
-        prepared.append((ep_idx, ep, adv.reshape(-1), ret.reshape(-1)))
+        if status == "interrupted":
+            metrics["interrupted_skipped"] += 1
+            continue
+        if status == "terminated":
+            metrics["terminated_episodes"] += 1
+        elif status == "truncated":
+            metrics["truncated_episodes"] += 1
+            if gae_res["bootstrap_value"] is not None:
+                bootstrap_values.append(float(gae_res["bootstrap_value"]))
+        prepared.append((ep_idx, ep, gae_res["adv"], gae_res["ret"]))
+    if bootstrap_values:
+        metrics["bootstrap_value_mean"] = round(sum(bootstrap_values) / len(bootstrap_values), 6)
+        metrics["bootstrap_value_min"] = round(min(bootstrap_values), 6)
+        metrics["bootstrap_value_max"] = round(max(bootstrap_values), 6)
     if not prepared:
-        return {"error": "no prepared episodes"}
+        return {**dict(metrics), "error": "no prepared episodes"}
     all_adv = torch.cat([a for _i, _e, a, _r in prepared])
     adv_mean, adv_std = float(all_adv.mean()), float(all_adv.std() + 1e-8)
     total_steps = int(sum(len(ep["trajectory"]) for _i, ep, _a, _r in prepared))
@@ -3301,29 +3495,47 @@ def _loss_grad_norm(loss, params, model) -> float:
     return tot ** 0.5
 
 
-def _episode_adv_mean_centered(ep, gamma: float = 0.9997, lam: float = 0.98):
-    traj = ep["trajectory"]
-    T = len(traj)
-    rewards = torch.tensor(ep["rewards"][:T], dtype=torch.float32).reshape(T, 1)
-    values = torch.tensor([t["value"] for t in traj], dtype=torch.float32).reshape(T, 1)
-    next_values = torch.zeros(T, 1)
-    if T > 1:
-        next_values[:-1] = values[1:]
-    terminated = torch.zeros(T, 1, dtype=torch.bool)
-    truncated = torch.zeros(T, 1, dtype=torch.bool)
-    if ep.get("term"):
-        terminated[-1, 0] = True
-    else:
-        truncated[-1, 0] = True
-    adv, _ret = generalized_advantage_estimate(
-        rewards, values, next_values, terminated, truncated, gamma=gamma, gae_lambda=lam)
-    adv = adv.reshape(-1)
+def _episode_adv_mean_centered(ep, gamma: float = 0.9997, lam: float = 0.98, *,
+                               model=None, device: torch.device | str = "cpu"):
+    gae_res = prepare_episode_gae(ep, model=model, device=device, gamma=gamma, lam=lam)
+    if gae_res["adv"] is None:
+        raise ValueError(f"Cannot compute advantages for episode with status={gae_res['status']}")
+    adv = gae_res["adv"]
     return adv - adv.mean()
+
+
+def episodes_from_lanes(lanes: list[dict]) -> list[dict]:
+    """Convert _lockstep_games lane dicts into episode dicts for PPO update."""
+    episodes = []
+    for l in lanes:
+        episodes.append({
+            "trajectory": l["captures"],
+            "rewards": l["rewards"],
+            "term": l["term"],
+            "trunc": l["trunc"],
+            "interrupted": bool(l.get("interrupted", False)),
+            "end_reason": l.get("end_reason"),
+            "final_batch": l.get("final_batch"),
+            "final_state": l.get("final_state"),
+            "final_first": bool(l.get("final_first", False)),
+            "bootstrap_value": l.get("bootstrap_value"),
+            "plays": dict(l["plays"]),
+            "won": l["won"],
+            "crowns": l["crowns"],
+            "opp_kind": l["opp_kind"],
+            "dname": l["dname"],
+            "steps": l["steps"],
+            "max_steps": l.get("max_steps"),
+            "seat": l["seat"],
+            "decision_ms": int(l.get("decision_ms", 250)),
+        })
+    return episodes
 
 
 def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, capture: bool,
                     opp_models: dict, specs: list[dict], device: str,
-                    decision_ms: int, max_steps: int, anchor_model=None,
+                    decision_ms: int, max_steps: int | None = None,
+                    max_sim_seconds: float | None = None, anchor_model=None,
                     anchor_shared: bool = False, cache_encoded: bool = False,
                     profile: dict | None = None, trunk_dtype: str | None = None,
                     opp_bf16: bool = False):
@@ -3347,10 +3559,19 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
     lanes: list[dict] = []
     for li, spec in enumerate(specs):
         pair = spec["deck_pair"]
+        lane_dms = int(spec.get("decision_ms", decision_ms))
+        if spec.get("max_steps") is not None:
+            lane_max_steps = int(spec["max_steps"])
+        elif max_sim_seconds is not None:
+            lane_max_steps = max_steps_for_cadence(lane_dms, float(max_sim_seconds))
+        elif max_steps is not None:
+            lane_max_steps = int(max_steps)
+        else:
+            lane_max_steps = max_steps_for_cadence(lane_dms)
         evolved = tuple(c for c in EVO_CARDS_26 if c in pair[0] and c in pair[1])
         env = make_env(deck=pair, evolved=evolved,
                        command_delay_ticks=20,
-                       decision_ms=int(spec.get("decision_ms", decision_ms)))
+                       decision_ms=lane_dms)
         env.reset(seed=int(spec["seed"]))
         seat = int(spec["seat"])
         op_seat = 1 - seat
@@ -3372,99 +3593,148 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
         agent_policy.register(li, ab)
         groups[spec["policy_key"]].register(li, ob)
         lanes.append({**spec, "li": li, "env": env, "ab": ab, "ob": ob,
+                      "decision_ms": lane_dms, "max_steps": lane_max_steps,
                       "agent_name": ("blue", "red")[seat],
                       "opp_name": ("blue", "red")[op_seat], "op_seat": op_seat,
                       "rewards": [], "captures": [], "plays": Counter(),
                       "oplays": Counter(), "prev_diff": tower_diff(env.battle_state, seat),
-                      "alive": True, "term": False, "trunc": False, "steps": 0,
-                      "won": -1, "crowns": [0, 0]})
-    while any(l["alive"] for l in lanes):
-        agent_items, opp_items_by_group = [], {}
-        for li2, lane in enumerate(lanes):
-            if not lane["alive"]:
-                continue
+                      "alive": True, "term": False, "trunc": False, "interrupted": False,
+                      "end_reason": None, "final_obs": None, "final_batch": None,
+                      "final_state": None, "final_first": False, "bootstrap_value": None,
+                      "steps": 0, "won": -1, "crowns": [0, 0]})
+    try:
+        while any(l["alive"] for l in lanes):
+            agent_items, opp_items_by_group = [], {}
+            for li2, lane in enumerate(lanes):
+                if not lane["alive"]:
+                    continue
+                _pt0 = time.perf_counter() if profile is not None else 0.0
+                af = state_to_frame(lane["env"], lane["env"].battle_state, lane["seat"])
+                of = state_to_frame(lane["env"], lane["env"].battle_state, lane["op_seat"])
+                aobs = bridge_prepare_obs(lane["ab"], af, lane["seat"])
+                oobs = bridge_prepare_obs(lane["ob"], of, lane["op_seat"])
+                if profile is not None:
+                    profile["bridge_obs_s"] += time.perf_counter() - _pt0
+                if lane["ab"]._queued:
+                    lane["_queued_agent"] = lane["ab"]._pop_queued(af, lane["seat"])
+                elif aobs is not None:
+                    agent_items.append((li2, af, lane["seat"], aobs))
+                if lane["ob"]._queued:
+                    lane["_queued_opp"] = lane["ob"]._pop_queued(of, lane["op_seat"])
+                elif oobs is not None:
+                    opp_items_by_group.setdefault(lane["policy_key"], []).append(
+                        (li2, of, lane["op_seat"], oobs))
             _pt0 = time.perf_counter() if profile is not None else 0.0
-            af = state_to_frame(lane["env"], lane["env"].battle_state, lane["seat"])
-            of = state_to_frame(lane["env"], lane["env"].battle_state, lane["op_seat"])
-            aobs = bridge_prepare_obs(lane["ab"], af, lane["seat"])
-            oobs = bridge_prepare_obs(lane["ob"], of, lane["op_seat"])
+            ares = agent_policy.decide(agent_items) if agent_items else {}
+            oresp = {k: groups[k].decide(v) for k, v in opp_items_by_group.items()}
             if profile is not None:
-                profile["bridge_obs_s"] += time.perf_counter() - _pt0
-            if lane["ab"]._queued:
-                lane["_queued_agent"] = lane["ab"]._pop_queued(af, lane["seat"])
-            elif aobs is not None:
-                agent_items.append((li2, af, lane["seat"], aobs))
-            if lane["ob"]._queued:
-                lane["_queued_opp"] = lane["ob"]._pop_queued(of, lane["op_seat"])
-            elif oobs is not None:
-                opp_items_by_group.setdefault(lane["policy_key"], []).append(
-                    (li2, of, lane["op_seat"], oobs))
-        _pt0 = time.perf_counter() if profile is not None else 0.0
-        ares = agent_policy.decide(agent_items) if agent_items else {}
-        oresp = {k: groups[k].decide(v) for k, v in opp_items_by_group.items()}
-        if profile is not None:
-            profile["mps_fwd_s"] += time.perf_counter() - _pt0
-        _jobs = []
-        for li2, lane in enumerate(lanes):
-            if not lane["alive"]:
-                continue
-            if "_queued_agent" in lane:
-                ap, cap = lane.pop("_queued_agent"), None
-            else:
-                ap, cap = ares.get(li2, (None, None))
-            a_act = encode_play(lane["env"], ap, lane["seat"])
-            if ap is not None:
-                lane["plays"][str(ap.card)] += 1
-                lane["ab"].sent(True, ap)
-            if "_queued_opp" in lane:
-                op_play = lane.pop("_queued_opp")
-            else:
-                op_entry = oresp.get(lane["policy_key"], {}).get(li2)
-                op_play = op_entry[0] if op_entry is not None else None
-            o_act = encode_play(lane["env"], op_play, lane["op_seat"]) if op_play is not None else 0
-            if op_play is not None:
-                lane["oplays"][str(op_play.card)] += 1
-                lane["ob"].sent(True, op_play)
-            _jobs.append((lane, a_act, o_act, cap))
-        # Serial lane stepping (benchmarked ThreadPoolExecutor variant was
-        # not faster: sim_step_s is ~1% of rollout; see bench report).
-        _pt0 = time.perf_counter() if profile is not None else 0.0
-        _results = [lane["env"].step({lane["agent_name"]: a_act,
-                                       lane["opp_name"]: o_act})
-                    for (lane, a_act, o_act, _cap) in _jobs]
-        if profile is not None:
-            profile["sim_step_s"] += time.perf_counter() - _pt0
-        for (lane, _a_act, _o_act, cap), (_obs, _r, td, trd, _info) in zip(_jobs, _results):
-            lane["steps"] += 1
-            lane["term"] = bool(td[lane["agent_name"]])
-            lane["trunc"] = bool(trd[lane["agent_name"]])
-            diff = tower_diff(lane["env"].battle_state, lane["seat"])
-            step_r = max(-0.1, min(0.1, (diff - lane["prev_diff"]) / 5000.0))
-            lane["prev_diff"] = diff
-            if cap is not None:
-                lane["captures"].append(cap)
-                lane["rewards"].append(step_r)
-            elif lane["rewards"]:
-                lane["rewards"][-1] += step_r
-            if lane["term"] or lane["trunc"] or lane["steps"] >= max_steps:
-                st = lane["env"].battle_state
-                cm = int(st.players[lane["seat"]].crowns)
-                co = int(st.players[lane["op_seat"]].crowns)
-                won = int(getattr(st, "winner", -1)) == lane["seat"]
-                terminal = (1.0 if won else -1.0) + tower_diff(st, lane["seat"]) / 20000.0 \
-                    + 0.3 * (cm - co)
-                if lane["rewards"]:
-                    lane["rewards"][-1] += terminal
-                lane["won"] = int(won)
-                lane["crowns"] = [cm, co]
+                profile["mps_fwd_s"] += time.perf_counter() - _pt0
+            _jobs = []
+            for li2, lane in enumerate(lanes):
+                if not lane["alive"]:
+                    continue
+                if "_queued_agent" in lane:
+                    ap, cap = lane.pop("_queued_agent"), None
+                else:
+                    ap, cap = ares.get(li2, (None, None))
+                a_act = encode_play(lane["env"], ap, lane["seat"])
+                if ap is not None:
+                    lane["plays"][str(ap.card)] += 1
+                    lane["ab"].sent(True, ap)
+                if "_queued_opp" in lane:
+                    op_play = lane.pop("_queued_opp")
+                else:
+                    op_entry = oresp.get(lane["policy_key"], {}).get(li2)
+                    op_play = op_entry[0] if op_entry is not None else None
+                o_act = encode_play(lane["env"], op_play, lane["op_seat"]) if op_play is not None else 0
+                if op_play is not None:
+                    lane["oplays"][str(op_play.card)] += 1
+                    lane["ob"].sent(True, op_play)
+                _jobs.append((lane, a_act, o_act, cap))
+            # Serial lane stepping (benchmarked ThreadPoolExecutor variant was
+            # not faster: sim_step_s is ~1% of rollout; see bench report).
+            _pt0 = time.perf_counter() if profile is not None else 0.0
+            _results = [lane["env"].step({lane["agent_name"]: a_act,
+                                           lane["opp_name"]: o_act})
+                        for (lane, a_act, o_act, _cap) in _jobs]
+            if profile is not None:
+                profile["sim_step_s"] += time.perf_counter() - _pt0
+            for (lane, _a_act, _o_act, cap), (_obs, _r, td, trd, _info) in zip(_jobs, _results):
+                lane["steps"] += 1
+                env_term = bool(td[lane["agent_name"]])
+                env_trunc = bool(trd[lane["agent_name"]])
+                hit_step_limit = (not env_term) and (lane["steps"] >= lane["max_steps"])
+                lane["term"] = env_term
+                lane["trunc"] = (not env_term) and (env_trunc or hit_step_limit)
+                diff = tower_diff(lane["env"].battle_state, lane["seat"])
+                step_r = max(-0.1, min(0.1, (diff - lane["prev_diff"]) / 5000.0))
+                lane["prev_diff"] = diff
+                if cap is not None:
+                    lane["captures"].append(cap)
+                    lane["rewards"].append(step_r)
+                elif lane["rewards"]:
+                    lane["rewards"][-1] += step_r
+                if lane["term"]:
+                    st = lane["env"].battle_state
+                    cm = int(st.players[lane["seat"]].crowns)
+                    co = int(st.players[lane["op_seat"]].crowns)
+                    won = int(getattr(st, "winner", -1)) == lane["seat"]
+                    terminal = (1.0 if won else -1.0) + tower_diff(st, lane["seat"]) / 20000.0 \
+                        + 0.3 * (cm - co)
+                    if lane["rewards"]:
+                        lane["rewards"][-1] += terminal
+                    lane["won"] = int(won)
+                    lane["crowns"] = [cm, co]
+                    lane["end_reason"] = "terminated"
+                    lane["alive"] = False
+                elif lane["trunc"]:
+                    st = lane["env"].battle_state
+                    cm = int(st.players[lane["seat"]].crowns)
+                    co = int(st.players[lane["op_seat"]].crowns)
+                    # Time-limit truncation: never assign terminal win/loss outcome reward.
+                    lane["won"] = -1
+                    lane["crowns"] = [cm, co]
+                    lane["end_reason"] = "truncated"
+                    if capture and lane["captures"]:
+                        af_t = state_to_frame(lane["env"], st, lane["seat"])
+                        aobs_t = bridge_prepare_obs(lane["ab"], af_t, lane["seat"])
+                        if aobs_t is None or lane["ab"]._fl_state is None:
+                            lane["trunc"] = False
+                            lane["interrupted"] = True
+                            lane["end_reason"] = "interrupted"
+                        else:
+                            obs_t = ObservationV1.from_mapping(aobs_t)
+                            batch_t = lane["ab"]._tensorizer.tensorize(obs_t, validate=False).detach()
+                            state_t = RecurrentPolicyStateV4(
+                                hidden=lane["ab"]._fl_state.hidden.detach().cpu().clone(),
+                                cell=lane["ab"]._fl_state.cell.detach().cpu().clone(),
+                            )
+                            first_t = bool(lane["ab"]._fl_first)
+                            lane["final_obs"] = aobs_t
+                            lane["final_batch"] = batch_t
+                            lane["final_state"] = state_t
+                            lane["final_first"] = first_t
+                            lane["bootstrap_value"] = agent_policy.evaluate_value(
+                                batch_t, state_t, episode_start=first_t
+                            )
+                    lane["alive"] = False
+    except BaseException:
+        for lane in lanes:
+            if lane["alive"]:
                 lane["alive"] = False
-    for li2, lane in enumerate(lanes):
-        try:
-            agent_policy.unregister(li2)
-            groups[lane["policy_key"]].unregister(li2)
-            lane["env"].close(); lane["ab"].close(); lane["ob"].close()
-        except Exception:
-            pass
+                lane["term"] = False
+                lane["trunc"] = False
+                lane["interrupted"] = True
+                lane["end_reason"] = "interrupted"
+        raise
+    finally:
+        for li2, lane in enumerate(lanes):
+            try:
+                agent_policy.unregister(li2)
+                groups[lane["policy_key"]].unregister(li2)
+                lane["env"].close(); lane["ab"].close(); lane["ob"].close()
+            except Exception:
+                pass
     return lanes
 
 
@@ -3723,11 +3993,10 @@ def smoke5(args) -> dict:
     print(f"[smoke5] param census: {trunk_counts}", flush=True)
 
     probe = InProcessBridge(model, mode="argmax", device=device)
-    decks = covered_decks(probe)
+    decks = covered_decks(probe, strict=True)
     probe.close()
-    meta_names = [n for n in ("hog_mirror", "log_bait_rocket", "evo_mk_fc",
-                              "lava_loon", "mortar_bats", "beatdown") if n in decks]
-    anti_deck = decks.get("anti_spam_push", list(HOG_DECK_NAMES))
+    meta_names = list(META_DECKS.keys())
+    counter_names = list(COUNTER_DECK_NAMES)
     template = torch.load(V80_CKPT, map_location="cpu", weights_only=False)
     snap_dir = _ensure_snap5_dir()
 
@@ -3790,9 +4059,9 @@ def smoke5(args) -> dict:
             snap_model.load_state_dict(sd, strict=True)
             snap_model.eval()
         if warmup:
-            mix = [(5, "v80", "meta"), (3, "snapshot", "hog_mirror"), (2, "v80", "anti_spam")]
+            mix = [(5, "v80", "meta"), (3, "snapshot", "hog_mirror"), (2, "v80", "counter")]
         else:
-            mix = [(10, "v80", "meta"), (6, "snapshot", "hog_mirror"), (4, "v80", "anti_spam")]
+            mix = [(10, "v80", "meta"), (6, "snapshot", "hog_mirror"), (4, "v80", "counter")]
         specs: list[dict] = []
         idx = 0
         for count, policy_key, kind in mix:
@@ -3801,41 +4070,38 @@ def smoke5(args) -> dict:
                 if kind == "meta":
                     dname = meta_names[((upd - 1) * 3 + idx) % len(meta_names)]
                     opp_deck = decks[dname]
-                elif kind == "anti_spam":
-                    dname = "anti_spam_push"
-                    opp_deck = anti_deck
+                elif kind == "counter":
+                    dname = counter_names[((upd - 1) * 3 + idx) % len(counter_names)]
+                    opp_deck = decks[dname]
                 else:
                     dname = "hog_mirror"
-                    opp_deck = decks.get("hog_mirror", list(HOG_DECK_NAMES))
+                    opp_deck = decks["hog_mirror"]
                 pair = [list(HOG_DECK_NAMES), list(opp_deck)]
                 if seat == 1:
                     pair = pair[::-1]
                 specs.append({"policy_key": policy_key, "deck_pair": pair, "seat": seat,
                               "seed": 600000 + upd * 10000 + idx * 977,
-                              "opp_kind": policy_key if kind != "anti_spam" else "anti_spam",
+                              "opp_kind": policy_key if kind != "counter" else "counter",
                               "dname": dname})
                 idx += 1
         t_upd = time.perf_counter()
+        _max_steps = int(args.max_steps) if int(getattr(args, "max_steps", 0) or 0) > 0 else None
+        _max_sim_s = float(getattr(args, "max_sim_seconds", DEFAULT_MAX_SIM_SECONDS))
         lanes = _lockstep_games(model, agent_mode="sample", agent_gate_bias=1.5,
                                 capture=True,
                                 opp_models={"v80": anchor, "snapshot": snap_model},
                                 specs=specs, device=device, decision_ms=250,
-                                max_steps=int(args.max_steps))
+                                max_steps=_max_steps, max_sim_seconds=_max_sim_s)
         rollout_s = time.perf_counter() - t_upd
-        episodes = []
+        episodes = episodes_from_lanes(lanes)
         rates: Counter = Counter()
         orates: Counter = Counter()
         for l in lanes:
             rates.update(l["plays"])
             orates.update(l["oplays"])
-            episodes.append({"trajectory": l["captures"], "rewards": l["rewards"],
-                             "term": l["term"], "trunc": l["trunc"], "plays": dict(l["plays"]),
-                             "won": l["won"], "crowns": l["crowns"],
-                             "opp_kind": l["opp_kind"], "dname": l["dname"],
-                             "steps": l["steps"], "seat": l["seat"]})
             print(f"[smoke5] upd{upd} {l['opp_kind']}/{l['dname']} seat={l['seat']} "
                   f"won={l['won']} crowns={l['crowns']} steps={l['steps']} "
-                  f"captures={len(l['captures'])} FB={l['plays'].get('Fireball',0)} "
+                  f"end={l.get('end_reason')} captures={len(l['captures'])} FB={l['plays'].get('Fireball',0)} "
                   f"Cannon={l['plays'].get('Cannon',0)} Hog={l['plays'].get('HogRider',0)}",
                   flush=True)
         n_eps = max(1, len(episodes))
@@ -3934,8 +4200,8 @@ def smoke5(args) -> dict:
                                              weights_only=False)["model_state_dict"])
         cand.eval()
         ship_eval = _batched_eval5(cand, anchor, 20, 500, device)
-        ladder_names = ("log_bait_rocket", "evo_mk_fc", "lava_loon", "mortar_bats", "beatdown")
-        ladder = [decks[n] for n in ladder_names if n in decks]
+        ladder_names = ("log_bait_rocket", "evo_mk_fc", "pekka_bridge", "lava_loon", "mortar_bats", "beatdown")
+        ladder = [decks[n] for n in ladder_names]
         anti_eval = _batched_eval5(cand, anchor, 10, 500, device, opp_decks=ladder,
                                    seed0=888000)
         del cand
@@ -4599,7 +4865,9 @@ def main() -> int:
     ov.add_argument("--eval-games", type=int, default=20)
     ov.add_argument("--out", default="artifacts/phase2_overnight/history.json")
     s5 = sub.add_parser("smoke5", help="smoke5 gate: forensic fixes, frozen trunk, preflight KL proof")
-    s5.add_argument("--max-steps", type=int, default=900)
+    s5.add_argument("--max-steps", type=int, default=0,
+                    help="explicit step cap (<=0 computes cadence-aware limit from --max-sim-seconds)")
+    s5.add_argument("--max-sim-seconds", type=float, default=DEFAULT_MAX_SIM_SECONDS)
     s5.add_argument("--chunk", type=int, default=128)
     s5.add_argument("--kl-coef", type=float, default=0.4)
     s5.add_argument("--lr-actor-max", type=float, default=1.5e-5)

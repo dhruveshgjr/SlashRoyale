@@ -55,10 +55,9 @@ REPORT_PATH = ROOT / "artifacts" / "PHASE2_RUN3_REPORT.md"
 HISTORY_PATH = REAL_DIR / "history.json"
 WARM_START = ROOT / "artifacts" / "phase2_run2" / "upd_075.pt"
 
-ANTI_LADDER_NAMES = ("log_bait_rocket", "evo_mk_fc", "lava_loon",
-                     "mortar_bats", "beatdown")
-META_NAMES_ORDER = ("hog_mirror", "log_bait_rocket", "evo_mk_fc",
-                    "lava_loon", "mortar_bats", "beatdown")
+ANTI_LADDER_NAMES = ("log_bait_rocket", "evo_mk_fc", "pekka_bridge",
+                     "lava_loon", "mortar_bats", "beatdown")
+META_NAMES_ORDER = tuple(fe.META_DECKS.keys())
 MID_EVAL_UPDATES = (25, 50, 75)
 SAVE_EVERY = 10
 CADENCE_SEAT_COMBOS = ((0, 500), (0, 250), (1, 500), (1, 250))
@@ -68,7 +67,7 @@ OPP_GROUPS = (
     ("anti_deck", 16, "v80"),
     ("meta", 12, "v80"),
     ("snapshot", 8, "snapshot"),
-    ("anti_spam", 4, "v80"),
+    ("counter_snapshot", 4, "snapshot"),
 )
 LANES_PER_UPDATE = sum(c for _l, c, _p in OPP_GROUPS)  # 40
 
@@ -122,7 +121,7 @@ def max_anchor_kl(met: dict) -> float:
 
 def build_specs(upd: int, decks: dict, meta_names: list[str],
                 ladder: list[list[str]], ladder_names: list[str],
-                anti_deck: list[str]) -> list[dict]:
+                anti_deck: list[str] | None = None) -> list[dict]:
     """40 specs: per group seat x cadence cycled over CADENCE_SEAT_COMBOS so
     every (group, seat, cadence) cell is balanced (16->4/cell, 12->3, 8->2,
     4->1); overall 20 seats-side per cadence and 20 lanes per cadence."""
@@ -137,16 +136,17 @@ def build_specs(upd: int, decks: dict, meta_names: list[str],
                 opp_deck = list(ladder[k])
                 dname = ladder_names[k]
             elif label == "meta":
-                # +7/update rotates the offset (7 mod 6 = 1) so a given
-                # (seat, cadence) cell cycles decks across updates.
+                # +7/update rotates the offset (7 mod 8 = 7, coprime to 8) so a
+                # given (seat, cadence) cell cycles decks across updates.
                 dname = meta_names[((upd - 1) * 7 + i) % len(meta_names)]
                 opp_deck = list(decks[dname])
             elif label == "snapshot":
                 dname = "hog_mirror"
-                opp_deck = list(decks.get("hog_mirror", hog))
-            else:  # anti_spam
-                dname = "anti_spam_push"
-                opp_deck = list(anti_deck)
+                opp_deck = list(decks["hog_mirror"])
+            else:  # counter_snapshot: snapshot policy playing counter decks
+                k = ((upd - 1) * 4 + i) % len(ladder)
+                opp_deck = list(ladder[k])
+                dname = ladder_names[k]
             pair = [list(hog), list(opp_deck)]
             if seat == 1:
                 pair = pair[::-1]
@@ -298,7 +298,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--device", default="mps")
     ap.add_argument("--chunk", type=int, default=128)
-    ap.add_argument("--max-steps", type=int, default=900)
+    ap.add_argument("--max-steps", type=int, default=0,
+                    help="explicit step cap (<=0 uses cadence-scaled limit from --max-sim-seconds)")
+    ap.add_argument("--max-sim-seconds", type=float, default=fe.DEFAULT_MAX_SIM_SECONDS)
     ap.add_argument("--kl-coef", type=float, default=0.012)
     ap.add_argument("--lr-critic", type=float, default=5e-5)
     ap.add_argument("--total-updates", type=int, default=75)
@@ -351,16 +353,13 @@ def main() -> int:
         return 1
 
     probe = fe.InProcessBridge(model, mode="argmax", device=device)
-    decks = fe.covered_decks(probe)
+    decks = fe.covered_decks(probe, strict=True)
     probe.close()
     meta_names = [n for n in META_NAMES_ORDER if n in decks]
-    if "hog_mirror" not in meta_names:
-        meta_names = ["hog_mirror"] + meta_names
-    anti_deck = decks.get("anti_spam_push", list(fe.HOG_DECK_NAMES))
     ladder_names = [n for n in ANTI_LADDER_NAMES if n in decks]
     ladder = [decks[n] for n in ladder_names]
     if len(ladder) != len(ANTI_LADDER_NAMES):
-        print(f"[run3] WARNING ladder decks missing: have {ladder_names}", flush=True)
+        raise RuntimeError(f"Ladder decks missing: have {ladder_names}, expected {ANTI_LADDER_NAMES}")
     template = torch.load(fe.V80_CKPT, map_location="cpu", weights_only=False)
 
     state: dict = {
@@ -442,7 +441,7 @@ def main() -> int:
                 print(f"[run3] snapshot pool <- {snap_current.name} "
                       f"(seed was {warm_start.name})", flush=True)
 
-        specs = build_specs(upd, decks, meta_names, ladder, ladder_names, anti_deck)
+        specs = build_specs(upd, decks, meta_names, ladder, ladder_names)
         profile: dict[str, float] = {}
         print(f"[run3] upd{upd} START phase={'critic_warmup' if warmup else 'full_ppo'} "
               f"lanes=40 cadence=20x500ms+20x250ms trunk_dtype=None anchor_shared=True "
@@ -451,25 +450,21 @@ def main() -> int:
               f"snapshot={snap_current.name}", flush=True)
 
         t_upd = time.perf_counter()
+        _max_steps = int(args.max_steps) if int(args.max_steps) > 0 else None
         lanes = fe._lockstep_games(model, agent_mode="sample", agent_gate_bias=1.5,
                                    capture=True,
                                    opp_models={"v80": anchor, "snapshot": snap_model},
                                    specs=specs, device=device, decision_ms=250,
-                                   max_steps=int(args.max_steps),
+                                   max_steps=_max_steps,
+                                   max_sim_seconds=float(args.max_sim_seconds),
                                    anchor_model=anchor, anchor_shared=True,
                                    cache_encoded=True, profile=profile,
                                    trunk_dtype=None)
         rollout_s = time.perf_counter() - t_upd
-        episodes = []
+        episodes = fe.episodes_from_lanes(lanes)
         rates: Counter = Counter()
         for l in lanes:
             rates.update(l["plays"])
-            episodes.append({"trajectory": l["captures"], "rewards": l["rewards"],
-                             "term": l["term"], "trunc": l["trunc"], "plays": dict(l["plays"]),
-                             "won": l["won"], "crowns": l["crowns"],
-                             "opp_kind": l["opp_kind"], "dname": l["dname"],
-                             "steps": l["steps"], "seat": l["seat"],
-                             "decision_ms": int(l.get("decision_ms", 250))})
         n_eps = max(1, len(episodes))
         t_opt = time.perf_counter()
         anchor_cache = fe._anchor_cache_from_captures(episodes)
