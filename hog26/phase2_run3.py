@@ -10,7 +10,7 @@ the KL anchor, and trains heads only (frozen trunk) with:
 Rollouts: 40 lanes in one wave per update (20 @500ms + 20 @250ms, balanced
 by group/seat/cadence): 16 v80+Anti-Decks, 12 v80+general meta, 8 self-play
 snapshot (seeded upd_075, then rolling healthy run3 checkpoints), 4
-anti_spam_push. 75 updates = 3000 games.
+counter_snapshot (6 counter decks). 75 updates = 3000 games.
 
 KL: start 0.012, adapt on max(g,c,t anchor KL) toward [0.015, 0.045]
 (x1.35 cap 0.50 / /1.20 floor 0.002). Safety aborts: gKL>0.14 / cKL>0.12 /
@@ -235,7 +235,7 @@ def write_report(*, state: dict, verdict: str, failure: str | None) -> Path:
         "gamma=0.9997 per-episode gamma**(decision_ms/250), lam=0.98, raw "
         "mean-centered advantages, 2 PPO epochs/update, MPS. Rollouts 40 lanes/"
         "update (20@500ms + 20@250ms; 16 v80 Anti-Decks, 12 v80 meta, 8 snapshot, "
-        "4 anti_spam_push; seat x cadence balanced per group). KL start 0.012 "
+        "4 counter_snapshot (6 counter decks); seat x cadence balanced per group). KL start 0.012 "
         "adaptive to [0.015,0.045] (x1.35 cap 0.50 / /1.20 floor 0.002); safety "
         "aborts gKL>0.14/cKL>0.12/tKL>0.14, 2x card-health (FB<1.2/Cannon<2.5/"
         "Hog<4.0), NaN, trunk drift != 0.0. LR: upd1-2 critic-only (actor 0, "
@@ -255,14 +255,19 @@ def write_report(*, state: dict, verdict: str, failure: str | None) -> Path:
     else:
         lines.append("- not reached")
     lines += ["", "## Per-update table", "",
-              "| upd | phase | gKL | cKL | tKL | kl_coef | lr_actor | EV | FB/g | Cannon/g | Hog/g | "
+              "| upd | phase | gKL | cKL | tKL | contKL | sgKL | scKL | stKL | scontKL | kl_coef | lr_actor | "
+              "gn_act | gn_crit | gn_lstm | nf_grad | fail_opt | rb | EV_ep | EV_pool | FB/g | Cannon/g | Hog/g | "
               "sim_s | bridge_s | fwd_s | heads_s | total_s | RSS MB | NaNs |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for h in hist:
         lines.append(
             f"| {h.get('update')} | {h.get('phase')} | {h.get('anchor_gate_kl')} | "
-            f"{h.get('anchor_cand_kl')} | {h.get('anchor_target_kl')} | "
-            f"{h.get('kl_coef_used')} | {h.get('lr_actor')} | {h.get('explained_variance')} | "
+            f"{h.get('anchor_cand_kl')} | {h.get('anchor_target_kl')} | {h.get('anchor_continue_kl')} | "
+            f"{h.get('step_gate_kl')} | {h.get('step_cand_kl')} | {h.get('step_target_kl')} | "
+            f"{h.get('step_continue_kl')} | {h.get('kl_coef_used')} | {h.get('lr_actor')} | "
+            f"{h.get('actor_grad_norm')} | {h.get('critic_grad_norm')} | {h.get('lstm_grad_norm')} | "
+            f"{h.get('non_finite_grad_events')} | {h.get('failed_optimizer_steps')} | {h.get('rollback_events')} | "
+            f"{h.get('explained_variance')} | {h.get('explained_variance_pooled')} | "
             f"{h.get('fb_per_game')} | {h.get('cannon_per_game')} | {h.get('hog_per_game')} | "
             f"{h.get('sim_step_s')} | {h.get('bridge_obs_s')} | {h.get('mps_fwd_s')} | "
             f"{h.get('ppo_heads_s')} | {h.get('total_seconds')} | {h.get('rss_mb')} | "
@@ -481,7 +486,7 @@ def main() -> int:
             value_params=value_params, chunk=args.chunk, kl_coef=kl_coef,
             ent_coef=0.0, gamma=0.9997, lam=0.98, normalize_adv=False, max_epochs=2,
             anchor_gate_abort=0.14, anchor_cand_abort=0.12, anchor_target_abort=0.14,
-            use_cached_trunk=True, profile_out=profile)
+            use_cached_trunk=True, profile_out=profile, trunk_dtype=None)
         update_s = time.perf_counter() - t_opt
         msd = model.state_dict()
         actor_drift = 0.0
@@ -538,8 +543,15 @@ def main() -> int:
               f"sim={met['sim_step_s']}s bridge={met['bridge_obs_s']}s fwd={met['mps_fwd_s']}s "
               f"heads={met['ppo_heads_s']}s anchor_g={met.get('anchor_gate_kl')} "
               f"anchor_c={met.get('anchor_cand_kl')} anchor_t={met.get('anchor_target_kl')} "
+              f"anchor_cont={met.get('anchor_continue_kl')} "
+              f"step_g={met.get('step_gate_kl')} step_c={met.get('step_cand_kl')} "
+              f"step_t={met.get('step_target_kl')} step_cont={met.get('step_continue_kl')} "
               f"max_kl={max_kl:.6f} kl={kl_coef:.4f}->next={kl_next:.4f} "
-              f"lr_actor={lr_actor_now:.2e} EV={met.get('explained_variance')} "
+              f"lr_actor={lr_actor_now:.2e} gn_act={met.get('actor_grad_norm')} "
+              f"gn_crit={met.get('critic_grad_norm')} gn_lstm={met.get('lstm_grad_norm')} "
+              f"nf_grad={met.get('non_finite_grad_events')} fail_opt={met.get('failed_optimizer_steps')} "
+              f"rb={met.get('rollback_events')} EV_ep={met.get('explained_variance')} "
+              f"EV_pool={met.get('explained_variance_pooled')} "
               f"epochs={met.get('epochs_taken')} actor_drift={actor_drift:.2e} "
               f"trunk_drift={t_drift:.2e} FB={met['fb_per_game']} "
               f"Cannon={met['cannon_per_game']} Hog={met['hog_per_game']} "

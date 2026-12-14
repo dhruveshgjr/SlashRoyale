@@ -376,3 +376,384 @@ def test_three_way_terminal_outcomes_win_loss_and_draw(monkeypatch):
     assert out_draw["base_reward"] == 0.0
     expected_tb = (5000 - 4000) / 20000.0 + 0.3 * (2 - 1)
     assert math.isclose(out_draw["terminal_reward"], expected_tb, rel_tol=1e-7)
+
+
+
+def test_recurrent_bootstrap_alignment_deterministic_double_and_real_model():
+    """Controlled deterministic recurrent double + real v80 model prove 1-step state lag
+    and reset state produce wrong bootstrap values, while synchronized state matches (T+1) replay."""
+
+    class _DetRecurrentModel(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.w = torch.nn.Parameter(torch.tensor([1.0]))
+
+        def initial_state(self, batch_size: int, device: torch.device | str = "cpu"):
+            return fe.RecurrentPolicyStateV4(
+                hidden=torch.zeros((batch_size, 1), dtype=torch.float32, device=device),
+                cell=torch.zeros((batch_size, 1), dtype=torch.float32, device=device),
+            )
+
+        def forward(self, batch, state, *, episode_start=None, validate=True):
+            keep = (~episode_start).unsqueeze(-1).float() if episode_start is not None else 1.0
+            h_in = state.hidden.float() * keep
+            # Deterministic recurrence: h_next = 2.0 * h_in + batch.x
+            h_next = 2.0 * h_in + batch.x.float()
+            c_next = state.cell.float() * keep + 1.0
+            val = h_next.sum(dim=-1)
+            return SimpleNamespace(
+                value=val,
+                next_state=fe.RecurrentPolicyStateV4(hidden=h_next, cell=c_next),
+                encoded=None,
+            )
+
+    class _FakeBatch:
+        def __init__(self, x_val: float):
+            self.x = torch.tensor([[x_val]], dtype=torch.float32)
+
+        def to(self, device):
+            return self
+
+    det_model = _DetRecurrentModel()
+    xs = [1.0, 2.0, 3.0]
+    x_T = 5.0
+    st = det_model.initial_state(1)
+    traj = []
+    for idx, x in enumerate(xs):
+        ep_start = idx == 0
+        ctx = det_model.forward(_FakeBatch(x), st, episode_start=torch.tensor([ep_start]))
+        traj.append({
+            "value": float(ctx.value[0]),
+            "state_pre": st,
+            "hidden_next": ctx.next_state.hidden.clone(),
+            "cell_next": ctx.next_state.cell.clone(),
+            "episode_start": ep_start,
+        })
+        st = ctx.next_state
+    # Expected states: h_0 = 1, h_1 = 2*1+2 = 4, h_2 = 2*4+3 = 11, h_3 = 2*11+5 = 27
+    expected_v_T = 27.0
+    ep_det = {
+        "trajectory": traj,
+        "rewards": [0.0, 0.0, 0.0],
+        "term": False,
+        "trunc": True,
+        "final_batch": _FakeBatch(x_T),
+        "final_state": st,  # h_2 = 11
+        "final_first": False,
+    }
+    assert math.isclose(fe.compute_bootstrap_value(det_model, ep_det, "cpu"), expected_v_T, rel_tol=1e-7)
+
+    # Lagged state (state_pre of last step = h_1 = 4 -> V = 2*4 + 5 = 13 != 27)
+    ep_lag = dict(ep_det, final_state=traj[-1]["state_pre"])
+    assert math.isclose(fe.compute_bootstrap_value(det_model, ep_lag, "cpu"), 13.0, rel_tol=1e-7)
+
+    # Reset state (final_first=True -> V = 2*0 + 5 = 5 != 27)
+    ep_rst = dict(ep_det, final_first=True)
+    assert math.isclose(fe.compute_bootstrap_value(det_model, ep_rst, "cpu"), 5.0, rel_tol=1e-7)
+
+    # Now verify real v80 model on a truncated _lockstep_games episode vs explicit (T+1) replay
+    v80 = fe.load_model("cpu")
+    v80.eval()
+    lanes = fe._lockstep_games(
+        v80, agent_mode="sample", agent_gate_bias=1.5, capture=True,
+        opp_models={"v80": v80},
+        specs=[{
+            "policy_key": "v80",
+            "deck_pair": [list(fe.HOG_DECK_NAMES), list(fe.HOG_DECK_NAMES)],
+            "seat": 0, "seed": 1337, "opp_kind": "v80", "dname": "hog_mirror",
+            "decision_ms": 250, "max_steps": 6,
+        }],
+        device="cpu", decision_ms=250, max_steps=6,
+    )
+    ep_real = fe.episodes_from_lanes(lanes)[0]
+    assert ep_real["trunc"] is True and ep_real["final_first"] is False
+    st_r = v80.initial_state(1, device="cpu")
+    with torch.no_grad():
+        for step_rec in ep_real["trajectory"]:
+            ctx_r = v80.forward(
+                step_rec["batch"], st_r,
+                episode_start=torch.tensor([bool(step_rec["episode_start"])], dtype=torch.bool),
+                validate=False,
+            )
+            assert math.isclose(float(ctx_r.value[0]), step_rec["value"], rel_tol=1e-5, abs_tol=1e-5)
+            st_r = ctx_r.next_state
+        ctx_final = v80.forward(
+            ep_real["final_batch"], st_r,
+            episode_start=torch.tensor([False], dtype=torch.bool), validate=False,
+        )
+        v_true_real = float(ctx_final.value[0])
+    assert math.isclose(fe.compute_bootstrap_value(v80, ep_real, "cpu"), v_true_real, rel_tol=1e-5, abs_tol=1e-5)
+    assert math.isclose(ep_real["bootstrap_value"], v_true_real, rel_tol=1e-5, abs_tol=1e-5)
+    assert torch.allclose(ep_real["final_state"].hidden, st_r.hidden, atol=1e-6)
+    assert torch.allclose(ep_real["final_state"].cell, st_r.cell, atol=1e-6)
+
+
+def test_missing_recurrent_state_raises_value_error():
+    """Truncated episode with final_batch lacking final_state and hidden_next must raise ValueError."""
+    v80 = fe.load_model("cpu")
+    v80.eval()
+    ep_missing = {
+        "trajectory": [{"value": 0.1}],  # no hidden_next / cell_next
+        "rewards": [0.0],
+        "term": False,
+        "trunc": True,
+        "final_batch": object(),
+        "final_state": None,
+        "final_first": False,
+    }
+    with pytest.raises(ValueError, match="refusing silent zero recurrent initialization"):
+        fe.compute_bootstrap_value(v80, ep_missing, "cpu")
+
+    bp = fe.BatchedPolicy(v80, device="cpu", mode="argmax")
+    with pytest.raises(ValueError, match="refusing silent zero state"):
+        bp.evaluate_value(SimpleNamespace(to=lambda _d: None), None)
+
+
+def test_deprecated_entrypoints_refuse_before_checkpoint_or_env(monkeypatch):
+    """Every deprecated CLI and PPO function fails loudly before loading checkpoints or envs."""
+    import subprocess
+    import sys
+    import hog26.phase2_run2 as run2
+
+    def _forbid(*_args, **_kwargs):
+        raise AssertionError("Deprecated entrypoint must fail before loading models/checkpoints/envs")
+
+    monkeypatch.setattr(fe, "load_model", _forbid)
+    monkeypatch.setattr(torch, "load", _forbid)
+    monkeypatch.setattr("royalegym.make_env", _forbid)
+
+    for fn_call in (
+        lambda: fe.ppo_update(None, None, [], None, device="cpu"),
+        lambda: fe.ppo_update2(None, None, [], None, device="cpu"),
+        lambda: fe.ppo_update3(None, [], None, None, None, device="cpu", warmup=True, actor_params=[], value_params=[]),
+        lambda: fe.smoke(SimpleNamespace(device="cpu")),
+        lambda: fe.smoke2(SimpleNamespace(device="cpu")),
+        lambda: fe.smoke3(SimpleNamespace(device="cpu")),
+        lambda: fe.smoke4(SimpleNamespace(device="cpu", overnight=False)),
+        lambda: fe.smoke4(SimpleNamespace(device="cpu", overnight=True)),
+    ):
+        with pytest.raises(RuntimeError, match="Deprecated"):
+            fn_call()
+
+    with pytest.raises(SystemExit) as exc_r2:
+        run2.main()
+    assert "Deprecated" in str(exc_r2.value)
+
+    for cmd in ("smoke", "smoke2", "smoke3", "smoke4", "overnight"):
+        monkeypatch.setattr(sys, "argv", ["hog26.finetune_everlight", cmd])
+        with pytest.raises(SystemExit) as exc_cli:
+            fe.main()
+        assert "Deprecated" in str(exc_cli.value)
+
+    # Also verify CLI subprocess refusal for phase2_run2 and smoke4 (fast, no checkpoint/env)
+    cp = subprocess.run(
+        [sys.executable, "-m", "hog26.phase2_run2"],
+        cwd=str(fe.ROOT), capture_output=True, text=True, timeout=30,
+    )
+    assert cp.returncode != 0 and "Deprecated" in (cp.stdout + cp.stderr)
+
+
+def test_bootstrap_fp32_and_fp16_precision_consistency():
+    """Captured and recomputed bootstrap values agree identically under both FP32 and FP16 trunk autocast."""
+    devices = ["cpu"]
+    if torch.backends.mps.is_available():
+        devices.append("mps")
+
+    for dev in devices:
+        model = fe.load_model(dev)
+        model.eval()
+        for t_dtype in (None, "fp16"):
+            lanes = fe._lockstep_games(
+                model, agent_mode="sample", agent_gate_bias=1.5, capture=True,
+                opp_models={"v80": model},
+                specs=[{
+                    "policy_key": "v80",
+                    "deck_pair": [list(fe.HOG_DECK_NAMES), list(fe.HOG_DECK_NAMES)],
+                    "seat": 0, "seed": 2222, "opp_kind": "v80", "dname": "hog_mirror",
+                    "decision_ms": 250, "max_steps": 6,
+                }],
+                device=dev, decision_ms=250, max_steps=6, trunk_dtype=t_dtype,
+            )
+            ep = fe.episodes_from_lanes(lanes)[0]
+            assert ep["trunk_dtype"] == t_dtype
+            recomputed = fe.compute_bootstrap_value(model, ep, dev)
+            assert math.isclose(recomputed, ep["bootstrap_value"], rel_tol=1e-5, abs_tol=1e-5)
+            gae_res = fe.prepare_episode_gae(ep, model=model, device=dev)
+            assert math.isclose(gae_res["bootstrap_value"], ep["bootstrap_value"], rel_tol=1e-5, abs_tol=1e-5)
+
+
+def test_diagnostics_grad_norms_failed_steps_and_pooled_ev():
+    """Verify separated actor/critic/LSTM grad norms, non-finite accounting, KL fields, and pooled EV."""
+    model = fe.load_model("cpu")
+    fe.attach_detached_value(model)
+    fe.freeze_trunk(model)
+    model.train()
+    actor_params = [p for n, p in model.named_parameters() if fe.is_head_param(n) and not fe.is_value_param(n)]
+    value_params = [p for n, p in model.named_parameters() if fe.is_value_param(n)]
+    opt_a = torch.optim.Adam(actor_params, lr=1e-5)
+    opt_c = torch.optim.Adam(value_params, lr=5e-5)
+
+    lanes = fe._lockstep_games(
+        model, agent_mode="sample", agent_gate_bias=1.5, capture=True,
+        opp_models={"v80": model},
+        specs=[{
+            "policy_key": "v80",
+            "deck_pair": [list(fe.HOG_DECK_NAMES), list(fe.HOG_DECK_NAMES)],
+            "seat": 0, "seed": 888, "opp_kind": "v80", "dname": "hog_mirror",
+            "decision_ms": 250, "max_steps": 60,
+        }],
+        device="cpu", decision_ms=250, max_steps=60,
+        anchor_model=model, anchor_shared=True, cache_encoded=True,
+    )
+    ep = fe.episodes_from_lanes(lanes)[0]
+    assert any(t["act"] for t in ep["trajectory"])
+    anchor_cache = fe._anchor_cache_from_captures([ep])
+
+    met = fe.ppo_update4(
+        model, [ep], opt_a, opt_c, anchor_cache,
+        device="cpu", warmup=False, actor_params=actor_params, value_params=value_params,
+        chunk=128, kl_coef=0.1, max_epochs=2, use_cached_trunk=True,
+    )
+    assert met["actor_grad_norm"] > 0.0
+    assert met["critic_grad_norm"] >= 0.0
+    assert met["lstm_grad_norm"] == 0.0  # trunk frozen
+    assert met["non_finite_grad_events"] == 0
+    assert met["failed_optimizer_steps"] == 0
+    assert met["rollback_events"] == 0
+    for key in (
+        "epoch1_step_gate_kl", "epoch1_step_cand_kl", "epoch1_step_target_kl", "epoch1_step_continue_kl",
+        "epoch2_step_gate_kl", "epoch2_step_cand_kl", "epoch2_step_target_kl", "epoch2_step_continue_kl",
+        "step_gate_kl", "step_cand_kl", "step_target_kl", "step_continue_kl",
+        "anchor_gate_kl", "anchor_cand_kl", "anchor_target_kl", "anchor_continue_kl",
+        "explained_variance_per_ep_mean", "explained_variance_pooled",
+    ):
+        assert key in met
+
+    # Force a non-finite gradient on Epoch 1 via hook on a trainable actor head param -> verify rollback & accounting
+    gate_param = next(p for n, p in model.named_parameters() if n.startswith("gate_head.") and p.requires_grad)
+    bad_handle = gate_param.register_hook(lambda g: torch.full_like(g, float("nan")))
+    try:
+        met_nan = fe.ppo_update4(
+            model, [ep], opt_a, opt_c, anchor_cache,
+            device="cpu", warmup=False, actor_params=actor_params, value_params=value_params,
+            chunk=128, kl_coef=0.1, max_epochs=2, use_cached_trunk=True,
+        )
+    finally:
+        bad_handle.remove()
+    assert met_nan["non_finite_grad_events"] == 1
+    assert met_nan["failed_optimizer_steps"] >= 1
+    assert met_nan["nan_rollback"] == 1
+    assert met_nan["rollback_events"] == 1
+    assert met_nan["epochs_taken"] == 0
+
+    # Negative EV must stay negative in ppo_update4 (not clamped)
+    ep_neg = dict(ep)
+    ep_neg["trajectory"] = [dict(t, value=-5.0 * (i % 2) + 5.0) for i, t in enumerate(ep["trajectory"])]
+    met_neg = fe.ppo_update4(
+        model, [ep_neg], opt_a, opt_c, anchor_cache,
+        device="cpu", warmup=True, actor_params=actor_params, value_params=value_params,
+        chunk=16, kl_coef=0.1,
+    )
+    assert met_neg["explained_variance"] < 0.0
+    assert met_neg["explained_variance_pooled"] is not None and met_neg["explained_variance_pooled"] < 0.0
+
+
+def test_pooled_ev_near_zero_variance_epoch2_failure_and_lstm_grad_norm():
+    """Verify pooled EV numerical formula, near-zero variance guard, epoch-2 grad failure, and LSTM grad norm."""
+    model = fe.load_model("cpu")
+    fe.attach_detached_value(model)
+    fe.freeze_trunk(model)
+    model.train()
+    actor_params = [p for n, p in model.named_parameters() if fe.is_head_param(n) and not fe.is_value_param(n)]
+    value_params = [p for n, p in model.named_parameters() if fe.is_value_param(n)]
+    opt_a = torch.optim.Adam(actor_params, lr=1e-5)
+    opt_c = torch.optim.Adam(value_params, lr=5e-5)
+
+    lanes = fe._lockstep_games(
+        model, agent_mode="sample", agent_gate_bias=1.5, capture=True,
+        opp_models={"v80": model},
+        specs=[{
+            "policy_key": "v80",
+            "deck_pair": [list(fe.HOG_DECK_NAMES), list(fe.HOG_DECK_NAMES)],
+            "seat": 0, "seed": 888, "opp_kind": "v80", "dname": "hog_mirror",
+            "decision_ms": 250, "max_steps": 40,
+        }],
+        device="cpu", decision_ms=250, max_steps=40,
+        anchor_model=model, anchor_shared=True, cache_encoded=True,
+    )
+    ep = fe.episodes_from_lanes(lanes)[0]
+    assert any(t["act"] for t in ep["trajectory"])
+    anchor_cache = fe._anchor_cache_from_captures([ep])
+
+    # 1. Near-zero target variance across rollout -> pooled_ret_var_near_zero=True, explained_variance_pooled=None
+    ep_zero = {
+        "trajectory": [dict(t, value=0.0) for t in ep["trajectory"]],
+        "rewards": [0.0] * len(ep["trajectory"]),
+        "term": True, "trunc": False, "decision_ms": 250,
+    }
+    met_zero = fe.ppo_update4(
+        model, [ep_zero], opt_a, opt_c, anchor_cache,
+        device="cpu", warmup=True, actor_params=actor_params, value_params=value_params,
+        chunk=16,
+    )
+    assert met_zero["pooled_ret_var_near_zero"] is True
+    assert met_zero["explained_variance_pooled"] is None
+
+    # 2. Pooled EV differs from unweighted per-ep EV on unequal-length episodes and matches exact formula
+    ep_a = {
+        "trajectory": [dict(ep["trajectory"][i], value=float(i)) for i in range(2)],
+        "rewards": [0.0, 0.5],
+        "term": True, "trunc": False, "decision_ms": 250,
+    }
+    ep_b = {
+        "trajectory": [dict(ep["trajectory"][i % len(ep["trajectory"])], value=float(i) * 0.5) for i in range(6)],
+        "rewards": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6],
+        "term": True, "trunc": False, "decision_ms": 250,
+    }
+    ga = fe.prepare_episode_gae(ep_a, gamma=0.9997, lam=0.98)
+    gb = fe.prepare_episode_gae(ep_b, gamma=0.9997, lam=0.98)
+    all_v = torch.tensor([t["value"] for t in ep_a["trajectory"]] + [t["value"] for t in ep_b["trajectory"]], dtype=torch.float32)
+    all_r = torch.cat([ga["ret"], gb["ret"]])
+    expected_pooled = round(1.0 - float((all_r - all_v).var(unbiased=False)) / float(all_r.var(unbiased=False)), 4)
+    met_pool = fe.ppo_update4(
+        model, [ep_a, ep_b], opt_a, opt_c, [anchor_cache[0], anchor_cache[0]],
+        device="cpu", warmup=True, actor_params=actor_params, value_params=value_params,
+        chunk=16,
+    )
+    assert math.isclose(met_pool["explained_variance_pooled"], expected_pooled, abs_tol=1e-4)
+
+    # 3. Epoch-2 non-finite gradient failure increments failed_optimizer_steps & keeps Epoch 1
+    call_count = {"n": 0}
+
+    def _fail_on_epoch2(g):
+        call_count["n"] += 1
+        if call_count["n"] >= 2:
+            return torch.full_like(g, float("nan"))
+        return g
+
+    gate_param2 = next(p for n, p in model.named_parameters() if n.startswith("gate_head.") and p.requires_grad)
+    h2 = gate_param2.register_hook(_fail_on_epoch2)
+    try:
+        met_e2 = fe.ppo_update4(
+            model, [ep], opt_a, opt_c, anchor_cache,
+            device="cpu", warmup=False, actor_params=actor_params, value_params=value_params,
+            chunk=128, kl_coef=0.1, max_epochs=2, use_cached_trunk=True,
+        )
+    finally:
+        h2.remove()
+    assert met_e2["epochs_taken"] == 1
+    assert met_e2["non_finite_grad_events"] == 1
+    assert met_e2["failed_optimizer_steps"] == 1
+    assert met_e2["nan_trips"] == 1
+
+    # 4. Unfrozen LSTM gradient norm is logged when use_cached_trunk=False and lstm_core requires_grad=True
+    for p in model.lstm_core.parameters():
+        p.requires_grad_(True)
+    lstm_params = list(model.lstm_core.parameters())
+    opt_a_lstm = torch.optim.Adam(actor_params + lstm_params, lr=1e-5)
+    met_lstm = fe.ppo_update4(
+        model, [ep], opt_a_lstm, opt_c, anchor_cache,
+        device="cpu", warmup=False, actor_params=actor_params + lstm_params, value_params=value_params,
+        chunk=128, kl_coef=0.1, max_epochs=1, use_cached_trunk=False,
+    )
+    assert met_lstm["lstm_grad_norm"] > 0.0

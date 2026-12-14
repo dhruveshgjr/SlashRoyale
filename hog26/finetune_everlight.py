@@ -626,6 +626,38 @@ def _cast_encoded_fp32(encoded: EncodedObservationV4) -> EncodedObservationV4:
     return EncodedObservationV4(**ef)
 
 
+def _forward_policy_context(
+    model,
+    batch,
+    state: RecurrentPolicyStateV4,
+    ep_start: torch.Tensor,
+    *,
+    device: torch.device | str,
+    trunk_dtype: str | None = None,
+    bf16_nograd: bool = False,
+):
+    """Run model.forward + optional trunk autocast consistently across rollout and bootstrap."""
+    if trunk_dtype not in (None, "bf16", "fp16"):
+        raise ValueError(f"trunk_dtype must be None/'bf16'/'fp16', got {trunk_dtype!r}")
+    dev = torch.device(device)
+    trunk_active = bool(trunk_dtype and not bf16_nograd and dev.type in ("mps", "cuda", "cpu"))
+    trunk_ctx = (
+        torch.autocast(
+            dev.type,
+            dtype=(torch.bfloat16 if trunk_dtype == "bf16" else torch.float16),
+        )
+        if trunk_active
+        else contextlib.nullcontext()
+    )
+    with trunk_ctx:
+        ctx = model.forward(batch, state, episode_start=ep_start, validate=False)
+    if trunk_active:
+        ctx = model._policy_context(
+            _cast_encoded_fp32(ctx.encoded), ctx.next_state.hidden, ctx.next_state.cell
+        )
+    return ctx
+
+
 class BatchedPolicy:
     """Batched forward + decode for a group of bridge lanes sharing one model."""
 
@@ -702,19 +734,12 @@ class BatchedPolicy:
         model = self.model
         _bf16_ctx = (torch.autocast("mps", dtype=torch.bfloat16)
                      if self.bf16_nograd and self.device.type == "mps" else contextlib.nullcontext())
-        _trunk_active = bool(self.trunk_dtype and not self.bf16_nograd
-                             and self.device.type == "mps")
-        _trunk_ctx = (torch.autocast("mps", dtype=(torch.bfloat16 if self.trunk_dtype == "bf16"
-                                                   else torch.float16))
-                      if _trunk_active else contextlib.nullcontext())
         ag_cpu = ac_cpu = agm_cpu = acm_cpu = at_cpu = acont_cpu = None
         with torch.no_grad():
-            with _trunk_ctx:
-                ctx = model.forward(batch, state, episode_start=ep_start, validate=False)
-            if _trunk_active:
-                ctx = model._policy_context(
-                    _cast_encoded_fp32(ctx.encoded), ctx.next_state.hidden, ctx.next_state.cell
-                )
+            ctx = _forward_policy_context(
+                model, batch, state, ep_start,
+                device=self.device, trunk_dtype=self.trunk_dtype, bf16_nograd=self.bf16_nograd,
+            )
             with _bf16_ctx:
                 cap_gate = cap_cand = None
                 if self.capture:
@@ -894,28 +919,20 @@ class BatchedPolicy:
         """Compute scalar V(s) for a single observation (e.g. truncation bootstrap)."""
         batch = batch_cpu.to(self.device)
         if state_cpu is None:
-            state = self.model.initial_state(1, device=self.device)
-        else:
-            state = RecurrentPolicyStateV4(
-                hidden=state_cpu.hidden.to(self.device),
-                cell=state_cpu.cell.to(self.device),
-            )
+            raise ValueError("evaluate_value requires an explicit recurrent state (refusing silent zero state)")
+        state = RecurrentPolicyStateV4(
+            hidden=state_cpu.hidden.to(self.device),
+            cell=state_cpu.cell.to(self.device),
+        )
         ep_start = torch.tensor([bool(episode_start)], dtype=torch.bool, device=self.device)
         model = self.model
         _bf16_ctx = (torch.autocast("mps", dtype=torch.bfloat16)
                      if self.bf16_nograd and self.device.type == "mps" else contextlib.nullcontext())
-        _trunk_active = bool(self.trunk_dtype and not self.bf16_nograd
-                             and self.device.type == "mps")
-        _trunk_ctx = (torch.autocast("mps", dtype=(torch.bfloat16 if self.trunk_dtype == "bf16"
-                                                   else torch.float16))
-                      if _trunk_active else contextlib.nullcontext())
         with torch.no_grad():
-            with _trunk_ctx:
-                ctx = model.forward(batch, state, episode_start=ep_start, validate=False)
-            if _trunk_active:
-                ctx = model._policy_context(
-                    _cast_encoded_fp32(ctx.encoded), ctx.next_state.hidden, ctx.next_state.cell
-                )
+            ctx = _forward_policy_context(
+                model, batch, state, ep_start,
+                device=self.device, trunk_dtype=self.trunk_dtype, bf16_nograd=self.bf16_nograd,
+            )
             with _bf16_ctx:
                 return float(ctx.value.detach().cpu().reshape(-1)[0])
 
@@ -1212,12 +1229,19 @@ def _eval_chunk(model, obs, acts, ep_start, init_state, device):
         mid_chunk_reset=False)
 
 
+DEPRECATED_ENTRYPOINT_MSG = (
+    "Deprecated unsafe Everlight training path ({name}): lacks Phase 0/0.6 truncation, "
+    "variable-duration GAE, cadence step-limit, or deck safeguards. Use canonical entrypoints "
+    "'python -m hog26.phase2_run3' or 'python -m hog26.finetune_everlight smoke5'."
+)
+
+
 def ppo_update(model, anchor, episodes, opt, *, device, chunk: int = 128,
                epochs: int = 2, clip: float = 0.2, vf_coef: float = 0.5,
                ent_coef: float = 0.01, anchor_coef: float = 0.05,
                gamma: float = 0.99, lam: float = 0.95, max_updates_info=None) -> dict:
-    """One PPO update over collected episodes.  Returns health metrics."""
-    metrics = Counter()
+    """Deprecated PPO update; refused in favor of ppo_update4."""
+    raise RuntimeError(DEPRECATED_ENTRYPOINT_MSG.format(name="ppo_update"))
     nll = 0
     losses: list[float] = []
     # Precompute advantages per episode.
@@ -1328,14 +1352,8 @@ def ppo_update2(model, anchor, episodes, opt, *, device, warmup: bool = False,
                 vf_coef: float = 0.5, ent_coef: float = 0.01, kl_coef: float = 0.02,
                 gate_kl_limit: float = 0.015, cand_kl_limit: float = 0.010,
                 gamma: float = 0.99, lam: float = 0.95) -> dict:
-    """SMOKE2 recurrent PPO: exact analytical v80 KL + critic-only warmup.
-
-    ``warmup=True`` freezes the actor (caller sets requires_grad) and only
-    fits the value head to royalesim 16.635 / 20-tick-delay rewards.  Full
-    updates use the fused fused-TBPTT policy loss plus exact non-negative
-    gate/candidate KL against frozen v80 with per-minibatch early stop.
-    """
-    metrics: Counter = Counter()
+    """Deprecated SMOKE2 PPO; refused in favor of ppo_update4."""
+    raise RuntimeError(DEPRECATED_ENTRYPOINT_MSG.format(name="ppo_update2"))
     losses: list[float] = []
     prepared = []
     for ep in episodes:
@@ -1710,7 +1728,7 @@ def eval_games(agent_model, n_games: int, decision_ms: int, device: str, *, seed
 
 
 def smoke(args) -> dict:
-    from royalegym import make_env
+    raise RuntimeError(DEPRECATED_ENTRYPOINT_MSG.format(name="hog26.finetune_everlight smoke"))
 
     from hog26.arena import EVO_CARDS_26
 
@@ -2035,12 +2053,8 @@ def ppo_update3(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                 clip: float = 0.2, vf_coef: float = 0.5, ent_coef: float = 0.01,
                 kl_coef: float = 5.0, gate_kl_limit: float = 0.015,
                 cand_kl_limit: float = 0.010, gamma: float = 0.99, lam: float = 0.95) -> dict:
-    """Smoke3 PPO: full-rollout gradient accumulation, detached critic,
-    epoch-level KL gate. Warmup steps the critic per chunk (actor frozen +
-    detached, so policy cannot move); full updates accumulate one gradient
-    over the whole rollout and take at most one optimizer step, only if the
-    exact pre-step epoch-mean KL vs cached v80 logits is within limits."""
-    metrics: Counter = Counter()
+    """Deprecated Smoke3 PPO; refused in favor of ppo_update4."""
+    raise RuntimeError(DEPRECATED_ENTRYPOINT_MSG.format(name="ppo_update3"))
     losses: list[float] = []
     prepared = []
     for ep_idx, ep in enumerate(episodes):
@@ -2434,7 +2448,13 @@ def _restore_params_and_opts(model, opts, snap):
         o.zero_grad(set_to_none=True)
 
 
-def compute_bootstrap_value(model, ep: dict, device: torch.device | str) -> float:
+def compute_bootstrap_value(
+    model,
+    ep: dict,
+    device: torch.device | str,
+    *,
+    trunk_dtype: str | None = None,
+) -> float:
     """Compute bootstrap V(s_T) for a truncated episode from its final observation."""
     final_batch = ep.get("final_batch")
     if final_batch is not None and model is not None:
@@ -2447,7 +2467,10 @@ def compute_bootstrap_value(model, ep: dict, device: torch.device | str) -> floa
                     cell=traj[-1]["cell_next"],
                 )
             else:
-                final_state = model.initial_state(1, device=device)
+                raise ValueError(
+                    "Truncated episode with 'final_batch' is missing both 'final_state' "
+                    "and preceding 'hidden_next'/'cell_next'; refusing silent zero recurrent initialization"
+                )
         st = RecurrentPolicyStateV4(
             hidden=final_state.hidden.to(device),
             cell=final_state.cell.to(device),
@@ -2455,8 +2478,12 @@ def compute_bootstrap_value(model, ep: dict, device: torch.device | str) -> floa
         ep_start = torch.tensor(
             [bool(ep.get("final_first", False))], dtype=torch.bool, device=device
         )
+        eff_trunk_dtype = ep.get("trunk_dtype") if trunk_dtype is None else trunk_dtype
         with torch.no_grad():
-            ctx = model.forward(final_batch.to(device), st, episode_start=ep_start, validate=False)
+            ctx = _forward_policy_context(
+                model, final_batch.to(device), st, ep_start,
+                device=device, trunk_dtype=eff_trunk_dtype, bf16_nograd=False,
+            )
             return float(ctx.value.detach().cpu().reshape(-1)[0])
     if ep.get("bootstrap_value") is not None:
         return float(ep["bootstrap_value"])
@@ -2564,6 +2591,7 @@ def prepare_episode_gae(
     device: torch.device | str = "cpu",
     gamma: float = 0.9997,
     lam: float = 0.98,
+    trunk_dtype: str | None = None,
 ) -> dict:
     """Separate terminated, truncated, and interrupted episodes and compute variable-duration GAE."""
     traj = ep["trajectory"]
@@ -2594,7 +2622,8 @@ def prepare_episode_gae(
     else:
         status = "truncated"
         truncated[-1, 0] = True
-        bootstrap_val = compute_bootstrap_value(model, ep, device)
+        eff_trunk_dtype = ep.get("trunk_dtype") if trunk_dtype is None else trunk_dtype
+        bootstrap_val = compute_bootstrap_value(model, ep, device, trunk_dtype=eff_trunk_dtype)
         next_values[-1, 0] = bootstrap_val
 
     elapsed_ms = resolve_transition_durations_ms(ep, T)
@@ -2623,6 +2652,18 @@ def prepare_episode_gae(
     }
 
 
+def _param_grad_norm(params) -> float:
+    """Compute unclipped L2 gradient norm over params; returns NaN on non-finite grads."""
+    sq = 0.0
+    for p in params:
+        if p.grad is not None:
+            g = p.grad.detach().float()
+            if not bool(torch.isfinite(g).all()):
+                return float("nan")
+            sq += float(g.pow(2).sum())
+    return sq ** 0.5
+
+
 def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                 warmup: bool, actor_params, value_params, chunk: int = 128,
                 clip: float = 0.2, vf_coef: float = 0.5, ent_coef: float = 0.0,
@@ -2632,7 +2673,8 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                 normalize_adv: bool = False, max_epochs: int = 2,
                 step_gate_limit: float = 0.012, step_cand_limit: float = 0.008,
                 step_hard_limit: float = 0.025, gamma: float = 0.9997, lam: float = 0.98,
-                use_cached_trunk: bool = False, profile_out: dict | None = None) -> dict:
+                use_cached_trunk: bool = False, profile_out: dict | None = None,
+                trunk_dtype: str | None = None) -> dict:
     """Smoke4 PPO: split anchor-KL vs per-update step-KL (no 0.015 freeze).
 
     - Anchor KL(pi_rollout || pi_v80) from rollout-captured logits vs the
@@ -2652,7 +2694,9 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
     prepared = []
     bootstrap_values: list[float] = []
     for ep_idx, ep in enumerate(episodes):
-        gae_res = prepare_episode_gae(ep, model=model, device=device, gamma=gamma, lam=lam)
+        gae_res = prepare_episode_gae(
+            ep, model=model, device=device, gamma=gamma, lam=lam, trunk_dtype=trunk_dtype,
+        )
         status = gae_res["status"]
         if status == "empty":
             continue
@@ -2686,15 +2730,26 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
     metrics["anchor_target_kl"] = round(anc_t, 6)
     metrics["anchor_target_kl_allrows"] = round(_audit["target_allrows"], 6)
     metrics["anchor_continue_kl"] = round(anc_cont, 6)
+    metrics["anchor_kl_max"] = round(max(anc_g, anc_c, anc_t, anc_cont), 6)
     metrics["anchor_has_target"] = int(_audit["has_target"])
     metrics["gate_kl"] = metrics["anchor_gate_kl"]
     metrics["cand_kl"] = metrics["anchor_cand_kl"]
     metrics["target_kl"] = metrics["anchor_target_kl"]
+    metrics["continue_kl"] = metrics["anchor_continue_kl"]
     metrics["step_gate_kl"] = 0.0
     metrics["step_cand_kl"] = 0.0
     metrics["step_target_kl"] = 0.0
+    metrics["step_continue_kl"] = 0.0
     metrics["epochs_taken"] = 0
     metrics["step_kl_rollback"] = 0
+    metrics["nan_rollback"] = 0
+    metrics["rollback_events"] = 0
+    metrics["non_finite_grad_events"] = 0
+    metrics["non_finite_loss_events"] = 0
+    metrics["failed_optimizer_steps"] = 0
+    metrics["actor_grad_norm"] = 0.0
+    metrics["critic_grad_norm"] = 0.0
+    metrics["lstm_grad_norm"] = 0.0
     metrics["anchor_abort"] = 0
     metrics["kl_epoch_stop"] = 0
     anchor_abort = (not warmup) and (anc_g > anchor_gate_abort or anc_c > anchor_cand_abort
@@ -2706,21 +2761,25 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
         return {**dict(metrics), "chunks": 0, "chunks_updated": 0, "total_chunks": total_chunks,
                 "steps": 0, "total_steps": total_steps, "clip_frac": 0.0, "entropy": 0.0,
                 "grad_norm": 0.0, "loss_mean": 0.0, "nan_trips": 0,
-                "explained_variance": 0.0, "error": "anchor_safety_abort"}
+                "explained_variance": 0.0, "explained_variance_pooled": None,
+                "error": "anchor_safety_abort"}
     metrics["kl_trigger_gate"] = None
     metrics["kl_trigger_cand"] = None
+    lstm_params = [p for n, p in model.named_parameters() if "lstm_core" in n and p.requires_grad]
 
     def _accumulate_epoch(epoch_idx: int):
-        """One full-rollout accumulation. Returns (ok, step_g, step_c, stats).
+        """One full-rollout accumulation. Returns (st, step_g, step_c).
         Step KL vs pi_old is measured from this epoch's detached logits."""
         if not warmup:
             opt_actor.zero_grad(set_to_none=True)
         opt_critic.zero_grad(set_to_none=True)
-        st = {"losses": [], "steps": 0, "chunks": 0, "nan": 0, "clip": 0.0,
+        st = {"losses": [], "steps": 0, "chunks": 0, "nan": 0,
+              "nf_loss": 0, "nf_grad": 0, "failed_steps": 0, "clip": 0.0,
               "ent": 0.0, "kpg": 0.0, "kpc": 0.0, "kpt": 0.0, "kpcont": 0.0,
-              "g_sum": 0.0, "g_rows": 0,
+              "g_sum": 0.0, "c_gn_sum": 0.0, "g_rows": 0,
               "c_sum": 0.0, "c_rows": 0, "sg_sum": 0.0, "sg_rows": 0,
-              "sc_sum": 0.0, "sc_rows": 0, "st_sum": 0.0, "st_rows": 0}
+              "sc_sum": 0.0, "sc_rows": 0, "st_sum": 0.0, "st_rows": 0,
+              "scont_sum": 0.0, "scont_rows": 0}
         for epi, ep, adv_raw, ret in prepared:
             traj = ep["trajectory"]
             T = len(traj)
@@ -2777,14 +2836,19 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                     loss = vf_coef * v_loss
                     if not bool(torch.isfinite(loss)):
                         st["nan"] += 1
+                        st["nf_loss"] += 1
+                        st["failed_steps"] += 1
                         opt_critic.zero_grad(set_to_none=True)
                         continue
                     # critic-only per-chunk step (actor grads are detached/frozen)
                     opt_critic.zero_grad(set_to_none=True)
                     loss.backward()
+                    c_gn = _param_grad_norm(value_params)
                     gn = torch.nn.utils.clip_grad_norm_(value_params, 1.0)
-                    if not bool(torch.isfinite(gn)):
+                    if not (math.isfinite(c_gn) and bool(torch.isfinite(gn))):
                         st["nan"] += 1
+                        st["nf_grad"] += 1
+                        st["failed_steps"] += 1
                         opt_critic.zero_grad(set_to_none=True)
                         continue
                     opt_critic.step()
@@ -2792,6 +2856,7 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                     st["steps"] += clen
                     st["chunks"] += 1
                     st["g_sum"] += float(gn.detach().cpu())
+                    st["c_gn_sum"] += float(c_gn)
                     continue
                 ratio = torch.exp(new_logp - old_logp)
                 adv_c = adv_n[sl]
@@ -2815,6 +2880,7 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                 # evaluator components vs the replayed anchor cache.
                 cont_coef = kl_coef if kl_coef_continue is None else float(kl_coef_continue)
                 t_learner = None
+                cont_learner = None
                 if cache.get("target_logp") is not None and len(cache["target_logp"]) and ev.components is not None:
                     t_learner = ev.components.target_log_prob.reshape(clen, -1).sum(dim=-1)
                     t_anchor = cache["target_logp"][start:start + clen].to(device).float().reshape(-1)
@@ -2833,6 +2899,7 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                     + kl_coef * (anc_g_mean + anc_c_mean + anc_t_mean) + cont_coef * anc_cont_mean
                 if not bool(torch.isfinite(loss)):
                     st["nan"] += 1
+                    st["nf_loss"] += 1
                     continue
                 # Step KL of this epoch's policy vs pi_old (detached audit,
                 # using rollout-captured old logits; free in epoch 2).
@@ -2854,6 +2921,13 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                         if bool(act_mask.any()):
                             st["st_sum"] += float(s_tkl[act_mask].sum().cpu())
                             st["st_rows"] += int(act_mask.sum().cpu())
+                    if cont_learner is not None and traj[sl][0].get("continue_logp") is not None:
+                        ocont = torch.tensor([float(t["continue_logp"]) for t in traj[sl]],
+                                             dtype=torch.float32, device=device)
+                        s_contkl = binary_kl_from_selected_log_prob(cont_learner.detach(), ocont)
+                        if bool(act_mask.any()):
+                            st["scont_sum"] += float(s_contkl[act_mask].sum().cpu())
+                            st["scont_rows"] += int(act_mask.sum().cpu())
                     st["g_sum"] += float(a_gkl.detach().sum().cpu())
                     st["g_rows"] += int(a_gkl.shape[0])
                     if bool(act_mask.any()):
@@ -2879,22 +2953,65 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
         step_c = st["sc_sum"] / max(1, st["sc_rows"])
         return st, step_g, step_c
 
+    def _epoch_kl_dict(st) -> dict[str, float]:
+        return {
+            "gate": round(st["sg_sum"] / max(1, st["sg_rows"]), 6),
+            "cand": round(st["sc_sum"] / max(1, st["sc_rows"]), 6),
+            "target": round(st.get("st_sum", 0.0) / max(1, st.get("st_rows", 0)), 6),
+            "continue": round(st.get("scont_sum", 0.0) / max(1, st.get("scont_rows", 0)), 6),
+        }
+
     def _step_epoch(st):
+        actor_gn = _param_grad_norm(actor_params)
+        critic_gn = _param_grad_norm(value_params)
+        lstm_gn = _param_grad_norm(lstm_params) if lstm_params else 0.0
         all_params = list(actor_params) + list(value_params)
         gn = torch.nn.utils.clip_grad_norm_(all_params, 1.0)
-        if not bool(torch.isfinite(gn)):
-            return False, 0.0
+        finite_all = (
+            math.isfinite(actor_gn)
+            and math.isfinite(critic_gn)
+            and math.isfinite(lstm_gn)
+            and bool(torch.isfinite(gn))
+        )
+        if not finite_all:
+            return False, {
+                "grad_norm": 0.0,
+                "actor_grad_norm": 0.0 if not math.isfinite(actor_gn) else round(actor_gn, 5),
+                "critic_grad_norm": 0.0 if not math.isfinite(critic_gn) else round(critic_gn, 5),
+                "lstm_grad_norm": 0.0 if not math.isfinite(lstm_gn) else round(lstm_gn, 5),
+                "non_finite": True,
+            }
         opt_actor.step()
         opt_critic.step()
-        return True, float(gn.detach().cpu())
+        return True, {
+            "grad_norm": round(float(gn.detach().cpu()), 5),
+            "actor_grad_norm": round(actor_gn, 5),
+            "critic_grad_norm": round(critic_gn, 5),
+            "lstm_grad_norm": round(lstm_gn, 5),
+            "non_finite": False,
+        }
 
     explained: list[float] = []
+    all_vals_list: list[torch.Tensor] = []
+    all_rets_list: list[torch.Tensor] = []
     for _epi, ep, _adv_raw, ret in prepared:
         vals = torch.tensor([t["value"] for t in ep["trajectory"]], dtype=torch.float32)
+        all_vals_list.append(vals)
+        all_rets_list.append(ret.float())
         var_ret = float(ret.var())
         if var_ret > 1e-8:
             explained.append(1.0 - float((ret - vals).var()) / var_ret)
-    ev_mean = round(sum(explained) / max(1, len(explained)), 4)
+    ev_mean = round(sum(explained) / max(1, len(explained)), 4) if explained else 0.0
+    all_vals = torch.cat(all_vals_list)
+    all_rets = torch.cat(all_rets_list)
+    var_all_ret = float(all_rets.var(unbiased=False)) if all_rets.numel() > 0 else 0.0
+    var_all_err = float((all_rets - all_vals).var(unbiased=False)) if all_rets.numel() > 0 else 0.0
+    if all_rets.numel() > 0 and var_all_ret > 1e-8:
+        ev_pooled: float | None = round(1.0 - var_all_err / var_all_ret, 4)
+        pooled_near_zero = False
+    else:
+        ev_pooled = None
+        pooled_near_zero = True
 
     if warmup:
         st, _sg, _sc = _accumulate_epoch(0)
@@ -2902,23 +3019,42 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
         metrics["chunks"] = st["chunks"]
         metrics["steps"] = st["steps"]
         metrics["nan_trips"] = st["nan"]
+        metrics["non_finite_loss_events"] = st["nf_loss"]
+        metrics["non_finite_grad_events"] = st["nf_grad"]
+        metrics["failed_optimizer_steps"] = st["failed_steps"]
         metrics["grad_norm"] = round(st["g_sum"] / max(1, st["chunks"]), 5)
-        metrics["loss_mean"] = round(sum(st["losses"]) / max(1, len(st["losses"])), 5)
+        metrics["actor_grad_norm"] = 0.0
+        metrics["critic_grad_norm"] = round(st["c_gn_sum"] / max(1, st["chunks"]), 5)
+        metrics["lstm_grad_norm"] = 0.0
+        metrics["loss_mean"] = round(sum(st["losses"]) / max(1, len(st["losses"])), 5) if st["losses"] else 0.0
         metrics["clip_frac"] = 0.0
         metrics["entropy"] = 0.0
         losses.extend(st["losses"])
     else:
         snap = _snapshot_params_and_opts(model, [opt_actor, opt_critic])
         st1, _sg1, _sc1 = _accumulate_epoch(0)
-        ok1, gn1 = _step_epoch(st1)
+        ekl1 = _epoch_kl_dict(st1)
+        metrics["epoch1_step_gate_kl"] = ekl1["gate"]
+        metrics["epoch1_step_cand_kl"] = ekl1["cand"]
+        metrics["epoch1_step_target_kl"] = ekl1["target"]
+        metrics["epoch1_step_continue_kl"] = ekl1["continue"]
+        metrics["non_finite_loss_events"] = st1["nf_loss"]
+        ok1, ginfo1 = _step_epoch(st1)
         if not ok1:
             metrics["nan_trips"] = st1["nan"] + 1
+            metrics["non_finite_grad_events"] = 1
+            metrics["failed_optimizer_steps"] = 1 + st1["nf_loss"]
+            metrics["nan_rollback"] = 1
+            metrics["rollback_events"] = 1
             _restore_params_and_opts(model, [opt_actor, opt_critic], snap)
             metrics["epochs_taken"] = 0
             metrics["chunks"] = 0
             metrics["steps"] = 0
             metrics["grad_norm"] = 0.0
-            metrics["loss_mean"] = round(sum(st1["losses"]) / max(1, len(st1["losses"])), 5)
+            metrics["actor_grad_norm"] = ginfo1["actor_grad_norm"]
+            metrics["critic_grad_norm"] = ginfo1["critic_grad_norm"]
+            metrics["lstm_grad_norm"] = ginfo1["lstm_grad_norm"]
+            metrics["loss_mean"] = round(sum(st1["losses"]) / max(1, len(st1["losses"])), 5) if st1["losses"] else 0.0
             metrics["clip_frac"] = round(st1["clip"] / max(1, st1["chunks"]), 5)
             metrics["entropy"] = round(st1["ent"] / max(1, st1["chunks"]), 5)
         else:
@@ -2926,8 +3062,16 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
             metrics["chunks"] = st1["chunks"]
             metrics["steps"] = st1["steps"]
             metrics["nan_trips"] = st1["nan"]
-            metrics["grad_norm"] = round(gn1, 5)
-            metrics["loss_mean"] = round(sum(st1["losses"]) / max(1, len(st1["losses"])), 5)
+            metrics["failed_optimizer_steps"] = st1["nf_loss"]
+            metrics["grad_norm"] = ginfo1["grad_norm"]
+            metrics["actor_grad_norm"] = ginfo1["actor_grad_norm"]
+            metrics["critic_grad_norm"] = ginfo1["critic_grad_norm"]
+            metrics["lstm_grad_norm"] = ginfo1["lstm_grad_norm"]
+            metrics["epoch1_grad_norm"] = ginfo1["grad_norm"]
+            metrics["epoch1_actor_grad_norm"] = ginfo1["actor_grad_norm"]
+            metrics["epoch1_critic_grad_norm"] = ginfo1["critic_grad_norm"]
+            metrics["epoch1_lstm_grad_norm"] = ginfo1["lstm_grad_norm"]
+            metrics["loss_mean"] = round(sum(st1["losses"]) / max(1, len(st1["losses"])), 5) if st1["losses"] else 0.0
             metrics["clip_frac"] = round(st1["clip"] / max(1, st1["chunks"]), 5)
             metrics["entropy"] = round(st1["ent"] / max(1, st1["chunks"]), 5)
             metrics["kl_pen_gate"] = round(st1["kpg"] / max(1, st1["chunks"]), 5)
@@ -2936,23 +3080,41 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
             metrics["kl_pen_continue"] = round(st1.get("kpcont", 0.0) / max(1, st1["chunks"]), 5)
             if max_epochs >= 2:
                 st2, sg2, sc2 = _accumulate_epoch(1)
-                metrics["step_gate_kl"] = round(sg2, 6)
-                metrics["step_cand_kl"] = round(sc2, 6)
-                metrics["step_target_kl"] = round(
-                    st2.get("st_sum", 0.0) / max(1, st2.get("st_rows", 0)), 6)
+                ekl2 = _epoch_kl_dict(st2)
+                metrics["epoch2_step_gate_kl"] = ekl2["gate"]
+                metrics["epoch2_step_cand_kl"] = ekl2["cand"]
+                metrics["epoch2_step_target_kl"] = ekl2["target"]
+                metrics["epoch2_step_continue_kl"] = ekl2["continue"]
+                metrics["step_gate_kl"] = ekl2["gate"]
+                metrics["step_cand_kl"] = ekl2["cand"]
+                metrics["step_target_kl"] = ekl2["target"]
+                metrics["step_continue_kl"] = ekl2["continue"]
                 metrics["nan_trips"] = int(metrics["nan_trips"]) + st2["nan"]
+                metrics["non_finite_loss_events"] = int(metrics["non_finite_loss_events"]) + st2["nf_loss"]
+                metrics["failed_optimizer_steps"] = int(metrics["failed_optimizer_steps"]) + st2["nf_loss"]
                 if sg2 > step_hard_limit or sc2 > step_hard_limit:
                     _restore_params_and_opts(model, [opt_actor, opt_critic], snap)
                     metrics["step_kl_rollback"] = 1
+                    metrics["rollback_events"] = int(metrics["rollback_events"]) + 1
                     metrics["epochs_taken"] = 0
                 elif sg2 <= step_gate_limit and sc2 <= step_cand_limit:
-                    ok2, gn2 = _step_epoch(st2)
+                    ok2, ginfo2 = _step_epoch(st2)
                     if ok2:
                         metrics["epochs_taken"] = 2
-                        metrics["grad_norm"] = round(gn2, 5)
-                        metrics["loss_mean"] = round(
-                            sum(st1["losses"] + st2["losses"]) / max(1, len(st1["losses"]) + len(st2["losses"])), 5)
+                        metrics["grad_norm"] = ginfo2["grad_norm"]
+                        metrics["actor_grad_norm"] = ginfo2["actor_grad_norm"]
+                        metrics["critic_grad_norm"] = ginfo2["critic_grad_norm"]
+                        metrics["lstm_grad_norm"] = ginfo2["lstm_grad_norm"]
+                        metrics["epoch2_grad_norm"] = ginfo2["grad_norm"]
+                        metrics["epoch2_actor_grad_norm"] = ginfo2["actor_grad_norm"]
+                        metrics["epoch2_critic_grad_norm"] = ginfo2["critic_grad_norm"]
+                        metrics["epoch2_lstm_grad_norm"] = ginfo2["lstm_grad_norm"]
+                        comb_losses = st1["losses"] + st2["losses"]
+                        metrics["loss_mean"] = round(sum(comb_losses) / max(1, len(comb_losses)), 5) if comb_losses else 0.0
                     else:
+                        metrics["nan_trips"] = int(metrics["nan_trips"]) + 1
+                        metrics["non_finite_grad_events"] = int(metrics["non_finite_grad_events"]) + 1
+                        metrics["failed_optimizer_steps"] = int(metrics["failed_optimizer_steps"]) + 1
                         opt_actor.zero_grad(set_to_none=True)
                         opt_critic.zero_grad(set_to_none=True)
                 else:
@@ -2962,6 +3124,13 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
         opt_actor.zero_grad(set_to_none=True)
     opt_critic.zero_grad(set_to_none=True)
     metrics["explained_variance"] = ev_mean
+    metrics["explained_variance_per_ep_mean"] = ev_mean
+    metrics["explained_variance_per_ep_min"] = round(min(explained), 4) if explained else None
+    metrics["explained_variance_per_ep_max"] = round(max(explained), 4) if explained else None
+    metrics["explained_variance_pooled"] = ev_pooled
+    metrics["pooled_ret_var"] = round(var_all_ret, 6)
+    metrics["pooled_val_err_var"] = round(var_all_err, 6)
+    metrics["pooled_ret_var_near_zero"] = pooled_near_zero
     metrics["total_steps"] = total_steps
     metrics["total_chunks"] = total_chunks
     metrics["chunks_updated"] = int(metrics.get("chunks", 0))
@@ -2970,8 +3139,8 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
 
 
 def smoke2(args) -> dict:
-    """Strict 5-update gate: 2 critic-only warmups + 3 full PPO updates."""
-    from royalegym import make_env
+    """Deprecated smoke2 gate; refused in favor of smoke5 / phase2_run3."""
+    raise RuntimeError(DEPRECATED_ENTRYPOINT_MSG.format(name="hog26.finetune_everlight smoke2"))
 
     from hog26.arena import EVO_CARDS_26
 
@@ -3201,10 +3370,8 @@ def smoke2(args) -> dict:
 
 
 def smoke3(args) -> dict:
-    """Smoke3 gate: 2 detached-critic warmups + 3 accumulated full PPO
-    updates with 3-update LR warmup and epoch-level KL gate, then sequential
-    ship-gate evals (warmup-2 @10t, final @10t bias1.5 and @5t bias0.0)."""
-    from royalegym import make_env
+    """Deprecated smoke3 gate; refused in favor of smoke5 / phase2_run3."""
+    raise RuntimeError(DEPRECATED_ENTRYPOINT_MSG.format(name="hog26.finetune_everlight smoke3"))
 
     from hog26.arena import EVO_CARDS_26
 
@@ -3927,9 +4094,9 @@ def smoke5_preflight(model, anchor, device: str, actor_params, *, noise_std: flo
                       "seed": 555101 + li, "opp_kind": "v80", "dname": "hog_mirror"})
     lanes = _lockstep_games(test_model, agent_mode="sample", agent_gate_bias=1.5,
                             capture=True, opp_models={"v80": anchor}, specs=specs,
-                            device=device, decision_ms=250, max_steps=900)
-    episodes = [{"trajectory": l["captures"], "rewards": l["rewards"],
-                 "term": l["term"], "trunc": l["trunc"]} for l in lanes]
+                            device=device, decision_ms=250,
+                            max_steps=None, max_sim_seconds=DEFAULT_MAX_SIM_SECONDS)
+    episodes = episodes_from_lanes(lanes)
     cache = replay_anchor_cache5(anchor, episodes, device, chunk)
     # chunk with the most ACT rows
     best = None
@@ -3941,7 +4108,7 @@ def smoke5_preflight(model, anchor, device: str, actor_params, *, noise_std: flo
                 best = (n_act, epi, start)
     _n_act, epi, start = best
     ep = episodes[epi]
-    adv_full = _episode_adv_mean_centered(ep)
+    adv_full = _episode_adv_mean_centered(ep, model=test_model, device=device)
     backup = {k: v.detach().cpu().clone() for k, v in test_model.state_dict().items()}
     named_actor = [(n, p) for n, p in test_model.named_parameters()
                    if is_head_param(n) and not is_value_param(n)]
@@ -4282,7 +4449,7 @@ def smoke5(args) -> dict:
         kl_ratio = None
         if not warmup:
             try:
-                adv0 = _episode_adv_mean_centered(episodes[0])
+                adv0 = _episode_adv_mean_centered(episodes[0], model=model, device=device)
                 # separate forwards: one backward frees the shared graph
                 terms_pg = _chunk_kl_pg_terms(model, episodes[0], anchor_cache[0], 0,
                                               args.chunk, device, adv0)
@@ -4436,12 +4603,9 @@ def smoke5(args) -> dict:
 
 
 def smoke4(args) -> dict:
-    """Smoke4: 2 detached-critic warmups + 5 full PPO updates (updates 1-7),
-    split anchor/step KL, folded anchor capture, chunk=128, lanes=10,
-    lr_actor ramp 0->1.5e-5 across full updates 3-5 then hold, up to 2
-    accumulated epochs/update. Evals: update-7 @10-tick argmax bias1.5 and
-    @5-tick SAMPLED bias0.0 (both sides), 20 games sequential mirrored."""
-    from royalegym import make_env
+    """Deprecated smoke4/overnight entrypoint; refused in favor of smoke5 / phase2_run3."""
+    name = "hog26.finetune_everlight overnight" if getattr(args, "overnight", False) else "hog26.finetune_everlight smoke4"
+    raise RuntimeError(DEPRECATED_ENTRYPOINT_MSG.format(name=name))
 
     from hog26.arena import EVO_CARDS_26
 
@@ -4957,7 +5121,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("parity")
     p.add_argument("--out", default="artifacts/phase2_parity.json")
-    s = sub.add_parser("smoke")
+    s = sub.add_parser("smoke", help="[DEPRECATED] refused; use smoke5 or hog26.phase2_run3")
     s.add_argument("--updates", type=int, default=10)
     s.add_argument("--eps-per-update", type=int, default=4)
     s.add_argument("--epochs", type=int, default=2)
@@ -4966,9 +5130,9 @@ def main() -> int:
     s.add_argument("--with-specialist2", action="store_true")
     s.add_argument("--eval-games", type=int, default=20)
     s.add_argument("--out", default="artifacts/phase2_smoke.json")
-    s2 = sub.add_parser("smoke2", help="strict 5-update gate: 2 critic warmup + 3 PPO")
+    s2 = sub.add_parser("smoke2", help="[DEPRECATED] refused; use smoke5 or hog26.phase2_run3")
     s2.add_argument("--lanes", type=int, default=8)
-    s2.add_argument("--max-steps", type=int, default=900)
+    s2.add_argument("--max-steps", type=int, default=0)
     s2.add_argument("--chunk", type=int, default=64)
     s2.add_argument("--kl-coef", type=float, default=5.0)
     s2.add_argument("--gate-kl-limit", type=float, default=0.015)
@@ -4976,9 +5140,9 @@ def main() -> int:
     s2.add_argument("--device", default="cpu")
     s2.add_argument("--eval-games", type=int, default=20)
     s2.add_argument("--out", default="artifacts/phase2_smoke2.json")
-    s3 = sub.add_parser("smoke3", help="smoke3 gate: detached critic + accumulated PPO + epoch KL")
+    s3 = sub.add_parser("smoke3", help="[DEPRECATED] refused; use smoke5 or hog26.phase2_run3")
     s3.add_argument("--lanes", type=int, default=10)
-    s3.add_argument("--max-steps", type=int, default=900)
+    s3.add_argument("--max-steps", type=int, default=0)
     s3.add_argument("--chunk", type=int, default=64)
     s3.add_argument("--kl-coef", type=float, default=5.0)
     s3.add_argument("--gate-kl-limit", type=float, default=0.015)
@@ -4988,9 +5152,9 @@ def main() -> int:
     s3.add_argument("--device", default="mps")
     s3.add_argument("--eval-games", type=int, default=20)
     s3.add_argument("--out", default="artifacts/phase2_smoke3.json")
-    s4 = sub.add_parser("smoke4", help="smoke4: split anchor/step KL, folded anchor capture, 2 epochs")
+    s4 = sub.add_parser("smoke4", help="[DEPRECATED] refused; use smoke5 or hog26.phase2_run3")
     s4.add_argument("--lanes", type=int, default=10)
-    s4.add_argument("--max-steps", type=int, default=900)
+    s4.add_argument("--max-steps", type=int, default=0)
     s4.add_argument("--chunk", type=int, default=128)
     s4.add_argument("--kl-coef", type=float, default=0.25)
     s4.add_argument("--anchor-gate-abort", type=float, default=0.15)
@@ -5007,9 +5171,9 @@ def main() -> int:
     s4.add_argument("--device", default="mps")
     s4.add_argument("--eval-games", type=int, default=20)
     s4.add_argument("--out", default="artifacts/phase2_smoke4.json")
-    ov = sub.add_parser("overnight", help="overnight: smoke4 machinery, 85 updates, adaptive KL + cosine LR")
+    ov = sub.add_parser("overnight", help="[DEPRECATED] refused; use smoke5 or hog26.phase2_run3")
     ov.add_argument("--lanes", type=int, default=10)
-    ov.add_argument("--max-steps", type=int, default=900)
+    ov.add_argument("--max-steps", type=int, default=0)
     ov.add_argument("--chunk", type=int, default=128)
     ov.add_argument("--kl-coef", type=float, default=0.35)
     ov.add_argument("--anchor-gate-abort", type=float, default=0.15)
@@ -5042,18 +5206,14 @@ def main() -> int:
     s5.add_argument("--out", default="artifacts/phase2_smoke5.json")
     args = ap.parse_args()
     args.overnight = args.cmd == "overnight"
+    if args.cmd in ("smoke", "smoke2", "smoke3", "smoke4", "overnight"):
+        raise SystemExit(DEPRECATED_ENTRYPOINT_MSG.format(name=f"hog26.finetune_everlight {args.cmd}"))
     if args.cmd == "parity":
         parity_test(args.out)
     elif args.cmd == "smoke5":
         smoke5(args)
-    elif args.cmd in ("smoke4", "overnight"):
-        smoke4(args)
-    elif args.cmd == "smoke3":
-        smoke3(args)
-    elif args.cmd == "smoke2":
-        smoke2(args)
     else:
-        smoke(args)
+        raise SystemExit(f"Unsupported command {args.cmd!r}")
     return 0
 
 

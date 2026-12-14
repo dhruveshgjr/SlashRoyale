@@ -213,19 +213,9 @@ def write_report(*, state: dict, verdict: str, failure: str | None) -> Path:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--device", default="mps")
-    ap.add_argument("--chunk", type=int, default=128)
-    ap.add_argument("--max-steps", type=int, default=900)
-    ap.add_argument("--kl-coef", type=float, default=0.04)
-    ap.add_argument("--lr-critic", type=float, default=5e-5)
-    ap.add_argument("--total-updates", type=int, default=75)
-    ap.add_argument("--gate-update", type=int, default=6)
-    ap.add_argument("--resume-from", default=None,
-                    help="run2 checkpoint (with optimizer states) to resume from")
-    ap.add_argument("--resume-update", type=int, default=0,
-                    help="update number of --resume-from checkpoint")
-    args = ap.parse_args()
+    raise SystemExit(
+        fe.DEPRECATED_ENTRYPOINT_MSG.format(name="hog26.phase2_run2")
+    )
 
     device = args.device
     total_updates = int(args.total_updates)
