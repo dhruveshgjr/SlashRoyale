@@ -247,9 +247,9 @@ All artifacts are under `artifacts/stage1_throughput/<tag>/` (git-ignored). The 
 
 * Base (immutable): `5c434d7862a8fcdd4cd1a48d235716ae4efdb757` — Phase 0.6 hardening.
 * New branch: `stage1-throughput`.
-* Implementation commit: `0d9a1a9` — `feat(stage1): controlled throughput harness and pre-collated PPO` (adds `hog26/stage1_pipeline.py`, `scripts/stage1_preflight.py`, `scripts/stage1_debug_*.py`).
-* Report commit: `3b4c2f7` — `docs(stage1): throughput report`.
-* Final documentation commit: `HEAD` — records the exact commit IDs above.
+* Implementation commit: `ed48b10d591cf166bf97c4cafe05132e12aa99b8` — `feat(stage1): controlled throughput harness with flagged optimizations` (adds `hog26/stage1_pipeline.py`, `scripts/stage1_preflight.py`, `scripts/stage1_debug_*.py`; 7 files, 1,738 insertions).
+* Report commit: `97a6713e9e3329dba4365fcbc99f2e77a97b31c3` — `docs(stage1): throughput report and GO recommendation`.
+* Final documentation commit: current `HEAD` — replaces the placeholder commit IDs above with these exact IDs.
 
 Diff summary (implementation commit vs base):
 
