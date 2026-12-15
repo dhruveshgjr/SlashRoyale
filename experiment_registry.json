@@ -1,0 +1,259 @@
+{
+  "schema_version": "1.0",
+  "project": "Ultimate Champion — fixed 2.6 Hog Cycle / Everlight V4",
+  "created": "2026-12-15",
+  "status_legend": {
+    "proposed": "designed, not executed",
+    "evidence_only": "conclusion from existing read-only evidence",
+    "executed": "run and recorded"
+  },
+  "limitation_classes": [
+    "policy_intelligence",
+    "simulator_fidelity",
+    "observation",
+    "action_space",
+    "opponent_diversity",
+    "reward_function",
+    "optimization",
+    "decode"
+  ],
+  "safety": {
+    "no_training_jobs": true,
+    "no_production_checkpoint_writes": true,
+    "no_canonical_code_changes": true,
+    "no_live_automation_or_anticheat": true,
+    "paired_seeds": true,
+    "never_evaluate_only_on_training_opponents": true,
+    "worktree": "/Users/dhruveshgujar/Desktop/ClashRoyaleSeries/ultimate_champion_research"
+  },
+  "experiments": [
+    {
+      "id": "UC-E01",
+      "name": "5-tick recurrent cadence parity replay",
+      "workstream": "C/F",
+      "status": "proposed",
+      "limitation_class": ["simulator_fidelity", "observation", "policy_intelligence"],
+      "hypothesis": "Live frames arrive every 10 ticks (500 ms) while the v80 checkpoint contract is decision_ticks=5 (250 ms); the LSTM therefore advances at half the trained rate, degrading timing and defensive reactions.",
+      "method": "Replay the same recorded live frames twice through the in-process bridge: native 10-tick decisions versus 5-tick emulation that inserts an explicit WAIT decision between consecutive live frames. Compare action distributions, per-card rates, and tower damage on identical seeds.",
+      "controls": ["identical checkpoint", "identical frame sequence and seeds", "identical gate bias 1.5", "no parameter updates"],
+      "metrics": ["per-card play rate", "gate WAIT/ACT fraction", "Fireball/Cannon top-1 probability", "action KL between paths", "recurrent hidden-state cosine distance"],
+      "success_criteria": "If >10% of decisions change action or Fireball/Cannon rate changes by >=2 plays/game, cadence mismatch is a real deployment bottleneck.",
+      "estimated_cost": {"wall_minutes": 30, "cpu": "1 core", "ram_gb": 3, "gpu": "MPS inference only"},
+      "evidence_refs": ["artifacts/UC_PHASE1_REPORT.md §3 (decision_ticks=5 vs live median 10 ticks)", "refs/FirstLight_CR_yes_delay/native_runner/training/v4/config.py decision_ticks"]
+    },
+    {
+      "id": "UC-E02",
+      "name": "Sim-vs-live observation tensor parity",
+      "workstream": "C",
+      "status": "proposed",
+      "limitation_class": ["simulator_fidelity", "observation"],
+      "hypothesis": "royalesim 0.1.68 and the live 16.635.1 client produce materially different observation tensors for the same tactical situation (Hero/Evo forms, projectiles, overtime flags).",
+      "method": "Take paired states from a recorded live session and the closest reproducible royalesim state; tensorize both through the same bridge and compare field-by-field (match_scalars, own/opponent cards, units, events, candidates, masks).",
+      "controls": ["same bridge code", "same deck and seat", "same elixir/hand values where possible"],
+      "metrics": ["max abs diff per observation field", "count of mismatched masks", "candidate UID set difference", "event-type frequency difference"],
+      "success_criteria": "Any systematic mismatch in candidate legality, enemy card identity, or elixir fields indicates a sim-to-real observation gap that training cannot fix.",
+      "estimated_cost": {"wall_minutes": 45, "cpu": "1 core", "ram_gb": 3},
+      "evidence_refs": ["artifacts/PATH1_SPRINT2_REPORT.md §1-3", "artifacts/UC_PHASE1_REPORT.md §1"]
+    },
+    {
+      "id": "UC-E03",
+      "name": "Candidate-head Fireball/Cannon calibration audit",
+      "workstream": "B/D",
+      "status": "proposed",
+      "limitation_class": ["policy_intelligence", "action_space", "decode"],
+      "hypothesis": "Defensive cards are available and legal but their candidate logits are systematically below cheap cycle cards; the binding constraint is selection within the candidate head, not gate bias or elixir estimation.",
+      "method": "On recorded lost live games (M4/M7) and paired sim games, compute full candidate distributions at every decision; evaluate counterfactual one-step value of Fireball/Cannon placements using the stored critic and simulated next state.",
+      "controls": ["fixed checkpoint", "teacher-forced frames", "bias sweep 1.25/1.5/1.75"],
+      "metrics": ["mean top-1 rank of Fireball/Cannon", "p(card) at high-value tiles", "counterfactual tower-damage saved", "KL between chosen and best candidate"],
+      "success_criteria": "If high-value Fireball/Cannon candidates have p<0.05 while cheap cards dominate top-1, the candidate head is the bottleneck and a targeted calibration/safety layer is justified.",
+      "estimated_cost": {"wall_minutes": 60, "cpu": "2 cores", "ram_gb": 4},
+      "evidence_refs": ["docs/STAGE3_PLAN.md §1 (dead Cannon/Fireball)", "artifacts/UC_PHASE1_REPORT.md §2", "artifacts/PATH1_SPRINT2_REPORT.md §3"]
+    },
+    {
+      "id": "UC-E04",
+      "name": "Held-out counter-deck evaluation with Wilson intervals",
+      "workstream": "E",
+      "status": "proposed",
+      "limitation_class": ["opponent_diversity", "policy_intelligence"],
+      "hypothesis": "High in-pool win rates are hollow: performance collapses against held-out counter-decks and passive opponents are over-represented in the current evaluation mix.",
+      "method": "Evaluate the current checkpoint on 30 held-out meta/counter decks never used in training, paired seeds, both seats, 40-lane batched rollout; report Wilson 95% intervals and log opponent action counts.",
+      "controls": ["no training", "same checkpoint", "same gate bias", "held-out decks fixed before evaluation", "compare with in-pool deck suite"],
+      "metrics": ["win rate + Wilson CI", "crown differential", "per-card rates", "opponent non-WAIT actions per game", "loss-by-archetype"],
+      "success_criteria": "A >=15 percentage-point drop versus in-pool opponents confirms opponent-pool overfit; archetype-specific losses localize the tactical gap.",
+      "estimated_cost": {"wall_minutes": 45, "cpu": "4 cores", "ram_gb": 6, "gpu": "MPS inference"},
+      "evidence_refs": ["FirstLight training_history.md hollow 80.10% checkpoint (296/306 wins vs passive IL)", "RoyaleFish in-pool specialist 99% overstatement", "RoyaleGym evaluate() Wilson intervals"]
+    },
+    {
+      "id": "UC-E05",
+      "name": "Decode and wait-bias sweep on held-out suite",
+      "workstream": "D/E",
+      "status": "proposed",
+      "limitation_class": ["decode", "optimization"],
+      "hypothesis": "Sampled gate decisions and gate bias 1.5 over-trigger cheap cycle actions; near-greedy decoding improves card selection without any training.",
+      "method": "Teacher-forced replay and closed-loop held-out eval comparing argmax/low-temperature gate with bias 1.25/1.5/1.75; no weight changes.",
+      "controls": ["same checkpoint and seeds", "same observation builder", "fixed opponent suite"],
+      "metrics": ["win rate", "Fireball/Cannon/Log per game", "cards per game", "refusal/timeout count"],
+      "success_criteria": ">=5 pp win-rate gain or >=2 added effective Fireball/Cannon plays per game without card-health regression.",
+      "estimated_cost": {"wall_minutes": 40, "cpu": "4 cores", "ram_gb": 6},
+      "evidence_refs": ["Hasty-CR README near-greedy beats temperature-1 sampling and wait-bias recalibration", "artifacts/PATH1_SPRINT2_REPORT.md §4 bias 1.5 verdict"]
+    },
+    {
+      "id": "UC-E06",
+      "name": "Oracle opponent-state injection",
+      "workstream": "B/D",
+      "status": "proposed",
+      "limitation_class": ["observation", "policy_intelligence"],
+      "hypothesis": "True enemy elixir and deck are present in live frames but blocked by the private-state contract; supplying them (research-only) changes defensive decisions.",
+      "method": "Build a research observation variant that injects frame-reported enemy elixir and opponent deck/cycle into the tensorizer; compare decisions on the same teacher-forced frames with and without injection.",
+      "controls": ["same checkpoint", "same frames", "no training", "no live deployment"],
+      "metrics": ["decision-change rate", "Fireball/Cannon top-1 change", "counterfactual tower damage"],
+      "success_criteria": "If >=10% of decisions change and defensive card usage improves, observation hiding — not policy capacity — is a bottleneck.",
+      "estimated_cost": {"wall_minutes": 60, "cpu": "2 cores", "ram_gb": 4},
+      "evidence_refs": ["artifacts/PATH1_SPRINT2_REPORT.md §3 elixir_known=True/deck_known=True on 5571 frames; elixir_exact dropped when private_state_visible=false", "contracts.py:1903", "training/tracking.py:540,620,648-658"]
+    },
+    {
+      "id": "UC-E07",
+      "name": "Reward/advantage diagnostic for defensive cards",
+      "workstream": "D/E",
+      "status": "proposed",
+      "limitation_class": ["reward_function", "policy_intelligence"],
+      "hypothesis": "Sparse terminal rewards give almost no credit to Fireball/Cannon defensive plays, so their advantages are noise-dominated even when tactically correct.",
+      "method": "Using existing captured rollouts, compute per-card advantage distributions, explained variance, and counterfactual tower-damage deltas for defensive plays; no new training.",
+      "controls": ["fixed captured data", "same GAE parameters"],
+      "metrics": ["mean/variance advantage by card", "fraction of defensive actions with positive advantage", "pooled explained variance"],
+      "success_criteria": "If defensive-card advantages have near-zero mean and high variance while counterfactual damage is positive, reward attribution is a genuine limiter.",
+      "estimated_cost": {"wall_minutes": 30, "cpu": "2 cores", "ram_gb": 3},
+      "evidence_refs": ["PHASE2_FORENSIC_AUDIT.md §2 (raw advantage std 0.07-0.12, noise-dominated)", "STAGE1_THROUGHPUT_REPORT.md (EV 0.59-0.73)"]
+    },
+    {
+      "id": "UC-E08",
+      "name": "Linear probe of opponent belief in LSTM hidden state",
+      "workstream": "D",
+      "status": "proposed",
+      "limitation_class": ["observation", "policy_intelligence"],
+      "hypothesis": "Opponent elixir/next-card information is already encoded in the frozen recurrent state but unused by the heads.",
+      "method": "Fit linear probes from stored hidden/cell states to opponent elixir and next-card labels from sim; measure AUC and ablation effect.",
+      "controls": ["held-out games", "same checkpoint", "labels from simulator full state"],
+      "metrics": ["elixir MAE", "next-card top-1 accuracy/AUC", "policy change on probe-guided ablation"],
+      "success_criteria": "High probe accuracy with no policy sensitivity means information is present but unused; low accuracy means the observation/recurrent path genuinely lacks it.",
+      "estimated_cost": {"wall_minutes": 45, "cpu": "2 cores", "ram_gb": 4},
+      "evidence_refs": ["MBOM/DRON opponent modelling literature", "opponent_cards field in UniversalSemanticBatchV4"]
+    },
+    {
+      "id": "UC-E09",
+      "name": "Deterministic tactical safety layer for defensive spells",
+      "workstream": "D",
+      "status": "proposed",
+      "limitation_class": ["action_space", "policy_intelligence"],
+      "hypothesis": "A small rule that re-ranks already-legal Fireball/Cannon candidates under explicit threat/value conditions can recover missed defense without changing the neural policy.",
+      "method": "Implement an inference-only candidate re-ranker in an isolated research branch; trigger on clustered enemy units, tower HP, and elixir>=4; paired eval versus baseline on held-out decks and recorded losses.",
+      "controls": ["identical checkpoint", "identical seeds", "ablation of rule", "no training"],
+      "metrics": ["win rate", "Fireball/Cannon per game", "tower HP lost per game", "regression count"],
+      "success_criteria": "Positive gain on held-out decks AND on recorded loss replays; abort on any card-health or win-rate regression.",
+      "estimated_cost": {"wall_minutes": 90, "cpu": "4 cores", "ram_gb": 6},
+      "evidence_refs": ["UC_PHASE1_REPORT.md §2 (selection not volume)", "PATH1_SPRINT2_REPORT.md §3 (candidate head binding for Fireball)"]
+    },
+    {
+      "id": "UC-E10",
+      "name": "Hero/Evo/overtime simulator unit tests",
+      "workstream": "C",
+      "status": "proposed",
+      "limitation_class": ["simulator_fidelity"],
+      "hypothesis": "royalesim's Hero Ice Golem Snowstorm, Evo Cannon/Skeletons cycle, building lifetime, overtime elixir rate and tiebreak rules may not match 16.635.1.",
+      "method": "Deterministic one-unit/one-spell scenarios in royalesim: Hog per-tick path and river jump; Hog-vs-Cannon body-block; Fireball landing tick/crown damage; 3rd-cycle Evo Cannon 9 bombs/261; Evo Skeletons 3->8; Hero pulses at P+1/+31/+61; Cannon 30 s drain; OT at tick 4800; six tiebreak tower-HP values.",
+      "controls": ["fixed seeds", "fixed deck", "no learning", "separate 15.535 / 16.402 / 16.635.8 / 16.635.1 evidence columns"],
+      "metrics": ["HP/tick trace diff", "ability pulse ticks", "evo cycle count", "overtime elixir rate", "tiebreaker outcome"],
+      "success_criteria": "Any mechanically wrong trace establishes a simulator limitation invalidating sim-only conclusions for that mechanic.",
+      "estimated_cost": {"wall_minutes": 120, "cpu": "2 cores", "ram_gb": 3},
+      "evidence_refs": ["royalesim/data/calibration.json L101,127,372,1065,1099,1122,1474,4050,4090,4186,4204,4239,4717,7285,8282,9176", "Clasher fidelity 72-75% spatial / 80-81% HP on 15.535 recordings"]
+    },
+    {
+      "id": "UC-E14",
+      "name": "16.635.1 vs shipped 16.635.8 version/elixir parity check",
+      "workstream": "C",
+      "status": "evidence_only",
+      "limitation_class": ["simulator_fidelity"],
+      "hypothesis": "The sim ships a 16.635.8 card table while the target is 16.635.1, and START_MANA=6 conflicts with documented start 5.",
+      "method": "Read calibration.json cards.CARD_TABLE L9176 and match.MANA_START L4090; locally reset make_env(deck=DECK, evolved=EVO_CARDS_26, command_delay_ticks=20, decision_ms=250, seed=0) and read both players' elixir_milli at tick 0; diff card stats against an independent 16.635.1 export (not available in repo).",
+      "controls": ["no training", "read-only"],
+      "metrics": ["tick-0 elixir_milli", "card-stat diff count", "version string"],
+      "success_criteria": "VERIFIED locally: sim tick-0 elixir = 6000/6000; public sources say 5. Version mismatch to 16.635.1 unresolved — treat sim eval as provisional.",
+      "estimated_cost": {"wall_minutes": 10, "cpu": "1 core", "ram_gb": 2},
+      "evidence_refs": ["royalesim/data/calibration.json L4090,9176", "cards-160635007-20261103.json vintage_warning", "crforge game versions", "App Store version history"]
+    },
+    {
+      "id": "UC-E11",
+      "name": "Head-only PBT/sweep of drift-prone hyperparameters",
+      "workstream": "D/E",
+      "status": "proposed",
+      "limitation_class": ["optimization", "decode"],
+      "hypothesis": "Head-only hyperparameters (entropy, KL target, lr, wait bias) may be off-optimum even with a healthy optimizer.",
+      "method": "8 head-only workers, no trunk updates, short 20k-step rollouts; exploit/explore on gate bias, entropy, KL target and lr; evaluate on held-out decks.",
+      "controls": ["frozen trunk", "fixed opponent suite", "same seeds across variants"],
+      "metrics": ["win rate", "KL to anchor", "card health", "grad norms"],
+      "success_criteria": "Only adopt if a variant gains >=5 pp on held-out decks with no anchor drift; otherwise optimization is not the bottleneck.",
+      "estimated_cost": {"wall_minutes": 240, "cpu": "8 cores", "ram_gb": 8, "gpu": "MPS"},
+      "evidence_refs": ["PBT Jaderberg 1711.09846", "Stage 1 report: KL 0.002-0.005, grad norms finite, no rollbacks"]
+    },
+    {
+      "id": "UC-E13",
+      "name": "Hero ability actuation path audit",
+      "workstream": "B",
+      "status": "evidence_only",
+      "limitation_class": ["observation", "action_space"],
+      "hypothesis": "The fixed deck's Hero Ice Golem cannot use Snowstorm live because the bridge supplies no ability observation and discards decoded ability actions.",
+      "method": "Read-only verification: firstlight_bridge.py:1871 (ability_state={}), :2091 (ability_sources=[]), :2429-2431 (dropped_ability counter and continue). No live play, no GameLink patching.",
+      "controls": ["no implementation", "no deployment"],
+      "metrics": ["dropped_ability count >0 in recorded sessions", "presence of ability fields in live observation"],
+      "success_criteria": "Already met: the path is provably severed. Any remedy requires explicit authorization for a GameLink ability op; do not implement unilaterally.",
+      "estimated_cost": {"wall_minutes": 10, "cpu": "1 core", "ram_gb": 1},
+      "evidence_refs": ["hog26/firstlight_bridge.py:1871,2091,2429-2431", "hog26/finetune_everlight.py:749-763"]
+    },
+    {
+      "id": "UC-E12",
+      "name": "Ghost review of recorded losses",
+      "workstream": "E",
+      "status": "proposed",
+      "limitation_class": ["opponent_diversity", "policy_intelligence"],
+      "hypothesis": "Replaying real lost games with recorded opponent actions exposes correctable defensive decisions that in-distribution self-play never samples.",
+      "method": "Replay logged losses with the opponent repeating recorded plays; enumerate alternative defensive actions and score by tower damage; keep only lowest-damage counterfactual.",
+      "controls": ["frozen checkpoint", "recorded frames", "no live play"],
+      "metrics": ["fraction of losses with a recoverable line", "tower damage saved", "action-level regret"],
+      "success_criteria": "If >20% of losses have a clearly better defensive action available, policy intelligence (selection) is the bottleneck.",
+      "estimated_cost": {"wall_minutes": 120, "cpu": "4 cores", "ram_gb": 6},
+      "evidence_refs": ["RoyaleFish ghost review 3216 real losses", "UC_PHASE1_REPORT.md M4/M7 post-mortem"]
+    }
+  ],
+  "current_facts": [
+    {
+      "fact": "No live training process exists on the Mac at audit time",
+      "status": "verified",
+      "evidence": "ps -Ao ... | grep -i python shows only pdf-index and mcp-for-blender MCP servers; no screen/tmux trainer; no LaunchAgent"
+    },
+    {
+      "fact": "Stage 1 completed 3 controlled 40-lane updates per configuration with zero NaNs and zero trunk drift",
+      "status": "verified",
+      "evidence": "artifacts/stage1_throughput/full_*/result.json; STAGE1_THROUGHPUT_REPORT.md"
+    },
+    {
+      "fact": "Stage 1 improved PPO update throughput 34.8% and total iteration 10.2% with pre-collated PPO only",
+      "status": "verified",
+      "evidence": "STAGE1_THROUGHPUT_REPORT.md §F"
+    },
+    {
+      "fact": "Stage 1 produced no new policy checkpoint; it cannot have improved playing strength",
+      "status": "verified",
+      "evidence": "harness writes only artifacts/stage1_throughput/<tag>/result.json; no torch.save to production path"
+    },
+    {
+      "fact": "Live frames expose enemy elixir and deck (elixir_known=True, deck_known=True on all 5571 frames) but FirstLight contract drops exact enemy elixir when private_state_visible=false",
+      "status": "verified",
+      "evidence": "artifacts/PATH1_SPRINT2_REPORT.md §3; contracts.py:1903"
+    },
+    {
+      "fact": "Fireball selection is candidate-head-bound, not gate/elixir-bound",
+      "status": "verified_from_prior_replay",
+      "evidence": "artifacts/PATH1_SPRINT2_REPORT.md §3 and §4; artifacts/UC_PHASE1_REPORT.md §2"
+    }
+  ]
+}
