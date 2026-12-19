@@ -76,6 +76,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 import os
 import subprocess
 import sys
@@ -269,6 +270,31 @@ FORM_ALIASES: dict[str, str] = {
 # programmatic stems (exact -> strip subform/_EV1/Hero suffixes ->
 # singular/plural) consulted by both card and gid resolution, so future
 # unseen 16.635.1 Evo/Hero forms resolve to their base card automatically.
+def _normalize_live_variant(name: str | None) -> str | None:
+    """Convert a live snake_case variant to FirstLight CamelCase form name.
+
+    royalesim reports some live evolutions as ``electro_dragon_ev1`` while the
+    FirstLight catalog and alias tables use ``ElectroDragon_EV1``. Normalising
+    here keeps unseen Evo/Hero forms resolvable instead of falling back to a
+    generic archetype.
+    """
+    if not name or "_" not in name:
+        return None
+    low = name.lower()
+    suffix = ""
+    for candidate in ("_ev1", "_ev2", "_hero", "_rework"):
+        if low.endswith(candidate):
+            low = low[: -len(candidate)]
+            suffix = {"_ev1": "_EV1", "_ev2": "_EV2",
+                      "_hero": "Hero", "_rework": ""}[candidate]
+            break
+    parts = [p for p in low.split("_") if p]
+    if not parts:
+        return None
+    camel = "".join(p[:1].upper() + p[1:] for p in parts) + suffix
+    return camel if camel and camel != name else None
+
+
 _VARIANT_TRAILING_SUFFIXES = (
     "_Flag_Building", "_Healing_Skeleton", "_Skeleton_Interval",
     "_Walking", "_Mount", "_Bomb", "_Soldier", "_General", "_Spectral",
@@ -315,6 +341,11 @@ def _variant_stems(name: str | None) -> list[str]:
 ENTITY_CARD_ALIASES: dict[str, str] = {
     "BarrelGoblin": "Goblins",
     "Fisherbarrel": "Goblins",
+    # 2026-12-19 live audit: GoblinCurse spawnlings (card_id -1) and the
+    # Hero Goblin dummy building (card_id 203000002) have no live card
+    # name, so they previously fell through to the Knight last-resort.
+    "GoblinCurseGoblin": "Goblins",
+    "Goblin_dummy": "Goblins",
 }
 # Live form -> FirstLight *tracker event* card (the card whose play spawned
 # the unit).  Used only for opponent action_executed synthesis.
@@ -326,6 +357,24 @@ SPAWN_EVENT_CARDS: dict[str, str] = {
 # 16.635 cards absent from FirstLight's 15.535-era spec catalog (event /
 # party / chess variants) -> closest mechanical archetype, never dropped.
 CARD_ALIASES: dict[str, str] = {
+    # Live evolution names are snake_case/lowercase; FirstLight uses the
+    # older CamelCase catalog names (Furnace == FirespiritHut).
+    "electro_dragon_ev1": "ElectroDragon",
+    "ElectroDragon_EV1": "ElectroDragon",
+    "Furnace_EV1": "FirespiritHut",
+    "furnace_ev1": "FirespiritHut",
+    "Furnace": "FirespiritHut",
+    "Furnace_rework": "FirespiritHut",
+    # Hero variants seen in live ladder losses; map to their FirstLight base
+    # card so the bot stops substituting a random archetype for them.
+    "TombstoneHero_visual_dummy": "Tombstone",
+    "TombstoneHero_broken_visual_dummy": "Tombstone",
+    "TombstoneHero_Monster_Passive": "Tombstone",
+    "TombstoneHero_Monster_Active": "Tombstone",
+    "TombstoneHeroSkeleton": "Tombstone",
+    "VoodooHog": "HogRider",
+    "WizardHero_air": "Wizard",
+    "BerserkerHero_BearForm": "Berserker",
     "SuperWitch": "Witch",
     "SuperLavaHound": "LavaHound",
     "SuperEliteArcher": "EliteArcher",
@@ -456,7 +505,15 @@ try:
     projectiles = {str(n): int(e.projectile_global_id) for n, e in _pcat.by_name.items()}
 except Exception:
     projectiles = {}
-print(json.dumps({"forms": forms, "specs": specs, "versions": versions, "footprints": footprints, "projectiles": projectiles}))
+abilities = {}
+for aid, spec in sorted(b.ability_specs.items()):
+    abilities[str(aid)] = {
+        "source_card_id": int(spec.source_card_id) if spec.source_card_id is not None else None,
+        "elixir_cost": float(spec.elixir_cost) if spec.elixir_cost is not None else None,
+        "charges": int(spec.charges) if spec.charges is not None else None,
+        "cast_time_ms": int(spec.cast_time_ms) if spec.cast_time_ms is not None else None,
+    }
+print(json.dumps({"forms": forms, "specs": specs, "versions": versions, "footprints": footprints, "projectiles": projectiles, "abilities": abilities}))
 """
 
 
@@ -725,6 +782,16 @@ class FirstLightBridge:
         self.projectile_gids: dict[str, int] = dict(SPELL_PROJECTILE_GIDS_FALLBACK)
         for _n, _g in (self.catalog.get("projectiles") or {}).items():
             self.projectile_gids[str(_n)] = int(_g)
+        # GameLink has no ability-press op; play_live may install a tapper
+        # that verifies and taps the calibrated on-screen ability button.
+        self.ability_tapper = None
+        # When the V4 policy never samples activate_ability (it assigns it
+        # ~1e-3), a safe WAIT-tick fallback taps a ready hero ability while a
+        # threat is in our half. Only active when a tapper is installed.
+        self.auto_ability = True
+        self._ability_candidates: list[dict[str, Any]] = []
+        self._ability_auto_last_try = -999
+        self.abilities: dict[str, dict[str, Any]] = dict(self.catalog.get("abilities") or {})
         # Reverse indexes for spawned-form resolution: form -> owning cards.
         self._form_to_cards: dict[str, list[int]] = {}
         for cid, specd in self.specs.items():
@@ -992,6 +1059,9 @@ class FirstLightBridge:
         self._episode_id = f"fl-live-{self.spec.replace('/', '_')}-{self._battle_seq}"
         self._entity_ids: dict[Any, int] = {}
         self._next_entity_id = 1000
+        self._ability_used_entities: set[int] = set()
+        self._ability_candidates: list[dict[str, Any]] = []
+        self._ability_auto_last_try = -999
         self._first_seen: dict[Any, int] = {}
         self._pending: list[_Pending] = []
         self._queued: list[dict[str, Any]] = []
@@ -1085,25 +1155,31 @@ class FirstLightBridge:
     def _fl_card_id(self, name: str | None) -> int | None:
         if not name or name == "?":
             return None
-        if name in CARD_ALIASES:
-            name = CARD_ALIASES[name]
         from royaleviser.model import Names
 
-        try:
-            raw = Names.live().id_of(name)
-        except Exception:
-            raw = None
+        candidates = [name]
+        alt = _normalize_live_variant(name)
+        if alt and alt not in candidates:
+            candidates.append(alt)
         # UC Phase-1 root cause: id_of() returns None (not an exception)
         # for runtime form names (MegaKnight_EV1, BalloonHero, Goblin, ...);
         # int(None) raised TypeError and the old code returned None here,
         # so _card_for_form was unreachable for exactly those units.
-        if raw is not None:
-            cid = int(raw)
-            if cid in self.specs:
-                return cid
+        for cand in candidates:
+            cand = CARD_ALIASES.get(cand, cand)
+            try:
+                raw = Names.live().id_of(cand)
+            except Exception:
+                raw = None
+            if raw is not None and int(raw) in self.specs:
+                return int(raw)
         # Name may be a spawned form (e.g. BarrelGoblin): resolve via the
         # form->card reverse index / explicit form alias instead of dropping.
-        return self._card_for_form(name)
+        for cand in candidates:
+            cid = self._card_for_form(cand)
+            if cid is not None:
+                return cid
+        return None
 
     def _card_for_form(self, form_name: str | None) -> int | None:
         if not form_name:
@@ -1789,6 +1865,7 @@ class FirstLightBridge:
     def _build_observation(self, frame: Any, team: int) -> dict[str, Any]:
         from royaleviser.model import status_bits
 
+        self._ability_candidates = []
         self._ensure_episode_meta(frame, team)
         own = frame.players[team]
         opp = frame.players[1 - team]
@@ -1894,6 +1971,8 @@ class FirstLightBridge:
             return base
 
         entities: list[dict[str, Any]] = []
+        ability_sources: list[int] = []
+        ability_runtime_states: list[dict[str, Any]] = []
         for u in frame.units:
             if u.kind in (2, 3):
                 continue
@@ -1919,7 +1998,9 @@ class FirstLightBridge:
                     self._dropped_uids.add(u.uid)
                     continue
             bits = status_bits(u) or 0
-            hero = bool(bits & 16)
+            # Live status_flags are absent, so hero bits are always 0; the
+            # frame still names hero forms explicitly (MusketeerHero, ...).
+            hero = bool(bits & 16) or ("Hero" in str(getattr(u, "name", "") or ""))
             evo = bool(bits & 8)
             if not evo and not hero:
                 # Evo-by-cycle inference (frame evo bit empty live): plays
@@ -1973,6 +2054,44 @@ class FirstLightBridge:
             if target is not None and target in self._entity_ids:
                 ent["visible_target"] = self._entity_ids[target]
             entities.append(ent)
+            # Live frames carry no player.abilities/ability_cooldowns; expose
+            # the hero ability contract from the live hero entity so the V4
+            # decoder can consider activate_ability at all.  One charge per
+            # deployed hero (catalog MaxCharges=1, e.g. Musketeer 3 elixir).
+            if int(u.team) == team and kind_str == "hero" and (_hp_val is None or _hp_val > 0):
+                _spec_a = self.specs.get(int(fl)) or {}
+                _aids = list(_spec_a.get("ability_ids") or [])
+                if _aids:
+                    _aid = str(_aids[0])
+                    _aspec = self.abilities.get(_aid) or {}
+                    _cost = float(_aspec.get("elixir_cost") if _aspec.get("elixir_cost") is not None else 0.0)
+                    _charges = int(_aspec.get("charges") if _aspec.get("charges") is not None else 1)
+                    _eid = int(ent["entity_id"])
+                    _used = _eid in self._ability_used_entities
+                    _afford = float(own.elixir_milli) / 1000.0 >= _cost - 1e-6
+                    _avail = (not _used) and deploy_ticks <= 0 and _afford
+                    ability_runtime_states.append({
+                        "version": "ability-runtime-state.v1",
+                        "ability_id": _aid,
+                        "source_entity": _eid,
+                        "phase": "ready" if _avail else ("cooldown" if _used else "unavailable"),
+                        "elixir_cost": _cost,
+                        "cooldown_ms": None,
+                        "remaining_cooldown_ms": 0 if _avail else None,
+                        "charges": 0 if _used else _charges,
+                        "available": bool(_avail),
+                        "attributes": {
+                            "source_card_id": int(fl),
+                            "controller_slot": len(ability_runtime_states),
+                        },
+                    })
+                    if _avail:
+                        ability_sources.append(_eid)
+                        self._ability_candidates.append({
+                            "source_entity": _eid,
+                            "ability_id": _aid,
+                            "elixir_cost": _cost,
+                        })
         # Sprint-2 #1: in-flight opponent spell projectiles (Goblin Barrel
         # first) as native FL projectile entities, so the policy sees the
         # barrel mid-air with target/impact ticks instead of only reacting
@@ -2099,6 +2218,20 @@ class FirstLightBridge:
             "pending_actions": pending_actions,
             "episode_id": self._episode_id,
         }
+        if ability_runtime_states:
+            obs["players"][team]["ability_runtime_states"] = ability_runtime_states
+            obs["players"][team]["runtime_provenance"] = {
+                "version": "semantic-provenance.v1",
+                "field_evidence": {
+                    "ability_runtime_states": "native_derived",
+                    "evolution_runtime_states": "unknown",
+                },
+                "source_fields": {"ability_runtime_states": ["frame.units"]},
+                "observed_tick": int(frame.tick),
+            }
+        if ability_sources:
+            obs["action_mask"]["ability_sources"] = ability_sources
+            self.stats["ability_sources_offered"] = int(self.stats.get("ability_sources_offered", 0)) + len(ability_sources)
         if getattr(frame, "game_over", False):
             winner = int(frame.winner) if int(frame.winner) in (0, 1) else None
             results = [0.0, 0.0]
@@ -2319,7 +2452,58 @@ class FirstLightBridge:
         self._pending_events = []
         self._replay_pending = False
         self.stats["acts"] += 1
-        return self._actions_to_play(frame, team, resp.get("actions") or [])
+        actions = resp.get("actions") or []
+        play = self._actions_to_play(frame, team, actions)
+        if (
+            self.ability_tapper is not None
+            and self.auto_ability
+            and not any(str(a.get("kind")) == "activate_ability" for a in actions)
+            and not any(str(a.get("kind")) == "play_card" for a in actions)
+        ):
+            self._maybe_auto_ability(frame, team)
+        return play
+
+    def _ability_threat(self, frame: Any, team: int) -> bool:
+        """True when a live opponent unit is in our half or near our towers."""
+        own_towers = [(float(u.x), float(u.y)) for u in frame.units
+                      if int(u.team) == team and u.kind in (2, 3)]
+        if not own_towers:
+            return True
+        # Team 0 towers sit at y < 16000 (top half); team 1 at y > 16000.
+        own_top = (sum(y for _, y in own_towers) / len(own_towers)) < 16000
+        for u in frame.units:
+            if int(u.team) == team or u.kind in (2, 3):
+                continue
+            if u.hp is not None and int(u.hp) <= 0:
+                continue
+            y = float(u.y)
+            if (y < 16000) if own_top else (y > 16000):
+                return True
+            if any(math.hypot(float(u.x) - tx, y - ty) <= 7500.0 for tx, ty in own_towers):
+                return True
+        return False
+
+    def _maybe_auto_ability(self, frame: Any, team: int) -> None:
+        if not self._ability_candidates:
+            return
+        tick = int(frame.tick)
+        if tick - self._ability_auto_last_try < 20:
+            return
+        if not self._ability_threat(frame, team):
+            return
+        self._ability_auto_last_try = tick
+        cand = self._ability_candidates[0]
+        act = {
+            "kind": "activate_ability",
+            "ability_id": cand["ability_id"],
+            "source_entity": int(cand["source_entity"]),
+        }
+        if self.ability_tapper is not None and self.ability_tapper(act):
+            self._ability_used_entities.add(int(cand["source_entity"]))
+            self._ability_candidates = []
+            self.stats["ability_auto_taps"] = int(self.stats.get("ability_auto_taps", 0)) + 1
+        else:
+            self.stats["ability_auto_failed"] = int(self.stats.get("ability_auto_failed", 0)) + 1
 
     def _log_once(self, msg: str) -> None:
         self._error_log_count += 1
@@ -2427,7 +2611,17 @@ class FirstLightBridge:
         for act in actions:
             kind = str(act.get("kind"))
             if kind == "activate_ability":
-                self.stats["dropped_ability"] += 1
+                self.stats["ability_emitted"] = int(self.stats.get("ability_emitted", 0)) + 1
+                sid = act.get("source_entity")
+                if sid is not None:
+                    try:
+                        self._ability_used_entities.add(int(sid))
+                    except Exception:
+                        pass
+                if self.ability_tapper is not None and self.ability_tapper(act):
+                    self.stats["ability_taps"] = int(self.stats.get("ability_taps", 0)) + 1
+                else:
+                    self.stats["dropped_ability"] = int(self.stats.get("dropped_ability", 0)) + 1
                 continue
             if kind != "play_card":
                 continue

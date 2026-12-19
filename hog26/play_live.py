@@ -284,6 +284,16 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
                               gate_bias=getattr(args, "fl_gate_bias", None),
                               sample=True if getattr(args, "fl_sample", False) else None)
         device = Device.from_env(args.serial)
+        if _is_firstlight(args.bot):
+            try:
+                from hog26.ability_tap import AbilityTapper
+
+                bridge.ability_tapper = AbilityTapper(serial=device.serial)
+                bridge.auto_ability = True
+                print(f"play_live: ability buttons enabled (auto_ability=on, "
+                      f"{bridge.ability_tapper.profile})", flush=True)
+            except Exception as exc:
+                print(f"play_live: ability buttons unavailable ({exc})", flush=True)
     except (Refused, AdbMissing, BridgeError, OSError, ConnectionError, FileNotFoundError, RuntimeError) as e:
         print(f"royalebot-play: {e}", file=sys.stderr)
         return 2

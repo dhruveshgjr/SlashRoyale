@@ -913,6 +913,14 @@ class BatchedPolicy:
             out[lane] = (play, cap)
         if self.profile is not None:
             self.profile[f"{self.profile_prefix}_decode"] += time.perf_counter() - _pt
+        # Exposed for distillation's batched capture builder: the forward
+        # context and per-lane tensors are otherwise discarded here.  These
+        # are detached/no-grad views; retaining them costs no extra memory in
+        # the rollout path and lets Stage A derive its teacher/student targets
+        # from the SAME batched forward (no second theta replay).
+        self._last_ctx = ctx
+        self._last_batches = batches
+        self._last_lane_ids = tuple(lane_ids)
         return out
 
     def evaluate_value(self, batch_cpu, state_cpu, *, episode_start: bool = False) -> float:
@@ -3848,10 +3856,13 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
                     max_sim_seconds: float | None = None, anchor_model=None,
                     anchor_shared: bool = False, cache_encoded: bool = False,
                     profile: dict | None = None, trunk_dtype: str | None = None,
-                    opp_bf16: bool = False):
+                    opp_bf16: bool = False, opp_gate_bias: dict[str, float] | None = None):
     """Lockstep batched games (smoke4 loop generalized). specs: dicts with
     policy_key (into opp_models), deck_pair [seat0_deck, seat1_deck], seat
-    (agent seat), seed, plus arbitrary tags copied to the returned lanes."""
+    (agent seat), seed, plus arbitrary tags copied to the returned lanes.
+
+    ``opp_gate_bias`` optionally maps each ``policy_key`` to its live argmax
+    gate bias (default 1.5, the historical behavior)."""
     from royalegym import make_env
 
     from hog26.arena import EVO_CARDS_26
@@ -3863,7 +3874,8 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
     if profile is not None:
         for _k in ("sim_step_s", "bridge_obs_s", "mps_fwd_s", "ppo_heads_s"):
             profile.setdefault(_k, 0.0)
-    groups = {k: BatchedPolicy(m, device=device, mode="argmax", gate_bias=1.5,
+    opp_bias = {k: float((opp_gate_bias or {}).get(k, 1.5)) for k in opp_models}
+    groups = {k: BatchedPolicy(m, device=device, mode="argmax", gate_bias=opp_bias[k],
                                 bf16_nograd=opp_bf16)
               for k, m in opp_models.items()}
     lanes: list[dict] = []
@@ -3887,7 +3899,7 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
         op_seat = 1 - seat
         ab = InProcessBridge(agent_model, mode=agent_mode, capture=capture, device=device)
         ob = InProcessBridge(opp_models[spec["policy_key"]], mode="argmax",
-                             gate_bias=1.5, device=device)
+                             gate_bias=opp_bias[spec["policy_key"]], device=device)
         af = state_to_frame(env, env.battle_state, seat)
         of = state_to_frame(env, env.battle_state, op_seat)
         _pt0 = time.perf_counter() if profile is not None else 0.0

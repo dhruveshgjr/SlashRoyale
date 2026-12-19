@@ -306,7 +306,7 @@ class RequeueWorker(threading.Thread):
         )
         self._rng = rng or random.Random()
         self._log = log or (lambda msg: print(msg, flush=True))
-        self._stop = threading.Event()
+        self._stop_evt = threading.Event()
         self._lock = threading.Lock()
         self._in_battle = False
         self._out_since: float | None = None
@@ -334,7 +334,7 @@ class RequeueWorker(threading.Thread):
             return self._in_battle
 
     def stop(self) -> None:
-        self._stop.set()
+        self._stop_evt.set()
 
     def start(self) -> None:  # noqa: D102 - thin override adding stayon + log
         self._started_at = time.monotonic()
@@ -411,10 +411,10 @@ class RequeueWorker(threading.Thread):
     # -- loop -------------------------------------------------------------
 
     def run(self) -> None:
-        while not self._stop.is_set():
+        while not self._stop_evt.is_set():
             now = time.monotonic()
             if self.in_battle:
-                self._stop.wait(0.2)
+                self._stop_evt.wait(0.2)
                 continue
             with self._lock:
                 out_since = self._out_since
@@ -427,10 +427,10 @@ class RequeueWorker(threading.Thread):
             if self._started_at is not None and out_since == self._started_at:
                 delay = max(delay, 4.0)
             if now - out_since < delay:
-                self._stop.wait(0.2)
+                self._stop_evt.wait(0.2)
                 continue
             if now < self._paused_until:
-                self._stop.wait(0.2)
+                self._stop_evt.wait(0.2)
                 continue
             if now - out_since >= self.stuck_seconds:
                 self._log(
@@ -440,10 +440,10 @@ class RequeueWorker(threading.Thread):
                 self._paused_until = now + self.stuck_pause_seconds
                 with self._lock:
                     self._out_since = self._paused_until
-                self._stop.wait(0.2)
+                self._stop_evt.wait(0.2)
                 continue
             self.poll_once(now=now)
-            self._stop.wait(self.poll_seconds)
+            self._stop_evt.wait(self.poll_seconds)
 
 
 # -------------------------------------------------------------- calibration
