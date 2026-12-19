@@ -131,12 +131,26 @@ def test_zero_taps_outside_battle():
 
 
 def test_elixir_guard():
+    # General auto triggers keep the 5.5 floor (leaving 2.5 for cheap defence).
+    def crowd_frame(elixir, tick=100):
+        return frame(tick, 0, elixir, [
+            unit(1, "MusketeerHero", 0, 8000.0, 1000, 1000, age_ms=1000),
+            unit(1001, "Knight", 1, 11000.0, 1000, 1000),
+            unit(1002, "Knight", 1, 11500.0, 1000, 1000),
+        ])
     t = tactical()
     t.set_in_battle(True)
-    # League-1 fix: the ability costs 3 elixir, but a tactical tap must leave a
-    # real reserve for the counter-push instead of dumping elixir at 3.0-5.4.
-    assert t.decide(push(elixir=5.4), 0)[0] is False
-    assert t.decide(push(elixir=5.5), 0)[0] is True
+    assert t.decide(crowd_frame(5.4), 0)[0] is False
+    assert t.decide(crowd_frame(5.5, tick=200), 0)[0] is True
+    # High-priority air/bridge threat within 7500 wire units of our Musketeer
+    # opens the 4.5 floor; below 4.5 it still refuses.
+    t2 = tactical()
+    t2.set_in_battle(True)
+    assert t2.decide(push(elixir=4.4), 0)[0] is False
+    t3 = tactical()
+    t3.set_in_battle(True)
+    fired, req = t3.decide(push(elixir=4.5), 0)
+    assert fired is True and req is not None
 
 
 def test_hp_guard():
@@ -394,3 +408,62 @@ def test_tap_uses_calibrated_screen_size():
     t.set_in_battle(True)
     xy = t.fire_now(TapRequest(ABILITY_MUSKETEER, 100, 6.0, "tank:Golem@5.0"))
     assert xy == (972, 1990), xy
+
+
+def test_high_priority_air_threat_within_7500_of_tower():
+    """4.5 exception covers the expanded air/bridge list + tower anchor."""
+    from hog26.hero_ability import HIGH_PRIORITY_THREATS
+
+    for name in ("MinionGiant", "Balloon", "SkeletonBalloon", "BabyDragon",
+                 "RoyalHogs", "Golem", "MegaKnight", "Giant", "GiantHero",
+                 "LavaHound"):
+        assert name in HIGH_PRIORITY_THREATS
+    # Tower at (3500, 25500); threat 7 tiles away (7000 <= 7500).
+    t = tactical()
+    t.set_in_battle(True)
+    tower = unit(3, "PrincessTower", 1, 25500.0, 2000, 2000, kind=3)
+    tower.x = 3500.0
+    threat = unit(4, "SkeletonBalloon", 0, 18500.0, 1000, 1000)
+    threat.x = 3500.0
+    f = frame(100, 1, 4.6, [
+        unit(1, "MusketeerHero", 1, 30000.0, 1000, 1000, age_ms=1000),
+        unit(2, "KingTower", 1, 29000.0, 2000, 2000, kind=2),
+        tower, threat,
+    ])
+    fired, req = t.decide(f, 1)
+    assert fired is True and req is not None and req.reason.startswith("priority:")
+
+
+def test_never_fires_when_game_over_even_if_in_battle():
+    t = tactical()
+    t.set_in_battle(True)
+    f = push(elixir=9.0)
+    f.game_over = True
+    assert t.decide(f, 0)[0] is False
+    assert t.on_frame(f, None) is None
+    assert t.triggers == []
+
+
+def test_active_adb_port_reads_env_and_compatibility_module(monkeypatch):
+    import os
+
+    from hog26 import ability_tap
+    from hog26.hero_ability import active_adb_port, hero_adb_cmd
+
+    monkeypatch.delenv("ROYALEBOT_ADB_PORT", raising=False)
+    assert active_adb_port() == 5039
+    assert ability_tap.AbilityTapper is HeroAbilityTapper
+    monkeypatch.setenv("ROYALEBOT_ADB_PORT", "5037")
+    assert active_adb_port() == 5037
+    assert hero_adb_cmd("shell", "input", "tap", "1", "2")[1:3] == ["-P", "5037"]
+
+
+def test_auto_ability_only_fires_on_wait_ticks():
+    t = tactical()
+    t.set_in_battle(True)
+    f = push(elixir=7.0)
+    assert t.on_frame(f, None, allow_auto=False) is None
+    assert t.stats["ability_auto_taps"] == 0
+    req = t.on_frame(f, None, allow_auto=True)
+    assert req is not None
+    assert t.stats["ability_auto_taps"] == 1

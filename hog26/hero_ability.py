@@ -47,6 +47,8 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
+import os
 import queue
 import subprocess
 import threading
@@ -108,6 +110,16 @@ MIN_ELIXIR = 5.5
 # Near/past the bridge an offensive turret is only worth it with a deeper
 # reserve, otherwise the counter-push has nothing left to defend with.
 BRIDGE_MIN_ELIXIR = 6.0
+# High-priority air/bridge threats justify opening the ability slightly
+# earlier (4.5 elixir) ONLY when they are within 7500 wire units of our live
+# Musketeer or one of our towers.  General WAIT-tick triggers keep 5.5 so
+# 2.5 elixir remains for Log / Ice Spirits / Skeletons.
+HIGH_PRIORITY_MIN_ELIXIR = 4.5
+HIGH_PRIORITY_RANGE = 7500.0
+HIGH_PRIORITY_THREATS = frozenset({
+    "MinionGiant", "Balloon", "SkeletonBalloon", "BabyDragon", "RoyalHogs",
+    "RoyalHog", "Golem", "MegaKnight", "Giant", "GiantHero", "LavaHound",
+})
 # There is deliberately NO ready-timeout fallback: firing the one-shot turret
 # on an empty board (the old ``ready:timeout@200`` path) burned 3 elixir for
 # zero value in every League-1 match.  It only fires on a real target now.
@@ -137,26 +149,50 @@ SPAWN_PRUNE_TICKS = 100                     # forget dead spawns after ~5 s
 # --------------------------------------------------------------------- ADB
 
 
+def active_adb_port() -> int:
+    """Return the active RoyaleBot ADB port (``ROYALEBOT_ADB_PORT`` or 5039).
+
+    ``play_live._auto_adb`` may move the session to 5037 when another adb
+    server owns the phone; ability taps must follow the same server as the
+    game link instead of blindly using 5039.
+    """
+    raw = str(os.environ.get("ROYALEBOT_ADB_PORT", "") or "").strip()
+    if raw:
+        try:
+            port = int(raw)
+            if 0 < port < 65536:
+                return port
+        except ValueError:
+            pass
+    return HERO_ADB_PORT
+
+
+def active_serial(explicit: str | None = None) -> str | None:
+    return explicit or os.environ.get("ROYALEBOT_SERIAL") or None
+
+
 def hero_adb_cmd(*args: str, serial: str | None = None,
-                 adb_path: str | Path | None = None) -> list[str]:
-    """Build ``<adb> -P 5039 -s <serial> ...`` — the strict auto-requeue argv."""
+                 adb_path: str | Path | None = None,
+                 adb_port: int | None = None) -> list[str]:
+    """Build ``<adb> -P <active-port> -s <serial> ...``."""
+    port = int(adb_port) if adb_port is not None else active_adb_port()
     return [
         str(adb_path or DEFAULT_ADB),
         "-P",
-        str(HERO_ADB_PORT),
+        str(port),
         "-s",
-        str(serial or DEFAULT_SERIAL),
+        str(active_serial(serial) or DEFAULT_SERIAL),
         *[str(a) for a in args],
     ]
 
 
 def run_hero_adb(*args: str, serial: str | None = None,
                  adb_path: str | Path | None = None, runner: Callable | None = None,
-                 timeout: float = 10.0) -> Any:
+                 timeout: float = 10.0, adb_port: int | None = None) -> Any:
     run = runner or (
         lambda cmd: subprocess.run(cmd, capture_output=True, timeout=timeout, check=False)
     )
-    return run(hero_adb_cmd(*args, serial=serial, adb_path=adb_path))
+    return run(hero_adb_cmd(*args, serial=serial, adb_path=adb_path, adb_port=adb_port))
 
 
 @dataclass(frozen=True)
@@ -290,10 +326,12 @@ def detect_ability_button(image: Any, *, log: Callable[[str], None] | None = Non
 
 
 def _capture(serial: str | None, *, adb_path: str | Path | None = None,
-             runner: Callable | None = None, timeout: float = 15.0):
-    """Screencap one RGB frame through port-5039 ADB (``exec-out screencap -p``)."""
+             runner: Callable | None = None, timeout: float = 15.0,
+             adb_port: int | None = None):
+    """Screencap one RGB frame through the active ADB server."""
     proc = run_hero_adb("exec-out", "screencap", "-p", serial=serial,
-                        adb_path=adb_path, runner=runner, timeout=timeout)
+                        adb_path=adb_path, runner=runner, timeout=timeout,
+                        adb_port=adb_port)
     data = getattr(proc, "stdout", b"") or b""
     if not data:
         raise RuntimeError(f"screencap returned no data (rc={getattr(proc, 'returncode', '?')})")
@@ -302,7 +340,7 @@ def _capture(serial: str | None, *, adb_path: str | Path | None = None,
     return Image.open(io.BytesIO(data)).convert("RGB")
 
 
-def calibrate(serial: str | None = None, *, adb_port: int = HERO_ADB_PORT,
+def calibrate(serial: str | None = None, *, adb_port: int | None = None,
               adb_path: str | Path | None = None,
               profile_path: str | Path = DEFAULT_PROFILE_PATH,
               calib_dir: str | Path = DEFAULT_CALIB_DIR,
@@ -319,8 +357,9 @@ def calibrate(serial: str | None = None, *, adb_port: int = HERO_ADB_PORT,
     the fallback when no button is visible in the screenshot).  If manual
     coordinates disagree with the detected button, a loud warning is logged.
     """
-    if int(adb_port) != HERO_ADB_PORT:
-        raise ValueError(f"hero ability ADB is strictly port {HERO_ADB_PORT}, got {adb_port}")
+    adb_port = active_adb_port() if adb_port is None else int(adb_port)
+    if not 0 < adb_port < 65536:
+        raise ValueError(f"invalid hero ability ADB port {adb_port}")
     ask = input_fn or input
     say = log or (lambda msg: print(msg, flush=True))
     serial = serial or DEFAULT_SERIAL
@@ -329,7 +368,7 @@ def calibrate(serial: str | None = None, *, adb_port: int = HERO_ADB_PORT,
 
         screencap_fn = lambda: Image.open(str(screenshot)).convert("RGB")  # noqa: E731
     cap = screencap_fn or (
-        lambda: _capture(serial, adb_path=adb_path)
+        lambda: _capture(serial, adb_path=adb_path, adb_port=adb_port)
     )
     image = cap()
     screen = image.size
@@ -444,6 +483,39 @@ def _hp_frac(u: Any) -> float:
         return 1.0
 
 
+def _high_priority_near(frame: Any, team: int, musks: list[Any] | None = None) -> list[tuple[float, str]]:
+    """Live high-priority air/bridge threats within 7500 wire units of our
+    Musketeer or one of our towers."""
+    if musks is None:
+        musks = _alive(frame, team, MUSKETEER)
+    own_musks = [(float(getattr(u, "x", 0)), float(getattr(u, "y", 0))) for u in musks]
+    own_towers = [
+        (float(getattr(u, "x", 0)), float(getattr(u, "y", 0)))
+        for u in (getattr(frame, "units", []) or [])
+        if int(getattr(u, "team", -1)) == team
+        and int(getattr(u, "kind", 0) or 0) in (2, 3)
+        and not (getattr(u, "hp", None) is not None and int(u.hp) <= 0)
+    ]
+    anchors = own_musks + own_towers
+    if not anchors:
+        return []
+    out: list[tuple[float, str]] = []
+    for u in (getattr(frame, "units", []) or []):
+        if int(getattr(u, "team", -1)) == team:
+            continue
+        hp_u = getattr(u, "hp", None)
+        if hp_u is not None and int(hp_u) <= 0:
+            continue
+        name = str(getattr(u, "name", ""))
+        if name not in HIGH_PRIORITY_THREATS and _base_name(name) not in HIGH_PRIORITY_THREATS:
+            continue
+        ux, uy = float(getattr(u, "x", 0)), float(getattr(u, "y", 0))
+        dist = min(math.hypot(ux - ax, uy - ay) for ax, ay in anchors)
+        if dist <= HIGH_PRIORITY_RANGE:
+            out.append((dist, name))
+    return out
+
+
 class HeroAbilityTapper:
     """Frame-driven tactical/brain detector + async ADB tapper.
 
@@ -454,13 +526,18 @@ class HeroAbilityTapper:
     def __init__(self, profile: dict[str, Any] | None = None, *,
                  serial: str | None = None, mode: str = "tactical",
                  runner: Callable | None = None, log: Callable | None = None,
-                 adb_path: str | Path | None = None):
+                 adb_path: str | Path | None = None,
+                 adb_port: int | None = None):
         if mode not in ("auto", "brain", "tactical"):
             raise ValueError(f"unknown ability mode {mode!r}")
         self.mode = mode
         self.profile = profile if profile is not None else load_profile(None)
-        self.serial = serial or DEFAULT_SERIAL
+        prof_serial = None
+        if isinstance(self.profile, dict):
+            prof_serial = self.profile.get("serial")
+        self.serial = active_serial(serial) or prof_serial or DEFAULT_SERIAL
         self.adb_path = adb_path
+        self._adb_port_override = int(adb_port) if adb_port is not None else None
         self._runner = runner or (
             lambda cmd: subprocess.run(cmd, capture_output=True, timeout=10.0, check=False)
         )
@@ -488,6 +565,10 @@ class HeroAbilityTapper:
         # post-tap virtual elixir window (see apply_virtual_elixir)
         self._virtual_until_tick: int | None = None
         self._virtual_ref_milli: int = 0
+
+    @property
+    def adb_port(self) -> int:
+        return self._adb_port_override if self._adb_port_override is not None else active_adb_port()
 
     # -- lifecycle ---------------------------------------------------------
 
@@ -586,7 +667,9 @@ class HeroAbilityTapper:
     # -- async ADB ---------------------------------------------------------
 
     def _adb(self, *args: str) -> Any:
-        return self._runner(hero_adb_cmd(*args, serial=self.serial, adb_path=self.adb_path))
+        return self._runner(hero_adb_cmd(*args, serial=self.serial,
+                                         adb_path=self.adb_path,
+                                         adb_port=self.adb_port))
 
     def _tap(self, req: TapRequest) -> tuple[int, int] | None:
         """Do the real tap.  Returns pixel coords, or None when suppressed."""
@@ -673,14 +756,14 @@ class HeroAbilityTapper:
         Mutates cooldown/spawn bookkeeping only when a tap is decided.  Returns
         ``(False, None)`` outside battle, without touching ADB.
         """
-        if not self.in_battle:
+        if not self.in_battle or getattr(frame, "game_over", False):
             return False, None
         team = _team_of(frame, None) if team is None else int(team)
         tick = int(getattr(frame, "tick", 0))
         player = (getattr(frame, "players", []) or [None])[team]
         milli = getattr(player, "elixir_milli", None) if player is not None else None
         elixir = float(milli or 0) / 1000.0
-        if elixir < MIN_ELIXIR:
+        if elixir < HIGH_PRIORITY_MIN_ELIXIR:
             return False, None
         if (self._last_trigger_tick is not None
                 and tick - self._last_trigger_tick < COOLDOWN_TICKS):
@@ -732,18 +815,21 @@ class HeroAbilityTapper:
         crowd = 0
         nearest_crowd = 0.0
         defenders: list[float] = []
+        priority = _high_priority_near(frame, team, musks)
         for u in (getattr(frame, "units", []) or []):
             if int(getattr(u, "team", -1)) == team:
                 continue
             hp_u = getattr(u, "hp", None)
             if hp_u is not None and int(hp_u) <= 0:
                 continue
-            ahead = (float(getattr(u, "y", 0)) - my_y) * direction / TILE
+            name = str(getattr(u, "name", ""))
+            base_name = _base_name(name)
+            ux, uy = float(getattr(u, "x", 0)), float(getattr(u, "y", 0))
+            ahead = (uy - my_y) * direction / TILE
             if ahead <= 0:
                 continue
-            name = str(getattr(u, "name", ""))
             kind = int(getattr(u, "kind", 0) or 0)
-            if _base_name(name) in TANK_NAMES and ahead <= TANK_RANGE_TILES:
+            if base_name in TANK_NAMES and ahead <= TANK_RANGE_TILES:
                 tanks.append((ahead, name))
             if kind == 0:  # troop (buildings/towers are not crowd)
                 if ahead <= CROWD_RANGE_TILES:
@@ -754,18 +840,25 @@ class HeroAbilityTapper:
             elif kind in (2, 3) and ahead <= BRIDGE_RANGE_TILES:  # enemy tower
                 defenders.append(ahead)
 
+        allow_priority = bool(priority) and elixir >= HIGH_PRIORITY_MIN_ELIXIR
         reason = ""
         if our_side and tanks:
             ahead, name = min(tanks)
             reason = f"tank:{name}@{ahead:.1f}"
         elif our_side and crowd >= CROWD_MIN:
             reason = f"crowd:{crowd}@{nearest_crowd:.1f}"
+        elif allow_priority:
+            dist, name = min(priority)
+            reason = f"priority:{_base_name(name)}@{dist / TILE:.1f}"
         elif (near_bridge and hp >= BRIDGE_HP_FRAC and defenders
               and elixir >= BRIDGE_MIN_ELIXIR):
             reason = f"bridge:defender@{min(defenders):.1f}"
-        # No ``ready:timeout`` fallback: an idle Hero on an empty board is not
-        # a reason to spend 3 elixir.  Every path above needs a real target.
         if not reason:
+            return False, None
+        # Normal path keeps the 5.5 floor so 2.5 elixir remains for cheap
+        # defence (Log / Ice Spirits / Skeletons); only the explicit
+        # high-priority exception may fire at 4.5-5.4.
+        if not allow_priority and elixir < MIN_ELIXIR:
             return False, None
 
         req = TapRequest(ABILITY_MUSKETEER, tick, elixir, reason, hp)
@@ -776,9 +869,13 @@ class HeroAbilityTapper:
     # -- per-frame hook ----------------------------------------------------
 
     def on_frame(self, frame: Any, bridge: Any = None,
-                 team: int | None = None) -> TapRequest | None:
-        """Called once per live frame from the inference loop (non-blocking)."""
-        if not self.in_battle:
+                 team: int | None = None, *, allow_auto: bool = True) -> TapRequest | None:
+        """Called once per live frame from the inference loop (non-blocking).
+
+        ``allow_auto=False`` is used by play_live on ticks where the brain
+        submitted a card play: the tactical fallback only fires on WAIT ticks.
+        """
+        if not self.in_battle or getattr(frame, "game_over", False):
             return None
         team = _team_of(frame, bridge) if team is None else int(team)
         tick = int(getattr(frame, "tick", 0))
@@ -792,16 +889,20 @@ class HeroAbilityTapper:
                 aid = str(em.get("ability_id", ""))
                 brain_cd_ok = (self._last_trigger_tick is None
                                or tick - self._last_trigger_tick >= COOLDOWN_TICKS)
-                if "Musketeer" in aid and brain_cd_ok and elixir >= ABILITY_ELIXIR_COST:
+                priority = bool(_high_priority_near(frame, team))
+                floor = HIGH_PRIORITY_MIN_ELIXIR if priority else MIN_ELIXIR
+                if "Musketeer" in aid and brain_cd_ok and elixir >= floor:
                     req = TapRequest(ABILITY_MUSKETEER, tick, elixir,
                                      f"brain:{aid or 'activate_ability'}")
                     if self.queue_tap(req):
+                        self.stats["ability_brain_taps"] += 1
                         self._last_trigger_tick = tick
                         return req
 
-        if self.mode in ("tactical", "auto"):
+        if allow_auto and self.mode in ("tactical", "auto"):
             fire, req = self.decide(frame, team)
             if fire and req is not None and self.queue_tap(req):
+                self.stats["ability_auto_taps"] += 1
                 return req
         return None
 
@@ -818,8 +919,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="one-time calibration from a battle screenshot")
     parser.add_argument("--screenshot", help="use an existing PNG instead of capturing via ADB")
     parser.add_argument("--serial", help=f"device serial (default: {DEFAULT_SERIAL})")
-    parser.add_argument("--adb-port", type=int, default=HERO_ADB_PORT,
-                        help=f"strict ADB port (always {HERO_ADB_PORT})")
+    parser.add_argument("--adb-port", type=int, default=None,
+                        help="ADB server port (default: ROYALEBOT_ADB_PORT or 5039)")
     parser.add_argument("--adb-path", default=str(DEFAULT_ADB))
     parser.add_argument("--profile", default=DEFAULT_PROFILE_PATH)
     parser.add_argument("--calib-dir", default=DEFAULT_CALIB_DIR)

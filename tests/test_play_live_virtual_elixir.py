@@ -120,3 +120,42 @@ def test_deduction_stops_once_the_client_charges_it():
                   decode_frame=lambda f: f, frame_bytes=lambda msg: msg.frame,
                   ability_tapper=tapper)
     assert bridge.seen_milli == [4000, 4300, 4700], bridge.seen_milli
+
+
+def test_virtual_elixir_uses_bridge_team_for_both_seats():
+    """Team 1 must be debited too (mirror/other seat), not guessed by deck."""
+    tapper = _tapper()
+    assert tapper.queue_tap(TapRequest(ABILITY_MUSKETEER, 90, 7.0, "tank:Golem@5.0"))
+    f = _frame(95, 7000)
+    f.players[1].elixir_milli = 7000
+    f.players[0].elixir_milli = 3000
+
+    class _TeamBridge(_Bridge):
+        team = 1
+
+    bridge = _TeamBridge()
+    _play_session(_Link([f]), bridge, dry_run=True, publisher=None,
+                  decode_frame=lambda x: x, frame_bytes=lambda m: m.frame,
+                  ability_tapper=tapper)
+    assert f.players[1].elixir_milli == 4000
+    assert f.players[0].elixir_milli == 3000
+
+
+def test_refusal_arms_short_per_slot_cooldown():
+    from collections import Counter
+    from types import SimpleNamespace
+
+    from hog26.firstlight_bridge import (
+        REFUSAL_SLOT_COOLDOWN_TICKS,
+        FirstLightBridge,
+        _Pending,
+    )
+
+    b = FirstLightBridge.__new__(FirstLightBridge)
+    b._pending = [_Pending(1, 26000030, "IceSpirits", 3471, (7, 22))]
+    b.stats = Counter()
+    b._last_tick = 3471
+    b._refused_slot_until = {}
+    b.sent(False, SimpleNamespace(hand_slot=1, card="IceSpirits", tick=3471))
+    assert b.stats["refused_rollback"] == 1
+    assert b._refused_slot_until[1] == 3471 + REFUSAL_SLOT_COOLDOWN_TICKS

@@ -207,13 +207,16 @@ def _is_firstlight(bot: str) -> bool:
 
 
 def _make_bridge(bot: str, team, gate_bias=None, sample=None, enable_hero_abilities=False,
-                 anti_leak_ticks: int = 40):
+                 anti_leak_ticks: int = 40, bridge_defense_ticks: int | None = None):
     if _is_firstlight(bot):
         from hog26.firstlight_bridge import FirstLightBridge
 
+        kw: dict[str, object] = {}
+        if bridge_defense_ticks is not None:
+            kw["bridge_defense_ticks"] = int(bridge_defense_ticks)
         return FirstLightBridge(bot.split(":", 1)[1], team=team, gate_bias=gate_bias,
                                 sample=sample, enable_hero_abilities=enable_hero_abilities,
-                                anti_leak_ticks=anti_leak_ticks)
+                                anti_leak_ticks=anti_leak_ticks, **kw)
     from royalebot.bridge import Bridge
 
     return Bridge(bot, team=team, greedy=False)
@@ -272,11 +275,12 @@ def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame
                 # ability a few ticks after the ADB tap, and without this the
                 # bridge planned a Cannon/Fireball it could not afford and the
                 # play was refused (League-1 "not enough elixir" races).
-                ability_tapper.apply_virtual_elixir(frame)
+                ability_tapper.apply_virtual_elixir(frame, team=getattr(bridge, "team", None))
             play = bridge.step(frame)
             if ability_tapper is not None and not frame.game_over:
-                # Non-blocking: enqueues at most one ADB tap for this frame.
-                ability_tapper.on_frame(frame, bridge)
+                # Non-blocking: brain-emitted taps are always queued; the
+                # tactical auto fallback fires only on WAIT ticks (play None).
+                ability_tapper.on_frame(frame, bridge, allow_auto=(play is None))
             if frame.game_over and in_battle:
                 in_battle = False
                 winner = (
@@ -352,7 +356,8 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
                               gate_bias=getattr(args, "fl_gate_bias", None),
                               sample=True if getattr(args, "fl_sample", False) else None,
                               enable_hero_abilities=hero_bridge_mode,
-                              anti_leak_ticks=int(getattr(args, "anti_leak_ticks", 40)))
+                              anti_leak_ticks=int(getattr(args, "anti_leak_ticks", 40)),
+                              bridge_defense_ticks=int(getattr(args, "bridge_defense_ticks", 15)))
         device = Device.from_env(args.serial)
     except (Refused, AdbMissing, BridgeError, OSError, ConnectionError, FileNotFoundError, RuntimeError) as e:
         print(f"royalebot-play: {e}", file=sys.stderr)
@@ -390,7 +395,11 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
     # --- Hero ability tapper (off by default; existing CLI behaviour unchanged) ---
     ability_tapper = None
     if hero_on:
-        from hog26.hero_ability import HeroAbilityTapper, load_profile as load_ability_profile
+        from hog26.hero_ability import (
+            HeroAbilityTapper,
+            active_adb_port,
+            load_profile as load_ability_profile,
+        )
 
         effective_mode = hero_mode
         if hero_mode in ("brain", "auto") and not _is_firstlight(args.bot):
@@ -398,13 +407,16 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
                   "using tactical Hero rules.", file=sys.stderr)
             effective_mode = "tactical"
         profile = load_ability_profile(getattr(args, "ability_profile", None))
+        active_serial = getattr(args, "serial", None) or getattr(device, "serial", None)
         ability_tapper = HeroAbilityTapper(
-            profile, serial=getattr(args, "serial", None) or getattr(device, "serial", None),
-            mode=effective_mode,
+            profile, serial=active_serial, mode=effective_mode,
+            adb_port=active_adb_port(),
         )
         print(f"play_live: hero abilities ON (mode={effective_mode}, "
-              f"profile={getattr(args, 'ability_profile', None)}, strict adb -P 5039); "
-              "calibrate once with `python -m hog26.hero_ability --calibrate`.", flush=True)
+              f"profile={getattr(args, 'ability_profile', None)}, "
+              f"adb -P {ability_tapper.adb_port} -s {ability_tapper.serial}, "
+              f"async daemon thread); calibrate once with "
+              "`python -m hog26.hero_ability --calibrate`.", flush=True)
         ability_tapper.start()
 
     def _on_battle_start() -> None:
@@ -531,6 +543,10 @@ def main(argv: list[str] | None = None) -> int:
                         help="FirstLight only: consecutive full-elixir (>=9.8, tick>=120) frames with a "
                              "legal candidate before a WAIT gate is overridden to the model's own "
                              "argmax ACT (40 frames = 2.0 s; 0 disables)")
+    parser.add_argument("--bridge-defense-ticks", type=int, default=15,
+                        help="FirstLight only: minimum tick gap between immediate defensive ACTs fired "
+                             "when a fresh enemy troop reaches the bridge zone. Plays the model's own "
+                             "forced-ACT argmax, never a hand-picked card (0 disables)")
     parser.add_argument("--serial", help="device serial (default: the one attached phone)")
     parser.add_argument("--team", type=int, choices=(0, 1), help="your seat, when it cannot be detected")
     parser.add_argument("--viser", action="store_true", help="stream the match to RoyaleViser")

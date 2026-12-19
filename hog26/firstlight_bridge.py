@@ -94,6 +94,18 @@ MAIN_TREE = ROOT / "refs" / "FirstLight_CR"
 YES_TREE = ROOT / "refs" / "FirstLight_CR_yes_delay"
 FIRST_DECISION_TICK = 90
 DECISION_TICKS = 5
+# Bridge-pressure override.  Live audit (18 games, hero_audit_30) showed the
+# bot's natural play cadence is ~61 ticks (~6 s), while a threat deployed at
+# the bridge crosses the river and hits a tower in ~30-40 ticks.  Slow
+# beatdowns from the back were handled fine (14% late, ~174 dmg); bridge
+# pressure was not (46% late, ~858 dmg).  This guard does NOT choose a card or
+# a tile: it fires the model's own forced-ACT argmax the moment a fresh enemy
+# troop reaches the bridge zone.  Default 15 ticks = max one override per
+# 0.75 s; 0 disables it.
+BRIDGE_DEFENSE_COOLDOWN_TICKS = 15
+BRIDGE_DEFENSE_PER_THREAT_TICKS = 60
+BRIDGE_DEFENSE_ZONE_MARGIN = 4000
+BRIDGE_DEFENSE_MIN_ELIXIR = 2.0
 # Sprint-2 (t2 audit): hand-change lag after a made play is a median of
 # exactly 40 ticks in fl_everlight_t2_live.jsonl (p99 = 41).  The old flat
 # 60-tick timeout could false-timeout a made play whose hand update was
@@ -102,6 +114,10 @@ DECISION_TICKS = 5
 # (lost play_result) keep a shorter 70-tick lock.
 PENDING_TIMEOUT_TICKS = 70
 PENDING_TIMEOUT_CONFIRMED_TICKS = 100
+# A refused hand slot is masked out for a short cooldown so a deterministic
+# policy cannot re-submit the same refused card every 10-tick decision
+# (Game-12: 13 straight IceSpirits refusals t=3471-3589).
+REFUSAL_SLOT_COOLDOWN_TICKS = 30
 # Enemy spells synthesized from opponent hand changes (Sprint-2 #3):
 # cards whose plays already arrive via spawn synthesis (Graveyard,
 # Clone) or whose event card is a copy of another card (Mirror) are
@@ -1014,13 +1030,106 @@ class AntiLeakGuard:
         self._last_tick = None
 
 
+def bridge_threat_uids(frame: Any, team: int, *, margin: int = BRIDGE_DEFENSE_ZONE_MARGIN) -> list[Any]:
+    """Enemy *troops* that have reached the bridge approach zone.
+
+    The river is at y=16000 in wire units.  Team 0 is the top seat (own towers
+    at low y) and team 1 the bottom seat (own towers at high y), so an enemy
+    approach is "y <= 16000 + margin" for team 0 and "y >= 16000 - margin" for
+    team 1.  Deployable enemy *buildings* count too: Goblin Drill is kind=1 and
+    spawns Goblins straight onto our tower (live: 9 plays, 9 tower hits, 3572
+    damage), so excluding it left the guard blind until the Goblins appeared.
+    Only towers (kind 2/3) are excluded.
+    """
+    out: list[Any] = []
+    mine = int(team)
+    for u in (getattr(frame, "units", []) or []):
+        try:
+            if int(getattr(u, "team", -1)) == mine:
+                continue
+            if int(getattr(u, "kind", 0) or 0) not in (0, 1):
+                continue
+            hp = getattr(u, "hp", None)
+            if hp is not None and int(hp) <= 0:
+                continue
+            y = float(getattr(u, "y", -1))
+        except (TypeError, ValueError):
+            continue
+        reached = (y <= 16000 + margin) if mine == 0 else (y >= 16000 - margin)
+        if reached:
+            out.append(getattr(u, "uid", id(u)))
+    return out
+
+
+class BridgeDefenseGuard:
+    """Fire the model's own forced-ACT the moment a fresh bridge threat lands.
+
+    Pure state tracker (no FirstLight/serve dependency, so it is unit-testable
+    in isolation).  ``observe`` is fed every frame; ``should_force`` is polled
+    only on act ticks.  A threat uid is "armed" the first frame it appears in
+    the zone and consumed once the caller fires; a per-threat re-arm delay
+    allows a persistent tank to ask for help again later.  A global cooldown
+    bounds the extra play rate, and a small elixir floor avoids firing a
+    useless 0-2 elixir candidate.
+    """
+
+    def __init__(self, cooldown_ticks: int = BRIDGE_DEFENSE_COOLDOWN_TICKS, *,
+                 per_threat_ticks: int = BRIDGE_DEFENSE_PER_THREAT_TICKS,
+                 min_elixir: float = BRIDGE_DEFENSE_MIN_ELIXIR,
+                 min_gap_since_play: int = 10) -> None:
+        self.cooldown_ticks = int(cooldown_ticks)
+        self.per_threat_ticks = int(per_threat_ticks)
+        self.min_elixir = float(min_elixir)
+        self.min_gap_since_play = int(min_gap_since_play)
+        self.reset()
+
+    def reset(self) -> None:
+        self._armed: dict[Any, int] = {}
+        self._present: set[Any] = set()
+        self._elixir_ok = True
+        self._last_fire_tick: int | None = None
+
+    def observe(self, *, tick: int, uids: Any, elixir_milli: int) -> None:
+        t = int(tick)
+        present = set(uids or ())
+        self._present = present
+        self._elixir_ok = int(elixir_milli) / 1000.0 >= self.min_elixir
+        for uid in present:
+            self._armed.setdefault(uid, t)
+        # Drop stale per-threat state (killed / left the zone long ago).
+        if len(self._armed) > 128:
+            for uid in [k for k, v in self._armed.items() if v < t - 600]:
+                del self._armed[uid]
+
+    def should_force(self, *, tick: int, gate_wait: bool,
+                     last_play_tick: int | None = None) -> bool:
+        if self.cooldown_ticks <= 0 or not gate_wait or not self._elixir_ok:
+            return False
+        t = int(tick)
+        if self._last_fire_tick is not None and t - self._last_fire_tick < self.cooldown_ticks:
+            return False
+        # Never stack a second card on top of a just-submitted one: the hand
+        # slot may still be pending and the client would refuse a double send.
+        if (last_play_tick is not None
+                and t - int(last_play_tick) < self.min_gap_since_play):
+            return False
+        return any(self._armed.get(uid, t + 1) <= t for uid in self._present)
+
+    def mark_fired(self, *, tick: int) -> None:
+        t = int(tick)
+        for uid in self._present:
+            self._armed[uid] = t + self.per_threat_ticks
+        self._last_fire_tick = t
+
+
 class FirstLightBridge:
     """RoyaleBot-Bridge-compatible driver around a FirstLight serve subprocess."""
 
     def __init__(self, spec: str, *, team: int | None = None, device: str = "cpu",
                  gate_bias: float | None = None, sample: bool | None = None,
                  enable_hero_abilities: bool = False,
-                 anti_leak_ticks: int = 40) -> None:
+                 anti_leak_ticks: int = 40,
+                 bridge_defense_ticks: int = BRIDGE_DEFENSE_COOLDOWN_TICKS) -> None:
         # Path-1 live decode calibration: the stock serve_policy gate is a
         # binary WAIT/ACT argmax whose p(WAIT) sits at ~0.77 (everlight) to
         # ~0.93 (specialist2) on live frames, freezing at full elixir.
@@ -1042,7 +1151,14 @@ class FirstLightBridge:
         # positive value opts into the enhanced subprocess too.
         self.anti_leak_ticks = int(anti_leak_ticks)
         self._anti_leak_guard = AntiLeakGuard(self.anti_leak_ticks)
-        self._enhanced_server = bool(self.gate_bias or self.sample or self.anti_leak_ticks > 0)
+        # Bridge-pressure timing override: 0 disables.  Uses the same
+        # forced-ACT decode as the anti-leak guard, so it needs the enhanced
+        # debug server too.
+        self.bridge_defense_ticks = int(bridge_defense_ticks)
+        self._bridge_guard = BridgeDefenseGuard(self.bridge_defense_ticks)
+        self._enhanced_server = bool(self.gate_bias or self.sample
+                                     or self.anti_leak_ticks > 0
+                                     or self.bridge_defense_ticks > 0)
         self.spec = spec
         self.tree, self.checkpoint = resolve_checkpoint(spec)
         if not self.checkpoint.is_file():
@@ -1328,7 +1444,9 @@ class FirstLightBridge:
         self._next_entity_id = 1000
         self._first_seen: dict[Any, int] = {}
         self._pending: list[_Pending] = []
+        self._last_play_tick: int | None = None
         self._queued: list[dict[str, Any]] = []
+        self._refused_slot_until: dict[int, int] = {}
         self._pending_events: list[dict[str, Any]] = []
         self._opp_played_tick: dict[int, int] = {}
         self._revealed_opp: list[int] = []
@@ -1365,6 +1483,7 @@ class FirstLightBridge:
         self._dropped_uids: set[Any] = set()
         self._visual_dummy_uids: set[Any] = set()
         self._anti_leak_guard.reset()
+        self._bridge_guard.reset()
         self._stats_at_reset: dict[str, int] = dict(getattr(self, "stats", {}) or {})
         if not self._fixed_team:
             self.team = None
@@ -1399,6 +1518,10 @@ class FirstLightBridge:
             self._pending.remove(target)
             self.stats["refused_rollback"] += 1
             self.stats[f"refused:{target.card_name}"] += 1
+            tick = max(int(getattr(play, "tick", 0) or 0), int(self._last_tick or 0))
+            slot = int(getattr(play, "hand_slot", target.slot))
+            self._refused_slot_until[slot] = tick + REFUSAL_SLOT_COOLDOWN_TICKS
+            self.stats["refusal_cooldown_armed"] += 1
 
     # -- helpers ---------------------------------------------------------------
 
@@ -2206,6 +2329,18 @@ class FirstLightBridge:
         for slot in range(4):
             if hand_fl[slot] <= 0 or effective < costs[slot]:
                 hand_slots[slot] = False
+        # Short per-slot refusal backoff (Game-12 retry storm guard): a card
+        # slot the phone just refused stays masked for 30 ticks instead of
+        # being re-emitted on every 10-tick decision while the hand is frozen.
+        _tick = int(frame.tick)
+        expired = [s for s, until in self._refused_slot_until.items() if until <= _tick]
+        for s in expired:
+            self._refused_slot_until.pop(s, None)
+        for s in list(self._refused_slot_until):
+            if 0 <= s < 4:
+                if hand_slots[s]:
+                    self.stats["refusal_slot_blocked"] += 1
+                hand_slots[s] = False
         for slot in bad_hand_slots:  # substituted slots are placeholders, never playable
             if 0 <= slot < 4:
                 hand_slots[slot] = False
@@ -2690,6 +2825,17 @@ class FirstLightBridge:
         self._track_opp_spells(frame, team)
         self._track_entities_and_events(frame, team)
         self._retire_pending(frame, team)
+        if self.bridge_defense_ticks > 0:
+            # Per-frame detect: a fresh enemy troop at the river arms an
+            # immediate defensive ACT at the next decision poll.
+            try:
+                self._bridge_guard.observe(
+                    tick=int(frame.tick),
+                    uids=bridge_threat_uids(frame, team),
+                    elixir_milli=int(frame.players[team].elixir_milli),
+                )
+            except Exception:
+                self._bridge_guard.reset()
         if self._opp_deck_dirty and self._started:
             self._opp_deck_dirty = False
             if self._reconcile_opp_deck(frame, team):
@@ -2751,19 +2897,36 @@ class FirstLightBridge:
         self._replay_pending = False
         self.stats["acts"] += 1
         actions = resp.get("actions") or []
+        debug = resp.get("debug") or {}
+        n_legal = int(debug.get("n_legal_candidates", 0) or 0)
+        if "gate" in debug:
+            gate_wait = int(debug["gate"]) == 0  # GATE_WAIT == 0
+        else:  # older debug servers: WAIT decodes to no actions
+            gate_wait = not actions
+        # The enhanced server also returns ``forced_actions``: the model's own
+        # argmax legal candidate + tile under a forced ACT gate.  Both timing
+        # overrides below replay that action; neither substitutes a policy.
+        forced = list(debug.get("forced_actions") or resp.get("forced_actions") or [])
+
+        # Bridge pressure first: a fresh threat at the river must not wait for
+        # the policy's ~60-tick natural cadence.  Consume the armed threats
+        # even when no legal forced action exists, so we never spin every act.
+        if (self.bridge_defense_ticks > 0
+                and self._bridge_guard.should_force(
+                    tick=tick, gate_wait=gate_wait,
+                    last_play_tick=self._last_play_tick)):
+            self._bridge_guard.mark_fired(tick=tick)
+            override = self._actions_to_play(frame, team, forced)
+            if override is not None:
+                self.stats["bridge_defense_forced"] += 1
+                return override
+
         if self.anti_leak_ticks > 0:
-            debug = resp.get("debug") or {}
-            n_legal = int(debug.get("n_legal_candidates", 0) or 0)
             # Keep per-frame tracking aware of candidate availability; the
             # server reports it on every act (with gate_bias/sample or the
             # anti-leak guard enabled the enhanced debug server is in use).
             self._anti_leak_guard.set_n_legal(n_legal)
-            if "gate" in debug:
-                gate_wait = int(debug["gate"]) == 0  # GATE_WAIT == 0
-            else:  # older debug servers: WAIT decodes to no actions
-                gate_wait = not actions
             if self._anti_leak_guard.should_force(gate_wait=gate_wait):
-                forced = list(debug.get("forced_actions") or resp.get("forced_actions") or [])
                 override = self._actions_to_play(frame, team, forced)
                 if override is not None:
                     self.stats["anti_leak_forced"] += 1
@@ -2865,6 +3028,7 @@ class FirstLightBridge:
             slot=slot, card_id=fl, card_name=str(item["card_name"]),
             tick=int(frame.tick), grid=grid,
         ))
+        self._last_play_tick = int(frame.tick)
         return Play(slot, str(item["card_name"]), x, y, int(frame.tick))
 
     def _actions_to_play(self, frame: Any, team: int, actions: list[dict[str, Any]]) -> Play | None:
@@ -2911,6 +3075,16 @@ class FirstLightBridge:
                 fl_id = self._fl_card_id(card_name)
             if not card_name or fl_id is None:
                 self.stats["bad_action"] += 1
+                continue
+            _spec_cost = (self.specs.get(int(fl_id)) or {}).get("cost")
+            _cost = float(_spec_cost) if _spec_cost is not None else 0.0
+            _reserved = sum(
+                float((self.specs.get(int(p.card_id)) or {}).get("cost") or 0.0)
+                for p in self._pending
+            )
+            _raw_elixir = float(frame.players[team].elixir_milli) / 1000.0
+            if _cost > _raw_elixir - _reserved + 1e-6:
+                self.stats["elixir_sanity_dropped"] += 1
                 continue
             adj = self._adjust_building_tile(frame, slot, int(fl_id), gx, gy)
             if adj is None:
