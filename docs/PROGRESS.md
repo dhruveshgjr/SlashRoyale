@@ -232,3 +232,13 @@ cards/game 35–48 (38.9) ✓, no tile collapse ✓ → **ALL PASS**.
   specialist1 32/6 p50 29.3 ms; all legal coords, 0 exceptions. Sampled `--check`
   regression still passes (37 plays, p50 0.49 ms). Next: 1-match Training Camp
   diagnostic with `--record-session`, then 3-5 live matches per alias.
+
+## Live match capture and training-data workflow (2026-12-19)
+- Added optional per-match JSONL recording, match/session splitting, and a builder
+  that exports detailed decisions and BC shards from recorded matches. The README
+  documents the CLI and output layout.
+- Added opt-in Hero Musketeer ability support with calibration, plus live-play,
+  FirstLight bridge, replay, and video-editor updates and focused regression tests.
+- Validation: `.venv/bin/python -m pytest -q` — **81 passed**. The project smoke
+  test could not run because this environment's virtualenv lacks `royalegym`;
+  no live-device validation was performed.

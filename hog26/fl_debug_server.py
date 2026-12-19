@@ -124,7 +124,34 @@ def main() -> int:
                 output = model._select_action(batch, context, sample=True, validate=False)
             else:
                 output = model._select_action(batch, context, sample=False, validate=False)
+            # Anti-leak shadow decode: the model's own argmax legal candidate +
+            # location under a forced ACT gate.  Pure w.r.t. recurrent state:
+            # only ``output`` (the gate-selected action) is recorded below.
+            # With no legal candidate a forced ACT is meaningless, so skip it
+            # rather than letting an all-masked categorical raise here.
+            forced_output = (
+                model._select_action(batch, context, sample=False, validate=False, preselected_act=True)
+                if bool(legal.any()) else None
+            )
         output.actions.validate(model.config, candidate_count=int(batch.candidates.mask.shape[1]))
+        if forced_output is not None:
+            forced_output.actions.validate(model.config, candidate_count=int(batch.candidates.mask.shape[1]))
+            forced_decoded = decode_action_sequence_v4(
+                forced_output.actions,
+                batch.candidates,
+                row=0,
+                observation=observation,
+                catalog=tensorizer.catalog,
+                deck=tensorizer.deck,
+                card_costs=tensorizer.card_costs,
+                ability_id_by_vocab_id=tensorizer.ability_id_by_vocab_id,
+                horizontal_mirror=tensorizer.perspective.horizontal_mirror,
+                hand_slot_permutation=tensorizer.perspective.hand_slot_permutation,
+                config=tensorizer.config,
+                base_latency_ticks=1,
+                base_latency_ms=0.0,
+                validate=False,
+            )
         decoded = decode_action_sequence_v4(
             output.actions,
             batch.candidates,
@@ -148,7 +175,12 @@ def main() -> int:
             "ok": True,
             "tick": observation.tick,
             "actions": [a.to_dict() for a in decoded.actions],
+            "forced_actions": (
+                [a.to_dict() for a in forced_decoded.actions] if forced_output is not None else []
+            ),
             "debug": {
+                "gate": int(output.actions.gate[0]),  # GATE_WAIT=0, GATE_ACT=1
+                "forced_gate": int(forced_output.actions.gate[0]) if forced_output is not None else -1,
                 "p_wait": round(float(probs[0]), 6),
                 "p_act": round(float(probs[1]), 6),
                 "gate_logits": [round(float(x), 4) for x in gate_logits.tolist()],

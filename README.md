@@ -102,6 +102,93 @@ The exact 2-Evo environment used for training/eval/live
 # FirstLight policies: --bot firstlight:specialist2 | general | everlight (see Optional references)
 ```
 
+#### Keeping every match for training
+
+Add `--record-matches` to store **every battle as its own JSONL** inside the
+project (default `artifacts/matches/`). No value needed — pass a path to
+override it:
+
+```bash
+.venv/bin/python -m hog26.play_live --bot artifacts/live_bot/bc_v3 \
+  --mode sampled --auto-requeue --record-matches
+```
+
+With `--auto-requeue`, the match-end screen's yellow **Play Again** button is
+calibrated in `artifacts/requeue_profile.json` and preferred over **OK**, so a
+ladder match restarts directly instead of routing back through the lobby. The
+blue OK / lobby Battle buttons remain as fallbacks. To re-calibrate the button
+positions/colors for a different phone or layout, run
+`.venv/bin/python -m hog26.auto_requeue --calibrate` and follow the prompts
+(it includes the Play Again step).
+
+#### Hero ability (Trusty Turret)
+
+`--hero-abilities` opts in to an async ADB tapper for Hero Musketeer's ability.
+It is OFF by default; every tap uses the strict `adb -P 5039` argv and is
+blocked outside a battle. With a FirstLight brain (`--ability-mode auto|brain`)
+the model's native `activate_ability` emission fires it; otherwise local
+tactical rules (tank/crowd/defender, or a 10 s ready timeout so a lone Hero
+never wastes the one-shot ability) do. The ability costs 3 elixir.
+
+Calibrate once while the Hero ability button is visible on a battle screen:
+
+```bash
+.venv/bin/python -m hog26.hero_ability --calibrate
+# or reuse a saved battle screenshot (no live capture needed):
+.venv/bin/python -m hog26.hero_ability --calibrate \
+  --screenshot artifacts/requeue_calib/musketeer_ability_annotated.png
+```
+
+The button is auto-detected (magenta cost badge + cyan ring, bottom-right above
+the card row), so pressing Enter at the coordinate prompt accepts the real
+button position. Coordinates/RGB go to `artifacts/ability_profile.json` and the
+verified crosshair overlays to `artifacts/requeue_calib/*_annotated.png` —
+check that the crosshair sits on the turret button, not on the Hero unit. A
+manual coordinate far from the detected button logs a warning.
+
+Layout:
+
+```
+artifacts/matches/
+  index.jsonl              summary per battle: outcome, our seat, winner, crowns, ticks
+  matches/<id>.jsonl       raw frames + detailed decision records for each battle
+  losses/<id>.jsonl        links to the battles we lost (study-the-defeats folder)
+  matches/<id>.partial.jsonl   left only if the game was interrupted mid-battle
+  training/decisions.jsonl one rich row per play — ready for a custom trainer
+```
+
+Each recorded play carries its decision context: both players' hands, decks,
+elixir, cycle, next card, crowns, tower HP, and the unit/spell/overtime state,
+plus a `play_result` line telling you whether the engine actually made the
+play. The index tags every battle with the seat you played on, so wins and
+losses are labelled correctly even when seats swap under auto-requeue.
+
+`--record-session <path>` still works for the legacy single-file log. Games
+already recorded that way can be converted into the same per-match layout:
+
+```bash
+.venv/bin/python scripts/split_sessions.py artifacts/*_live.jsonl
+# seat is inferred per match from which player's hand held your plays; override with --team 0|1
+```
+
+#### Training on the recorded matches
+
+```bash
+# detailed per-decision dataset (always written) + BC shards from those games
+.venv/bin/python -m hog26.build_shards_from_matches --out artifacts/bc_live
+# only learn from wins/losses, cap the games, or point train_bc_v3 at the result
+.venv/bin/python -m hog26.build_shards_from_matches --only wins --matches 150 --activate
+.venv/bin/python -m hog26.train_bc_v3 --device cpu
+```
+
+The decisions dataset is `artifacts/matches/training/decisions.jsonl` (see its
+`summary.json`): per play it records the exact hand, deck, elixir, cycle, next
+card, crowns, tower HP and board counts at that tick, whether the play was
+actually made, and the match result label. The shards let the existing BC
+trainer learn from your own games; note the live logs contain only your plays,
+so the replayed board has no opponent actions (the decisions export keeps the
+real enemy state from the frames).
+
 ## Repository layout
 
 ```

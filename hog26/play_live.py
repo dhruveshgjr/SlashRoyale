@@ -21,11 +21,26 @@ wrapper:
   ``specialist1`` / ``general`` use the ``main`` tree, ``everlight`` uses the
   ``refs/FirstLight_CR_yes_delay`` worktree. ``--mode`` is ignored for FirstLight bots.
 * ``--record-session <path>`` appends raw live frames + plays as JSONL (off by default).
+* ``--record-matches [dir]`` stores every battle as its own JSONL under ``dir``
+  (default ``artifacts/matches``), with an index for training and a ``losses/``
+  folder that mirrors the games we lost (like a pro reviewing defeats).
 * ``--check`` runs an offline smoke test (no phone): builds the RoyaleBot ``Bridge`` with the
   chosen decoder and steps synthetic frames, reporting card plays and inference latency.
 * ``--auto-reconnect`` (enabled by default; disable with ``--no-auto-reconnect``) catches
   post-match ``connection ended`` / socket drops, waits cleanly for Null's Royale to reopen on
   the phone, and re-attaches without restarting the command.
+* ``--auto-requeue`` (off by default) plays match after match until ``Ctrl+C``: a background
+  worker (``hog26.auto_requeue``, strict ``adb -P 5039``) taps color-calibrated
+  buttons ONLY while out of battle. On the match-end screen it prefers the yellow
+  ``Play Again`` button (direct rematch) over ``OK`` -> lobby -> ``Battle``;
+  ``artifacts/requeue_profile.json`` holds the calibrated colors/positions
+  (run ``python -m hog26.auto_requeue --calibrate`` to re-calibrate, including
+  ``play_again``). ``--max-games N`` stops after N games (``0`` = unlimited).
+* ``--hero-abilities`` (off by default) taps the Hero Musketeer ability button via a
+  background thread (strict ``adb -P 5039``, zero inference-loop latency). Modes:
+  ``brain`` (model-emitted ability), ``tactical`` (local high-value target rules), ``auto``
+  (brain when emitted, else tactical). Calibrate once with
+  ``python -m hog26.hero_ability --calibrate``. Taps NEVER fire outside a battle.
 
 Run from the repository root::
 
@@ -52,15 +67,45 @@ DEFAULT_BOT = "artifacts/live_bot/ppo_v2_5158528"
 SHARP_PLUGIN = "plugin:hog26.sharp_decode:sharp_tau025"
 FACTORIZED_PLUGIN = "plugin:hog26.sharp_decode:factorized_tile_sharp_tau02"
 RECONNECT_POLL_SECONDS = 1.5
+DEFAULT_MATCH_DIR = str(ROOT / "artifacts" / "matches")
 
 
 class _PermanentLinkError(RuntimeError):
     """Non-transient link refusal (official app, unprepared APK, or link problem)."""
 
 
+class _MaxGamesReached(RuntimeError):
+    """--max-games reached: unwind the session loop and exit cleanly (rc=0)."""
+
+
+def _session_line(session: dict, max_games: int) -> str:
+    cap = str(max_games) if max_games else "inf"
+    return (f"[session] {session['w']}W-{session['l']}L-{session['d']}D "
+            f"({session['games']}/{cap} games)")
+
+
 def _auto_adb() -> None:
     if not os.environ.get("ROYALEBOT_ADB") and DEFAULT_ADB.is_file():
         os.environ["ROYALEBOT_ADB"] = str(DEFAULT_ADB)
+    # RoyaleBot keeps its own adb server (5039) so it won't disturb other tools.
+    # A USB phone is only ever owned by one server, though: if plain `adb` (or
+    # another tool) claimed it on the standard port 5037 first, RoyaleBot sees
+    # nothing and play_live dies with "No device found". Fall back to the
+    # standard server in that case, unless the user chose a server/serial
+    # explicitly. This is what makes the documented one-line command work when
+    # the phone is attached but `adb devices` shows it on 5037.
+    if os.environ.get("ROYALEBOT_ADB_PORT") or os.environ.get("ROYALEBOT_SERIAL"):
+        return
+    try:
+        from royalebot.device import DEFAULT_ADB_PORT as RB_PORT, _devices
+
+        adb = Path(os.environ["ROYALEBOT_ADB"])
+        if not _devices(adb, RB_PORT) and _devices(adb, 5037):
+            os.environ["ROYALEBOT_ADB_PORT"] = "5037"
+            print("play_live: phone found on adb server 5037 (not RoyaleBot's "
+                  f"{RB_PORT}); using 5037 for this session.", flush=True)
+    except Exception:
+        pass  # discovery is best-effort; real connection errors surface in Device.from_env
 
 
 def _install_decoder(plugin: str) -> None:
@@ -161,17 +206,22 @@ def _is_firstlight(bot: str) -> bool:
     return bot.startswith("firstlight:")
 
 
-def _make_bridge(bot: str, team, gate_bias=None, sample=None):
+def _make_bridge(bot: str, team, gate_bias=None, sample=None, enable_hero_abilities=False,
+                 anti_leak_ticks: int = 40):
     if _is_firstlight(bot):
         from hog26.firstlight_bridge import FirstLightBridge
 
-        return FirstLightBridge(bot.split(":", 1)[1], team=team, gate_bias=gate_bias, sample=sample)
+        return FirstLightBridge(bot.split(":", 1)[1], team=team, gate_bias=gate_bias,
+                                sample=sample, enable_hero_abilities=enable_hero_abilities,
+                                anti_leak_ticks=anti_leak_ticks)
     from royalebot.bridge import Bridge
 
     return Bridge(bot, team=team, greedy=False)
 
 
-def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame_bytes, recorder=None) -> None:
+def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame_bytes, recorder=None,
+                  match_recorder=None, battle_start_cb=None, battle_over_cb=None,
+                  ability_tapper=None) -> None:
     """Run one connected game-link session until disconnect or BridgeError."""
     next_id, waiting_for = 1, None
     inflight: dict[int, object] = {}
@@ -194,21 +244,39 @@ def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame
                     except TypeError:
                         bridge.sent(ok)
                     made += ok
+                    if match_recorder is not None:
+                        match_recorder.confirm_play(pid, ok, str(body.get("reason") or ""))
                     if not ok:
                         print(f"  not made: {body.get('reason')}", flush=True)
                 continue
             if msg.kind != "frame":
                 continue
             frame = decode_frame(frame_bytes(msg))
-            if recorder is not None:
-                recorder.record_frame(frame)
-            if publisher is not None:
-                publisher.publish(frame)
             if not frame.game_over and not in_battle:
                 in_battle, sent, made = True, 0, 0
                 inflight.clear()
                 print(f"battle at tick {frame.tick}", flush=True)
+                if match_recorder is not None:
+                    match_recorder.start_match()
+                if battle_start_cb is not None:
+                    battle_start_cb()
+            if recorder is not None:
+                recorder.record_frame(frame)  # legacy master log: every frame
+            if match_recorder is not None and in_battle:
+                match_recorder.record_frame(frame)  # per-match: in-battle only
+            if publisher is not None:
+                publisher.publish(frame)
+            if ability_tapper is not None and not frame.game_over:
+                # Fold the not-yet-debited ability cost into this frame BEFORE
+                # the brain sees it.  The client charges the 3-elixir Hero
+                # ability a few ticks after the ADB tap, and without this the
+                # bridge planned a Cannon/Fireball it could not afford and the
+                # play was refused (League-1 "not enough elixir" races).
+                ability_tapper.apply_virtual_elixir(frame)
             play = bridge.step(frame)
+            if ability_tapper is not None and not frame.game_over:
+                # Non-blocking: enqueues at most one ADB tap for this frame.
+                ability_tapper.on_frame(frame, bridge)
             if frame.game_over and in_battle:
                 in_battle = False
                 winner = (
@@ -220,12 +288,20 @@ def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame
                     f"battle over: winner {winner}, crowns {list(frame.crowns)}; {made}/{sent} plays made",
                     flush=True,
                 )
+                if match_recorder is not None:
+                    match_recorder.end_match(winner, crowns=frame.crowns, ticks=frame.tick,
+                                             our_team=getattr(bridge, "team", None),
+                                             winner_id=int(frame.winner))
+                if battle_over_cb is not None:
+                    battle_over_cb(winner)  # may raise _MaxGamesReached (unwinds cleanly)
                 continue
             if play is None:
                 continue
             where = f"({play.x / 1000:.1f}, {play.y / 1000:.1f})"
             if recorder is not None:
                 recorder.record_play(play)
+            if match_recorder is not None:
+                match_recorder.record_play(play, frame=frame, play_id=next_id)
             if dry_run:
                 print(
                     f"t={play.tick} team{bridge.team} would play {play.card} (slot {play.hand_slot}) at {where}",
@@ -259,10 +335,24 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
         from hog26.firstlight_bridge import SessionRecorder
 
         recorder = SessionRecorder(args.record_session)
+    match_recorder = None
+    if getattr(args, "record_matches", None):
+        from hog26.firstlight_bridge import MatchRecorder
+
+        match_recorder = MatchRecorder(args.record_matches)
+        print(f"play_live: recording every match to {match_recorder.root} "
+              f"(losses -> {match_recorder.loss_dir})", flush=True)
     try:
+        hero_mode = str(getattr(args, "ability_mode", "auto") or "auto")
+        hero_on = bool(getattr(args, "hero_abilities", False))
+        # Brain mode needs the FirstLight bridge to synthesize Hero presence;
+        # non-FirstLight bots fall back to the local tactical rules.
+        hero_bridge_mode = hero_on and _is_firstlight(args.bot) and hero_mode in ("brain", "auto")
         bridge = _make_bridge(args.bot, team=args.team,
                               gate_bias=getattr(args, "fl_gate_bias", None),
-                              sample=True if getattr(args, "fl_sample", False) else None)
+                              sample=True if getattr(args, "fl_sample", False) else None,
+                              enable_hero_abilities=hero_bridge_mode,
+                              anti_leak_ticks=int(getattr(args, "anti_leak_ticks", 40)))
         device = Device.from_env(args.serial)
     except (Refused, AdbMissing, BridgeError, OSError, ConnectionError, FileNotFoundError, RuntimeError) as e:
         print(f"royalebot-play: {e}", file=sys.stderr)
@@ -273,6 +363,67 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
         from royaleviser.sources import Publisher
 
         publisher = Publisher()
+
+    # --- auto-requeue (off by default; existing behaviour unchanged) ---
+    auto_requeue = bool(getattr(args, "auto_requeue", False))
+    max_games = int(getattr(args, "max_games", 0) or 0)
+    session = {"w": 0, "l": 0, "d": 0, "games": 0}
+    requeue_worker = None
+    if auto_requeue and args.dry_run:
+        print("play_live: --auto-requeue disabled under --dry-run (no real taps).", flush=True)
+        auto_requeue = False
+    if auto_requeue:
+        from hog26.auto_requeue import RequeueWorker, load_profile
+
+        profile = load_profile(getattr(args, "requeue_profile", None))
+        serial = getattr(args, "serial", None) or getattr(device, "serial", None)
+        requeue_worker = RequeueWorker(
+            profile["buttons"], serial=serial,
+            requeue_delay=float(getattr(args, "requeue_delay", 3.0) or 0.0),
+        )
+        calibrated = sorted(n for n, b in profile["buttons"].items() if b.get("rgb") is not None)
+        print(f"play_live: auto-requeue ON (profile={getattr(args, 'requeue_profile', None)}, "
+              f"calibrated={calibrated or 'none — run --calibrate'}); "
+              "plays match after match until Ctrl+C.", flush=True)
+        requeue_worker.start()
+
+    # --- Hero ability tapper (off by default; existing CLI behaviour unchanged) ---
+    ability_tapper = None
+    if hero_on:
+        from hog26.hero_ability import HeroAbilityTapper, load_profile as load_ability_profile
+
+        effective_mode = hero_mode
+        if hero_mode in ("brain", "auto") and not _is_firstlight(args.bot):
+            print("play_live: --ability-mode brain/auto needs a FirstLight brain; "
+                  "using tactical Hero rules.", file=sys.stderr)
+            effective_mode = "tactical"
+        profile = load_ability_profile(getattr(args, "ability_profile", None))
+        ability_tapper = HeroAbilityTapper(
+            profile, serial=getattr(args, "serial", None) or getattr(device, "serial", None),
+            mode=effective_mode,
+        )
+        print(f"play_live: hero abilities ON (mode={effective_mode}, "
+              f"profile={getattr(args, 'ability_profile', None)}, strict adb -P 5039); "
+              "calibrate once with `python -m hog26.hero_ability --calibrate`.", flush=True)
+        ability_tapper.start()
+
+    def _on_battle_start() -> None:
+        if requeue_worker is not None:
+            requeue_worker.set_in_battle(True)
+        if ability_tapper is not None:
+            ability_tapper.set_in_battle(True)
+
+    def _on_battle_over(winner: str) -> None:
+        if requeue_worker is not None:
+            requeue_worker.set_in_battle(False)
+        if ability_tapper is not None:
+            ability_tapper.set_in_battle(False)
+        session["games"] += 1
+        session["w" if winner == "us" else "l" if winner == "them" else "d"] += 1
+        if auto_requeue or max_games > 0:
+            print(_session_line(session, max_games), flush=True)
+        if max_games > 0 and session["games"] >= max_games:
+            raise _MaxGamesReached()
 
     mode = "Dry run: plays are shown, not made." if args.dry_run else "Plays are made."
     attempt = 0
@@ -308,7 +459,15 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
                     decode_frame=decode_frame,
                     frame_bytes=frame_bytes,
                     recorder=recorder,
+                    match_recorder=match_recorder,
+                    battle_start_cb=_on_battle_start,
+                    battle_over_cb=_on_battle_over,
+                    ability_tapper=ability_tapper,
                 )
+            except _MaxGamesReached:
+                print(f"play_live: --max-games {max_games} reached.", flush=True)
+                print(_session_line(session, max_games), flush=True)
+                return 0
             except BridgeError as e:
                 print(f"royalebot-play: {e}", file=sys.stderr)
                 return 1
@@ -322,8 +481,15 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
             time.sleep(RECONNECT_POLL_SECONDS)
     except KeyboardInterrupt:
         print("\nplay_live: stopped by user.", flush=True)
+        if session["games"] or auto_requeue or max_games > 0:
+            print(_session_line(session, max_games), flush=True)
         return 0
     finally:
+        if ability_tapper is not None:
+            ability_tapper.stop()
+        if requeue_worker is not None:
+            requeue_worker.stop()
+            requeue_worker.join(timeout=3.0)
         device.remove_forward(LINK_PORT)
         if publisher is not None:
             publisher.close()
@@ -332,6 +498,8 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
             close()
         if recorder is not None:
             recorder.close()
+        if match_recorder is not None:
+            match_recorder.close()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -351,10 +519,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mode", choices=("sharp", "sampled", "factorized"), default="sampled")
     parser.add_argument("--bot", default=DEFAULT_BOT, help="bot folder, or firstlight:<alias|checkpoint> (default: %(default)s)")
     parser.add_argument("--record-session", help="append raw frames+plays JSONL to this path (off by default)")
+    parser.add_argument("--record-matches", nargs="?", const=DEFAULT_MATCH_DIR, default=None,
+                        metavar="DIR",
+                        help="store each match as its own JSONL under DIR plus index.jsonl and "
+                             "losses/ (default path when flag given with no value: %(const)s; off by default)")
     parser.add_argument("--fl-gate-bias", type=float, default=None,
                         help="FirstLight only: ACT-gate logit bias (Path-1 verified dose +1.5; env FIRSTLIGHT_GATE_BIAS)")
     parser.add_argument("--fl-sample", action="store_true",
                         help="FirstLight only: stochastic gate/candidate sampling instead of argmax")
+    parser.add_argument("--anti-leak-ticks", type=int, default=40,
+                        help="FirstLight only: consecutive full-elixir (>=9.8, tick>=120) frames with a "
+                             "legal candidate before a WAIT gate is overridden to the model's own "
+                             "argmax ACT (40 frames = 2.0 s; 0 disables)")
     parser.add_argument("--serial", help="device serial (default: the one attached phone)")
     parser.add_argument("--team", type=int, choices=(0, 1), help="your seat, when it cannot be detected")
     parser.add_argument("--viser", action="store_true", help="stream the match to RoyaleViser")
@@ -366,6 +542,22 @@ def main(argv: list[str] | None = None) -> int:
         default=True,
         help="wait for Null's Royale to reopen and re-attach after disconnect (default: enabled)",
     )
+    parser.add_argument("--auto-requeue", action="store_true",
+                        help="play match after match: ADB worker taps calibrated buttons "
+                             "while out of battle until Ctrl+C (default: off)")
+    parser.add_argument("--requeue-profile", default="artifacts/requeue_profile.json",
+                        help="auto-requeue calibration profile (default: %(default)s)")
+    parser.add_argument("--hero-abilities", action="store_true",
+                        help="tap Hero Musketeer's ability via async ADB (strict -P 5039; default: off)")
+    parser.add_argument("--ability-mode", choices=("auto", "brain", "tactical"), default="auto",
+                        help="auto: brain when the model emits, else tactical; brain: model only; "
+                             "tactical: local high-value target rules (default: %(default)s)")
+    parser.add_argument("--ability-profile", default="artifacts/ability_profile.json",
+                        help="Hero ability calibration profile (default: %(default)s)")
+    parser.add_argument("--max-games", type=int, default=0,
+                        help="stop after N games (default: 0 = unlimited until Ctrl+C)")
+    parser.add_argument("--requeue-delay", type=float, default=3.0,
+                        help="seconds to wait after battle over before polling buttons (default: %(default)s)")
     args = parser.parse_args(argv)
 
     _auto_adb()
@@ -377,7 +569,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.check:
             from hog26.firstlight_bridge import _check_spec
 
-            return _check_spec(fl_spec)
+            return _check_spec(fl_spec, anti_leak_ticks=int(args.anti_leak_ticks))
         if args.auto_reconnect:
             return _run_with_reconnect(args)
         # Non-reconnect live run: reuse the reconnect loop's first session by
@@ -406,6 +598,12 @@ def main(argv: list[str] | None = None) -> int:
 
     from royalebot.play import main as play_main
 
+    if args.auto_requeue or args.max_games > 0:
+        print("play_live: --auto-requeue/--max-games need the reconnect loop; "
+              "ignored with --no-auto-reconnect.", file=sys.stderr)
+    if args.hero_abilities:
+        print("play_live: --hero-abilities needs the reconnect loop; "
+              "ignored with --no-auto-reconnect.", file=sys.stderr)
     passthrough = ["--bot", args.bot]
     if args.serial:
         passthrough += ["--serial", args.serial]
