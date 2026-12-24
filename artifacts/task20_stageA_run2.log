@@ -1,0 +1,55 @@
+task20_screen: 10 arms x 100 paired seeds = 1000 games; sidecar=/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20_stageA/run_config.json
+  progress 25/1000 (558s) last=baseline seed=20024 w=1
+  progress 50/1000 (1038s) last=baseline seed=20049 w=0
+  progress 75/1000 (1526s) last=baseline seed=20074 w=0
+  progress 100/1000 (2109s) last=baseline seed=20099 w=1
+  progress 125/1000 (2676s) last=A1_commit_sync seed=20024 w=1
+  progress 150/1000 (3214s) last=A1_commit_sync seed=20049 w=1
+  progress 175/1000 (3649s) last=A1_commit_sync seed=20074 w=0
+  progress 200/1000 (4173s) last=A1_commit_sync seed=20099 w=1
+  progress 225/1000 (4718s) last=A2_ot seed=20024 w=1
+  progress 250/1000 (5231s) last=A2_ot seed=20049 w=0
+  progress 275/1000 (5713s) last=A2_ot seed=20074 w=0
+  progress 300/1000 (6266s) last=A2_ot seed=20099 w=1
+  progress 325/1000 (6818s) last=A3_both seed=20024 w=1
+  progress 350/1000 (7345s) last=A3_both seed=20049 w=1
+  progress 375/1000 (7815s) last=A3_both seed=20074 w=0
+  progress 400/1000 (8363s) last=A3_both seed=20099 w=1
+  progress 425/1000 (8891s) last=A4_noantileak seed=20024 w=1
+  progress 450/1000 (9397s) last=A4_noantileak seed=20049 w=1
+  progress 475/1000 (9829s) last=A4_noantileak seed=20074 w=0
+  progress 500/1000 (10376s) last=A4_noantileak seed=20099 w=1
+  progress 525/1000 (10835s) last=A5_gate08 seed=20024 w=1
+  progress 550/1000 (11396s) last=A5_gate08 seed=20049 w=1
+  progress 575/1000 (11887s) last=A5_gate08 seed=20074 w=1
+  progress 600/1000 (12455s) last=A5_gate08 seed=20099 w=1
+  progress 625/1000 (12966s) last=A6_sample seed=20024 w=1
+  progress 650/1000 (13491s) last=A6_sample seed=20049 w=0
+  progress 675/1000 (13961s) last=A6_sample seed=20074 w=0
+  progress 700/1000 (14523s) last=A6_sample seed=20099 w=1
+  progress 725/1000 (15083s) last=A7_r2_both seed=20024 w=1
+  progress 750/1000 (15531s) last=A7_r2_both seed=20049 w=1
+  progress 775/1000 (15961s) last=A7_r2_both seed=20074 w=0
+  progress 800/1000 (16475s) last=A7_r2_both seed=20099 w=0
+  progress 825/1000 (16891s) last=A8_hero_on seed=20024 w=0
+  progress 850/1000 (17465s) last=A8_hero_on seed=20049 w=0
+  progress 875/1000 (17913s) last=A8_hero_on seed=20074 w=1
+  progress 900/1000 (18497s) last=A8_hero_on seed=20099 w=1
+  progress 925/1000 (19007s) last=A9_tapper seed=20024 w=1
+  progress 950/1000 (19484s) last=A9_tapper seed=20049 w=0
+  progress 975/1000 (19967s) last=A9_tapper seed=20074 w=0
+  progress 1000/1000 (20382s) last=A9_tapper seed=20099 w=1
+
+arm                  WR             CI90    act  lt3TV   netHP/g   p99ms
+baseline          39.0%     [31.4, 47.2]  0.123  0.000      -490   184.3  styles=bs_pekka:32.0%(n=25), bs_ram:52.0%(n=25), v80_050:40.0%(n=25), v80_080:32.0%(n=25)
+A1_commit_sync    41.0%     [33.3, 49.2]  0.124  0.002      -367   187.8  styles=bs_pekka:32.0%(n=25), bs_ram:48.0%(n=25), v80_050:36.0%(n=25), v80_080:48.0%(n=25)
+A2_ot             39.0%     [31.4, 47.2]  0.123  0.000      -490   175.0  styles=bs_pekka:32.0%(n=25), bs_ram:52.0%(n=25), v80_050:40.0%(n=25), v80_080:32.0%(n=25)
+A3_both           41.0%     [33.3, 49.2]  0.124  0.002      -367   174.9  styles=bs_pekka:32.0%(n=25), bs_ram:48.0%(n=25), v80_050:36.0%(n=25), v80_080:48.0%(n=25)
+A4_noantileak     38.0%     [30.4, 46.2]  0.123  0.001      -686   170.1  styles=bs_pekka:36.0%(n=25), bs_ram:40.0%(n=25), v80_050:40.0%(n=25), v80_080:36.0%(n=25)
+A5_gate08         41.0%     [33.3, 49.2]  0.128  0.006      -608   174.6  styles=bs_pekka:36.0%(n=25), bs_ram:32.0%(n=25), v80_050:44.0%(n=25), v80_080:52.0%(n=25)
+A6_sample         39.0%     [31.4, 47.2]  0.123  0.000      -490   193.2  styles=bs_pekka:32.0%(n=25), bs_ram:52.0%(n=25), v80_050:40.0%(n=25), v80_080:32.0%(n=25)
+A7_r2_both        54.0%     [45.8, 62.0]  0.124  0.004      -104   191.1  styles=bs_pekka:48.0%(n=25), bs_ram:68.0%(n=25), v80_050:60.0%(n=25), v80_080:40.0%(n=25)
+A8_hero_on        48.0%     [39.9, 56.2]  0.123  0.004      -129   231.4  styles=bs_pekka:60.0%(n=25), bs_ram:56.0%(n=25), v80_050:28.0%(n=25), v80_080:48.0%(n=25)
+A9_tapper         39.0%     [31.4, 47.2]  0.123  0.000      -490   181.4  styles=bs_pekka:32.0%(n=25), bs_ram:52.0%(n=25), v80_050:40.0%(n=25), v80_080:32.0%(n=25)
+saved /Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20_stageA/report.json in 20383s
+EXIT=0

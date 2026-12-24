@@ -1,0 +1,12 @@
+task20_screen: 1 arms x 140 paired seeds = 140 games; sidecar=/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20_stageB_baseline/run_config.json
+  progress 25/140 (472s) last=baseline seed=30024 w=1
+  progress 50/140 (905s) last=baseline seed=30049 w=1
+  progress 75/140 (1308s) last=baseline seed=30074 w=0
+  progress 100/140 (1721s) last=baseline seed=30099 w=0
+  progress 125/140 (2113s) last=baseline seed=30124 w=1
+  progress 140/140 (2355s) last=baseline seed=30139 w=1
+
+arm                  WR             CI90    act  lt3TV   netHP/g   p99ms
+baseline          52.9%     [45.9, 59.7]  0.124  0.000        40   158.6  styles=bs_pekka:54.3%(n=35), bs_ram:48.6%(n=35), v80_050:60.0%(n=35), v80_080:48.6%(n=35)
+saved /Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20_stageB_baseline/report.json in 2355s
+EXIT=0
