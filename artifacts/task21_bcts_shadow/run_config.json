@@ -1,0 +1,10 @@
+{
+  "task": "21-bcts-shadow",
+  "ckpt": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r3/best_blue.pt",
+  "games": 2,
+  "seed_base": 43000,
+  "mode": "shadow-only (no action influence)",
+  "ot_only": true,
+  "top_k": 3,
+  "depth": 2
+}

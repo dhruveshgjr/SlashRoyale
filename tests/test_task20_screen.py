@@ -21,9 +21,10 @@ def test_specs_are_paired_and_multi_style():
 
 def test_arm_configs_cover_stage_a():
     cfgs = arm_configs()
-    assert list(cfgs) == ["baseline", "A1_commit_sync", "A2_ot", "A3_both",
-                          "A4_noantileak", "A5_gate08", "A6_sample",
-                          "A7_r2_both", "A8_hero_on", "A9_tapper"]
+    assert list(cfgs)[:10] == ["baseline", "A1_commit_sync", "A2_ot", "A3_both",
+                               "A4_noantileak", "A5_gate08", "A6_sample",
+                               "A7_r2_both", "A8_hero_on", "A9_tapper"]
+    assert cfgs["OT_p10"]["ot_gate_bias"] == 1.0 and cfgs["fixed_build"]["kind"] == "synced"
     assert cfgs["baseline"]["ot_off"] is True and cfgs["baseline"]["kind"] == "stock"
     assert cfgs["A3_both"]["kind"] == "synced" and cfgs["A3_both"]["ot_off"] is False
     assert cfgs["A8_hero_on"]["hero_coding"] == "on"

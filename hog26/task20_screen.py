@@ -85,7 +85,7 @@ def arm_configs() -> dict[str, dict[str, Any]]:
     """Stage A arms.  `ot_off` restores the pre-19.3 phase rule (baseline anchor)."""
     base = dict(ckpt=R3_CKPT, kind="stock", ot_off=True, gate_bias=0.50,
                 sample=False, anti_leak_ticks=40, hero_coding="off",
-                enable_hero_abilities=False, tapper=False)
+                enable_hero_abilities=False, tapper=False, ot_gate_bias=None)
     return {
         "baseline": dict(base),
         "A1_commit_sync": dict(base, kind="synced"),
@@ -97,6 +97,13 @@ def arm_configs() -> dict[str, dict[str, Any]]:
         "A7_r2_both": dict(base, ckpt=R2_CKPT, kind="synced", ot_off=False),
         "A8_hero_on": dict(base, hero_coding="on"),
         "A9_tapper": dict(base, tapper=True),
+        # Task 20D.3 OT-gate-bias sweep on the fixed build (r3 synced, OT on):
+        # regulation gate stays 0.5; OT bias varies.
+        "OT_m05": dict(base, kind="synced", ot_off=False, ot_gate_bias=-0.5),
+        "OT_0": dict(base, kind="synced", ot_off=False, ot_gate_bias=0.0),
+        "OT_p05": dict(base, kind="synced", ot_off=False, ot_gate_bias=0.5),
+        "OT_p10": dict(base, kind="synced", ot_off=False, ot_gate_bias=1.0),
+        "fixed_build": dict(base, kind="synced", ot_off=False),
     }
 
 
@@ -121,6 +128,7 @@ def _make_me_bridge(cfg: dict[str, Any], team: int):
         cls = OldPhaseFirstLightBridge if cfg["ot_off"] else FirstLightBridge
     return cls(
         cfg["ckpt"], team=team, gate_bias=cfg["gate_bias"],
+        ot_gate_bias=cfg.get("ot_gate_bias"),
         sample=(True if cfg["sample"] else None),
         anti_leak_ticks=cfg["anti_leak_ticks"], bridge_defense_ticks=0,
         hero_coding=cfg["hero_coding"],

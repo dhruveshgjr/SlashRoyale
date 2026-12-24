@@ -1,0 +1,6996 @@
+{
+  "sessions": {
+    "r3_canary10": {
+      "rows": [
+        {
+          "id": "M20261223T105318_7280_0001",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4760,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Zap",
+            "ElectroWizard",
+            "AngryBarbarians",
+            "Rage",
+            "MiniPekka",
+            "Heal",
+            "Giant",
+            "ZapMachine"
+          ],
+          "archetype": "Sparky",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T105736_7280_0002",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3160,
+          "overtime": false,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "RoyalHogs",
+            "Valkyrie",
+            "BabyDragon",
+            "Lightning",
+            "RoyalDelivery",
+            "Skeletons",
+            "BarbLog",
+            "Tesla"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T110030_7280_0003",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "SkeletonArmy",
+            "MinionHorde",
+            "Tesla",
+            "GoblinBarrel",
+            "GiantSkeleton",
+            "ZapMachine",
+            "Arrows",
+            "Clone"
+          ],
+          "archetype": "Sparky",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T110341_7280_0004",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Ghost",
+            "DarkPrince",
+            "AxeMan",
+            "BattleRam",
+            "ElectroSpirit",
+            "GoblinCage",
+            "SkeletonWarriors",
+            "DarkMagic"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T110700_7280_0005",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5590,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "RoyalGiant",
+            "MiniPekka",
+            "BabyDragon",
+            "MegaMinion",
+            "Bowler",
+            "BarbLog",
+            "GoblinHut",
+            "Fireball"
+          ],
+          "archetype": "Royal Giant",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T111202_7280_0006",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 5520,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Tesla",
+            "Knight",
+            "IceSpirits",
+            "Tornado",
+            "Rocket",
+            "RoyalDelivery",
+            "Log",
+            "Mirror"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T111656_7280_0007",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3910,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "IceSpirits",
+            "ArcherQueen",
+            "RoyalHogs",
+            "Earthquake",
+            "RoyalDelivery",
+            "Log",
+            "Skeletons",
+            "Cannon"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        }
+      ],
+      "table": {
+        "overall": {
+          "games": 7,
+          "wins": 4,
+          "wr_pct": 57.1,
+          "ci90": [
+            28.9,
+            81.4
+          ]
+        },
+        "overtime": {
+          "games": 6,
+          "wins": 3,
+          "wr_pct": 50.0,
+          "ci90": [
+            22.1,
+            77.9
+          ]
+        },
+        "regulation": {
+          "games": 1,
+          "wins": 1,
+          "wr_pct": 100.0,
+          "ci90": [
+            27.0,
+            100.0
+          ]
+        },
+        "per_archetype": {
+          "Bridge Spam / Pekka": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "Ghost, DarkPrince, AxeMan, BattleRam, ElectroSpirit, GoblinCage, SkeletonWarriors, DarkMagic": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Other / Off-Meta": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "Tesla, Knight, IceSpirits, Tornado, Rocket, RoyalDelivery, Log, Mirror": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Royal Giant": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "RoyalGiant, MiniPekka, BabyDragon, MegaMinion, Bowler, BarbLog, GoblinHut, Fireball": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Royal Hogs": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "RoyalHogs, Valkyrie, BabyDragon, Lightning, RoyalDelivery, Skeletons, BarbLog, Tesla": 1,
+              "IceSpirits, ArcherQueen, RoyalHogs, Earthquake, RoyalDelivery, Log, Skeletons, Cannon": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            }
+          },
+          "Sparky": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "Zap, ElectroWizard, AngryBarbarians, Rage, MiniPekka, Heal, Giant, ZapMachine": 1,
+              "SkeletonArmy, MinionHorde, Tesla, GoblinBarrel, GiantSkeleton, ZapMachine, Arrows, Clone": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 1,
+              "wr_pct": 50.0,
+              "ci90": [
+                12.1,
+                87.9
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "ot_fraction_pct": 85.7
+      }
+    },
+    "r3_canary10_part2": {
+      "rows": [
+        {
+          "id": "M20261223T121226_1216_0001",
+          "session": "artifacts/matches/blue_league_r3_canary10_part2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3440,
+          "overtime": false,
+          "crowns": [
+            0,
+            2
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "Arrows",
+            "Assassin",
+            "GiantSkeleton",
+            "MiniSparkys",
+            "WitchMother"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T121551_1216_0002",
+          "session": "artifacts/matches/blue_league_r3_canary10_part2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4840,
+          "overtime": true,
+          "crowns": [
+            1,
+            2
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "ArcherQueen",
+            "RageBarbarian",
+            "Log",
+            "Poison",
+            "ElectroSpirit",
+            "GiantSkeleton",
+            "Assassin"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T122004_1216_0003",
+          "session": "artifacts/matches/blue_league_r3_canary10_part2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Witch",
+            "SkeletonKing",
+            "Tombstone",
+            "GiantSkeleton",
+            "SkeletonDragons",
+            "SkeletonBalloon",
+            "SkeletonWarriors",
+            "Wallbreakers"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": null
+        }
+      ],
+      "table": {
+        "overall": {
+          "games": 3,
+          "wins": 1,
+          "wr_pct": 33.3,
+          "ci90": [
+            7.8,
+            74.6
+          ]
+        },
+        "overtime": {
+          "games": 2,
+          "wins": 1,
+          "wr_pct": 50.0,
+          "ci90": [
+            12.1,
+            87.9
+          ]
+        },
+        "regulation": {
+          "games": 1,
+          "wins": 0,
+          "wr_pct": 0.0,
+          "ci90": [
+            0.0,
+            73.0
+          ]
+        },
+        "per_archetype": {
+          "Bridge Spam / Pekka": {
+            "games": 2,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              57.5
+            ],
+            "decks": {
+              "BattleRam, Bowler, RageBarbarian, Arrows, Assassin, GiantSkeleton, MiniSparkys, WitchMother": 1,
+              "BattleRam, ArcherQueen, RageBarbarian, Log, Poison, ElectroSpirit, GiantSkeleton, Assassin": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            }
+          },
+          "Other / Off-Meta": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "Witch, SkeletonKing, Tombstone, GiantSkeleton, SkeletonDragons, SkeletonBalloon, SkeletonWarriors, Wallbreakers": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "ot_fraction_pct": 66.7
+      }
+    },
+    "r3_live30": {
+      "rows": [
+        {
+          "id": "M20261223T122331_1756_0001",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4290,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Witch",
+            "Giant",
+            "MiniPekka",
+            "Tornado",
+            "MiniSparkys",
+            "BarbLog",
+            "Graveyard",
+            "Bowler"
+          ],
+          "archetype": "Graveyard",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T122737_1756_0002",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "ElectroDragon",
+            "Berserker",
+            "Mirror",
+            "Lightning",
+            "GoblinBarrel",
+            "Log",
+            "Golem",
+            "BlowdartGoblin"
+          ],
+          "archetype": "Golem",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T123052_1756_0003",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4261,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Pekka",
+            "ElectroWizard",
+            "AngryBarbarians",
+            "ZapMachine",
+            "Ronin",
+            "Poison",
+            "Tornado",
+            "Rage"
+          ],
+          "archetype": "Sparky",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T123437_1756_0004",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "ElectroWizard",
+            "FirespiritHut",
+            "RageBarbarian",
+            "Arrows",
+            "Ronin",
+            "DarkPrince",
+            "Assassin"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T123755_1756_0005",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Mirror",
+            "Bowler",
+            "RoyalHogs",
+            "Rascals",
+            "Lightning",
+            "IceSpirits",
+            "Knight",
+            "Cannon"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T124111_1756_0006",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4389,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Snowball",
+            "ElectroWizard",
+            "BabyDragon",
+            "Lightning",
+            "Pekka",
+            "BarbLog",
+            "RamRider",
+            "Assassin"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T124501_1756_0007",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Witch",
+            "Valkyrie",
+            "RoyalHogs",
+            "Vines",
+            "GiantSkeleton",
+            "MiniSparkys",
+            "WitchMother",
+            "Bowler"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T124815_1756_0008",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3831,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "GiantSkeleton",
+            "WitchMother",
+            "Assassin",
+            "MiniSparkys",
+            "Arrows"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T125142_1756_0009",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4670,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Snowball",
+            "Knight",
+            "Tesla",
+            "Poison",
+            "Skeletons",
+            "FireSpirits",
+            "GoblinDemolisher",
+            "GoblinDrill"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T125621_1756_0010",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3601,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "RageBarbarian",
+            "ElectroWizard",
+            "BattleRam",
+            "FirespiritHut",
+            "Fireball",
+            "HogRider",
+            "Assassin",
+            "Heal"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T125934_1756_0011",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5710,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Cannon",
+            "ArcherQueen",
+            "RoyalHogs",
+            "Berserker",
+            "Log",
+            "RoyalDelivery",
+            "IceSpirits",
+            "Earthquake"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T130434_1756_0012",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5740,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Firecracker",
+            "MightyMiner",
+            "Skeletons",
+            "Cannon",
+            "Earthquake",
+            "Log",
+            "ElectroSpirit",
+            "HogRider"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T130932_1756_0013",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5490,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Tesla",
+            "DarkPrince",
+            "Skeletons",
+            "RoyalDelivery",
+            "ElectroSpirit",
+            "Miner",
+            "Rocket",
+            "Log"
+          ],
+          "archetype": "Miner Control",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T131417_1756_0014",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3660,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Mortar",
+            "SkeletonKing",
+            "SkeletonBalloon",
+            "Rascals",
+            "BlowdartGoblin",
+            "Fireball",
+            "BarbLog",
+            "GoblinGang"
+          ],
+          "archetype": "Siege (X-Bow/Mortar)",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T131732_1756_0015",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3601,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Skeletons",
+            "SkeletonKing",
+            "Witch",
+            "DarkWitch",
+            "DarkMagic",
+            "Rage",
+            "Fireball",
+            "ElixirGolem"
+          ],
+          "archetype": "Elixir Golem",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T132127_1756_0016",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Wizard",
+            "Knight",
+            "GoblinCage",
+            "Skeletons",
+            "Poison",
+            "MiniSparkys",
+            "Graveyard",
+            "BarbLog"
+          ],
+          "archetype": "Graveyard",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T132437_1756_0017",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 2550,
+          "overtime": false,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Ghost",
+            "DarkPrince",
+            "Wizard",
+            "Vines",
+            "Assassin",
+            "FirespiritHut",
+            "Ronin",
+            "Heal"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T132700_1756_0018",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3661,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "FirespiritHut",
+            "IceWizard",
+            "RoyalHogs",
+            "GoblinHut",
+            "Goblins",
+            "Lightning",
+            "Knight",
+            "BarbLog"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T133015_1756_0019",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4460,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Firecracker",
+            "Valkyrie",
+            "Witch",
+            "HogRider",
+            "Skeletons",
+            "Fireball",
+            "InfernoTower",
+            "MiniPekka"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T133422_1756_0020",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5022,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "Arrows",
+            "GiantSkeleton",
+            "Assassin",
+            "MiniSparkys",
+            "WitchMother"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        }
+      ],
+      "table": {
+        "overall": {
+          "games": 20,
+          "wins": 9,
+          "wr_pct": 45.0,
+          "ci90": [
+            28.4,
+            62.8
+          ]
+        },
+        "overtime": {
+          "games": 19,
+          "wins": 8,
+          "wr_pct": 42.1,
+          "ci90": [
+            25.6,
+            60.5
+          ]
+        },
+        "regulation": {
+          "games": 1,
+          "wins": 1,
+          "wr_pct": 100.0,
+          "ci90": [
+            27.0,
+            100.0
+          ]
+        },
+        "per_archetype": {
+          "Bridge Spam / Pekka": {
+            "games": 4,
+            "wins": 1,
+            "wr_pct": 25.0,
+            "ci90": [
+              5.8,
+              64.4
+            ],
+            "decks": {
+              "BattleRam, ElectroWizard, FirespiritHut, RageBarbarian, Arrows, Ronin, DarkPrince, Assassin": 1,
+              "Snowball, ElectroWizard, BabyDragon, Lightning, Pekka, BarbLog, RamRider, Assassin": 1,
+              "BattleRam, Bowler, RageBarbarian, GiantSkeleton, WitchMother, Assassin, MiniSparkys, Arrows": 1,
+              "BattleRam, Bowler, RageBarbarian, Arrows, GiantSkeleton, Assassin, MiniSparkys, WitchMother": 1
+            },
+            "ot": {
+              "games": 4,
+              "wins": 1,
+              "wr_pct": 25.0,
+              "ci90": [
+                5.8,
+                64.4
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Elixir Golem": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "Skeletons, SkeletonKing, Witch, DarkWitch, DarkMagic, Rage, Fireball, ElixirGolem": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Goblin Drill": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "Snowball, Knight, Tesla, Poison, Skeletons, FireSpirits, GoblinDemolisher, GoblinDrill": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Golem": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "ElectroDragon, Berserker, Mirror, Lightning, GoblinBarrel, Log, Golem, BlowdartGoblin": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Graveyard": {
+            "games": 2,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              57.5
+            ],
+            "decks": {
+              "Witch, Giant, MiniPekka, Tornado, MiniSparkys, BarbLog, Graveyard, Bowler": 1,
+              "Wizard, Knight, GoblinCage, Skeletons, Poison, MiniSparkys, Graveyard, BarbLog": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                57.5
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Hog Cycle": {
+            "games": 3,
+            "wins": 2,
+            "wr_pct": 66.7,
+            "ci90": [
+              25.4,
+              92.2
+            ],
+            "decks": {
+              "RageBarbarian, ElectroWizard, BattleRam, FirespiritHut, Fireball, HogRider, Assassin, Heal": 1,
+              "Firecracker, MightyMiner, Skeletons, Cannon, Earthquake, Log, ElectroSpirit, HogRider": 1,
+              "Firecracker, Valkyrie, Witch, HogRider, Skeletons, Fireball, InfernoTower, MiniPekka": 1
+            },
+            "ot": {
+              "games": 3,
+              "wins": 2,
+              "wr_pct": 66.7,
+              "ci90": [
+                25.4,
+                92.2
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Miner Control": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "Tesla, DarkPrince, Skeletons, RoyalDelivery, ElectroSpirit, Miner, Rocket, Log": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Other / Off-Meta": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "Ghost, DarkPrince, Wizard, Vines, Assassin, FirespiritHut, Ronin, Heal": 1
+            },
+            "ot": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            }
+          },
+          "Royal Hogs": {
+            "games": 4,
+            "wins": 2,
+            "wr_pct": 50.0,
+            "ci90": [
+              18.2,
+              81.8
+            ],
+            "decks": {
+              "Mirror, Bowler, RoyalHogs, Rascals, Lightning, IceSpirits, Knight, Cannon": 1,
+              "Witch, Valkyrie, RoyalHogs, Vines, GiantSkeleton, MiniSparkys, WitchMother, Bowler": 1,
+              "Cannon, ArcherQueen, RoyalHogs, Berserker, Log, RoyalDelivery, IceSpirits, Earthquake": 1,
+              "FirespiritHut, IceWizard, RoyalHogs, GoblinHut, Goblins, Lightning, Knight, BarbLog": 1
+            },
+            "ot": {
+              "games": 4,
+              "wins": 2,
+              "wr_pct": 50.0,
+              "ci90": [
+                18.2,
+                81.8
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Siege (X-Bow/Mortar)": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "Mortar, SkeletonKing, SkeletonBalloon, Rascals, BlowdartGoblin, Fireball, BarbLog, GoblinGang": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Sparky": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "Pekka, ElectroWizard, AngryBarbarians, ZapMachine, Ronin, Poison, Tornado, Rage": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "ot_fraction_pct": 95.0
+      }
+    },
+    "stageC_A": {
+      "rows": [
+        {
+          "id": "M20261224T002142_29634_0001",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3671,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Witch",
+            "Tombstone",
+            "Skeletons",
+            "GiantSkeleton",
+            "SkeletonDragons",
+            "BombTower",
+            "Poison",
+            "Log"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "sync_gate_wait": 322,
+            "acts": 357,
+            "sync_gate_act": 35,
+            "plays": 35,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 26,
+            "spell_event_pos_fallback": 2,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1
+          }
+        },
+        {
+          "id": "M20261224T002503_29634_0002",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "GiantSkeleton",
+            "WitchMother",
+            "Assassin",
+            "MiniSparkys",
+            "Arrows"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "sync_gate_wait": 646,
+            "acts": 716,
+            "sync_gate_act": 70,
+            "plays": 70,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 48,
+            "spell_event_pos_fallback": 2,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1,
+            "spell_event:Arrows": 2,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T002814_29634_0003",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4680,
+          "overtime": true,
+          "crowns": [
+            1,
+            2
+          ],
+          "opp_deck": [
+            "InfernoDragon",
+            "SkeletonKing",
+            "SkeletonArmy",
+            "ElixirGolem",
+            "Rage",
+            "Arrows",
+            "Golem",
+            "DarkWitch"
+          ],
+          "archetype": "Golem",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "sync_gate_wait": 1056,
+            "acts": 1186,
+            "sync_gate_act": 130,
+            "plays": 130,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 51,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1,
+            "spell_event:Arrows": 4,
+            "regulation_suppressed": 1,
+            "spell_event:Rage": 3,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T003237_29634_0004",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3970,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "SkeletonArmy",
+            "SkeletonKing",
+            "AxeMan",
+            "Phoenix",
+            "ElixirGolem",
+            "DarkWitch",
+            "Rage",
+            "Golem"
+          ],
+          "archetype": "Golem",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "sync_gate_wait": 1402,
+            "acts": 1581,
+            "sync_gate_act": 179,
+            "plays": 179,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 53,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1,
+            "spell_event:Arrows": 4,
+            "regulation_suppressed": 1,
+            "spell_event:Rage": 5,
+            "building_tile_nudged": 2,
+            "commit_slot_cell": 2,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 1,
+            "sync_queued_planned": 1
+          }
+        },
+        {
+          "id": "M20261224T003645_29634_0005",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4880,
+          "overtime": true,
+          "crowns": [
+            1,
+            2
+          ],
+          "opp_deck": [
+            "MegaKnight",
+            "BossBandit",
+            "Firecracker",
+            "Witch",
+            "Ghost",
+            "Prince",
+            "WitchMother",
+            "Fireball"
+          ],
+          "archetype": "Mega Knight",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "sync_gate_wait": 1828,
+            "acts": 2066,
+            "sync_gate_act": 238,
+            "plays": 238,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 53,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1,
+            "spell_event:Arrows": 4,
+            "regulation_suppressed": 1,
+            "spell_event:Rage": 5,
+            "building_tile_nudged": 3,
+            "commit_slot_cell": 3,
+            "commit_wait": 2,
+            "commit_refused": 2,
+            "refused_rollback": 2,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 2,
+            "sync_queued_planned": 1,
+            "spell_event:Fireball": 3,
+            "projectile_entities_emitted": 5,
+            "refused:HogRider": 1
+          }
+        },
+        {
+          "id": "M20261224T010331_29776_0001",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4391,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Knight",
+            "IceWizard",
+            "Bats",
+            "BarbLog",
+            "Cannon",
+            "Lightning",
+            "MinionGiant",
+            "Skeletons"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "sync_gate_wait": 397,
+            "acts": 442,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 45,
+            "plays": 45,
+            "spell_event_pos_fallback": 1,
+            "spell_event:Lightning": 6
+          }
+        },
+        {
+          "id": "M20261224T010721_29776_0002",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 6120,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Musketeer",
+            "IceGolemite",
+            "Cannon",
+            "HogRider",
+            "Log",
+            "Skeletons",
+            "IceSpirits",
+            "DarkMagic"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "sync_gate_wait": 926,
+            "acts": 1051,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 125,
+            "plays": 125,
+            "spell_event_pos_fallback": 6,
+            "spell_event:Lightning": 6,
+            "spell_event:Log": 9,
+            "spell_event:DarkMagic": 7,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "pending_timeouts": 1
+          }
+        },
+        {
+          "id": "M20261224T011252_29776_0003",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3611,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "AxeMan",
+            "GoldenKnight",
+            "MegaKnight",
+            "RageBarbarian",
+            "Vines",
+            "Balloon",
+            "Witch",
+            "RamRider"
+          ],
+          "archetype": "LumberLoon / Balloon",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "sync_gate_wait": 1249,
+            "acts": 1408,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 159,
+            "plays": 159,
+            "spell_event_pos_fallback": 7,
+            "spell_event:Lightning": 6,
+            "spell_event:Log": 9,
+            "spell_event:DarkMagic": 7,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "pending_timeouts": 1,
+            "bottle_nominal_hp": 21,
+            "spell_event:Vines": 1
+          }
+        },
+        {
+          "id": "M20261224T011613_29776_0004",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 6131,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "MegaKnight",
+            "MegaMinion",
+            "Bats",
+            "Berserker",
+            "MovingCannon",
+            "Ronin",
+            "GoblinGang",
+            "Arrows"
+          ],
+          "archetype": "Mega Knight",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "sync_gate_wait": 1782,
+            "acts": 2025,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 243,
+            "plays": 243,
+            "spell_event_pos_fallback": 7,
+            "spell_event:Lightning": 6,
+            "spell_event:Log": 9,
+            "spell_event:DarkMagic": 7,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "pending_timeouts": 2,
+            "bottle_nominal_hp": 21,
+            "spell_event:Vines": 1,
+            "spell_event:Arrows": 4
+          }
+        },
+        {
+          "id": "M20261224T012151_29776_0005",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "RoyalRecruits",
+            "LittlePrince",
+            "Archer",
+            "Arrows",
+            "BarbarianHut",
+            "Knight",
+            "Princess",
+            "Fireball"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "sync_gate_wait": 2096,
+            "acts": 2376,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 280,
+            "plays": 281,
+            "spell_event_pos_fallback": 7,
+            "spell_event:Lightning": 6,
+            "spell_event:Log": 9,
+            "spell_event:DarkMagic": 7,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "pending_timeouts": 2,
+            "bottle_nominal_hp": 21,
+            "spell_event:Vines": 1,
+            "spell_event:Arrows": 4,
+            "commit_forced": 1,
+            "anti_leak_forced": 1,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T014407_29904_0001",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4920,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "ArcherQueen",
+            "Barbarians",
+            "Heal",
+            "Assassin",
+            "Ghost",
+            "Arrows",
+            "Elixir Collector"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "sync_gate_wait": 432,
+            "acts": 492,
+            "sync_gate_act": 60,
+            "plays": 60,
+            "spell_event_pos_fallback": 6,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 1,
+            "sync_queued_planned": 1
+          }
+        },
+        {
+          "id": "M20261224T014847_29904_0002",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4130,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Musketeer",
+            "IceGolemite",
+            "BattleRam",
+            "Vines",
+            "ThreeMusketeers",
+            "BarbarianHut",
+            "Ghost",
+            "DarkPrince"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "sync_gate_wait": 793,
+            "acts": 897,
+            "sync_gate_act": 104,
+            "plays": 104,
+            "spell_event_pos_fallback": 7,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 1,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 2,
+            "commit_slot_cell": 2,
+            "spell_event:Vines": 2,
+            "opp_out_of_deck_event_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T015224_29904_0003",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4160,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Knight",
+            "IceWizard",
+            "RoyalRecruits",
+            "Tesla",
+            "Rocket",
+            "GoblinBarrel",
+            "Log",
+            "BarbarianHut"
+          ],
+          "archetype": "Log Bait",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "sync_gate_wait": 1163,
+            "acts": 1312,
+            "sync_gate_act": 149,
+            "plays": 149,
+            "spell_event_pos_fallback": 8,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 1,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 2,
+            "commit_slot_cell": 2,
+            "spell_event:Vines": 2,
+            "opp_out_of_deck_event_suppressed": 1,
+            "spell_event:GoblinBarrel": 7,
+            "projectile_entities_emitted": 59,
+            "spell_event:Rocket": 3,
+            "spell_event:Log": 3,
+            "barrel_trajectory_only": 2,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:Log": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T015603_29904_0004",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "DarkPrince",
+            "Mirror",
+            "Bomber",
+            "GoblinHut",
+            "RageBarbarian",
+            "Poison",
+            "RoyalDelivery"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "sync_gate_wait": 1484,
+            "acts": 1669,
+            "sync_gate_act": 185,
+            "plays": 185,
+            "spell_event_pos_fallback": 12,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 1,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 3,
+            "commit_slot_cell": 3,
+            "spell_event:Vines": 2,
+            "opp_out_of_deck_event_suppressed": 5,
+            "spell_event:GoblinBarrel": 7,
+            "projectile_entities_emitted": 59,
+            "spell_event:Rocket": 3,
+            "spell_event:Log": 3,
+            "barrel_trajectory_only": 2,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:Log": 1,
+            "refusal_cooldown_armed": 1,
+            "bottle_nominal_hp": 3,
+            "spell_event:RoyalDelivery": 2,
+            "spell_event:Poison": 3,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T015944_29904_0005",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 6120,
+          "overtime": true,
+          "crowns": [
+            2,
+            1
+          ],
+          "opp_deck": [
+            "RageBarbarian",
+            "Bowler",
+            "BattleRam",
+            "GiantSkeleton",
+            "Arrows",
+            "MiniSparkys",
+            "Fireball",
+            "GoblinDemolisher"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "sync_gate_wait": 2009,
+            "acts": 2280,
+            "sync_gate_act": 271,
+            "plays": 271,
+            "spell_event_pos_fallback": 12,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 2,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 3,
+            "commit_slot_cell": 3,
+            "spell_event:Vines": 2,
+            "opp_out_of_deck_event_suppressed": 7,
+            "spell_event:GoblinBarrel": 7,
+            "projectile_entities_emitted": 63,
+            "spell_event:Rocket": 3,
+            "spell_event:Log": 3,
+            "barrel_trajectory_only": 2,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:Log": 1,
+            "refusal_cooldown_armed": 1,
+            "bottle_nominal_hp": 47,
+            "spell_event:RoyalDelivery": 2,
+            "spell_event:Poison": 3,
+            "regulation_suppressed": 1,
+            "spell_event:Fireball": 4
+          }
+        },
+        {
+          "id": "M20261224T022249_30044_0001",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3870,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "InfernoDragon",
+            "Balloon",
+            "ElectroWizard",
+            "GoblinCage",
+            "RageBarbarian",
+            "Lightning",
+            "MegaKnight",
+            "Arrows"
+          ],
+          "archetype": "LumberLoon / Balloon",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "sync_gate_wait": 338,
+            "acts": 378,
+            "sync_gate_act": 40,
+            "plays": 40,
+            "bottle_nominal_hp": 24,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 1,
+            "spell_event:Lightning": 1
+          }
+        },
+        {
+          "id": "M20261224T022613_30044_0002",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4500,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "DarkPrince",
+            "Snowball",
+            "Berserker",
+            "FirespiritHut",
+            "FireSpirits",
+            "BombTower",
+            "Poison"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "sync_gate_wait": 738,
+            "acts": 827,
+            "sync_gate_act": 89,
+            "plays": 89,
+            "bottle_nominal_hp": 63,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Lightning": 1,
+            "spell_event:Snowball": 5,
+            "hand_substituted": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "opp_out_of_deck_event_suppressed": 8,
+            "spell_event:Poison": 3
+          }
+        },
+        {
+          "id": "M20261224T023013_30044_0003",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 6090,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "AngryBarbarians",
+            "EliteArcher",
+            "Ghost",
+            "GoblinDrill",
+            "Wallbreakers",
+            "RoyalRecruits",
+            "Assassin",
+            "Princess"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "sync_gate_wait": 1260,
+            "acts": 1434,
+            "sync_gate_act": 174,
+            "plays": 175,
+            "bottle_nominal_hp": 63,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Lightning": 1,
+            "spell_event:Snowball": 5,
+            "hand_substituted": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "opp_out_of_deck_event_suppressed": 8,
+            "spell_event:Poison": 3,
+            "commit_forced": 1,
+            "anti_leak_forced": 1,
+            "pending_timeouts": 1
+          }
+        },
+        {
+          "id": "M20261224T023538_30044_0004",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Archer",
+            "Knight",
+            "Tesla",
+            "Fireball",
+            "Log",
+            "Xbow",
+            "Skeletons",
+            "ElectroSpirit"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "sync_gate_wait": 1603,
+            "acts": 1809,
+            "sync_gate_act": 206,
+            "plays": 207,
+            "bottle_nominal_hp": 63,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Lightning": 1,
+            "spell_event:Snowball": 5,
+            "hand_substituted": 2,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "opp_out_of_deck_event_suppressed": 8,
+            "spell_event:Poison": 3,
+            "commit_forced": 1,
+            "anti_leak_forced": 1,
+            "pending_timeouts": 1,
+            "sync_queued_planned": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 10,
+            "spell_event:Log": 5,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T023915_30044_0005",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "GoldenKnight",
+            "RoyalRecruits",
+            "Assassin",
+            "ElectroWizard",
+            "Ghost",
+            "EliteArcher",
+            "IceSpirits"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "sync_gate_wait": 1930,
+            "acts": 2174,
+            "sync_gate_act": 244,
+            "plays": 245,
+            "bottle_nominal_hp": 63,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Lightning": 1,
+            "spell_event:Snowball": 5,
+            "hand_substituted": 2,
+            "building_tile_nudged": 2,
+            "commit_slot_cell": 2,
+            "opp_out_of_deck_event_suppressed": 9,
+            "spell_event:Poison": 3,
+            "commit_forced": 1,
+            "anti_leak_forced": 1,
+            "pending_timeouts": 1,
+            "sync_queued_planned": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 10,
+            "spell_event:Log": 5,
+            "regulation_suppressed": 2
+          }
+        }
+      ],
+      "table": {
+        "overall": {
+          "games": 20,
+          "wins": 7,
+          "wr_pct": 35.0,
+          "ci90": [
+            20.2,
+            53.3
+          ]
+        },
+        "overtime": {
+          "games": 20,
+          "wins": 7,
+          "wr_pct": 35.0,
+          "ci90": [
+            20.2,
+            53.3
+          ]
+        },
+        "regulation": {
+          "games": 0,
+          "wins": 0,
+          "wr_pct": 0.0,
+          "ci90": [
+            0.0,
+            0.0
+          ]
+        },
+        "per_archetype": {
+          "Bridge Spam / Pekka": {
+            "games": 5,
+            "wins": 3,
+            "wr_pct": 60.0,
+            "ci90": [
+              27.2,
+              85.7
+            ],
+            "decks": {
+              "BattleRam, Bowler, RageBarbarian, GiantSkeleton, WitchMother, Assassin, MiniSparkys, Arrows": 1,
+              "BattleRam, ArcherQueen, Barbarians, Heal, Assassin, Ghost, Arrows, Elixir Collector": 1,
+              "Musketeer, IceGolemite, BattleRam, Vines, ThreeMusketeers, BarbarianHut, Ghost, DarkPrince": 1,
+              "RageBarbarian, Bowler, BattleRam, GiantSkeleton, Arrows, MiniSparkys, Fireball, GoblinDemolisher": 1,
+              "BattleRam, GoldenKnight, RoyalRecruits, Assassin, ElectroWizard, Ghost, EliteArcher, IceSpirits": 1
+            },
+            "ot": {
+              "games": 5,
+              "wins": 3,
+              "wr_pct": 60.0,
+              "ci90": [
+                27.2,
+                85.7
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Goblin Drill": {
+            "games": 3,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              47.4
+            ],
+            "decks": {
+              "GoblinDrill, DarkPrince, Mirror, Bomber, GoblinHut, RageBarbarian, Poison, RoyalDelivery": 1,
+              "GoblinDrill, DarkPrince, Snowball, Berserker, FirespiritHut, FireSpirits, BombTower, Poison": 1,
+              "AngryBarbarians, EliteArcher, Ghost, GoblinDrill, Wallbreakers, RoyalRecruits, Assassin, Princess": 1
+            },
+            "ot": {
+              "games": 3,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                47.4
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Golem": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "InfernoDragon, SkeletonKing, SkeletonArmy, ElixirGolem, Rage, Arrows, Golem, DarkWitch": 1,
+              "SkeletonArmy, SkeletonKing, AxeMan, Phoenix, ElixirGolem, DarkWitch, Rage, Golem": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 1,
+              "wr_pct": 50.0,
+              "ci90": [
+                12.1,
+                87.9
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Hog Cycle": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "Musketeer, IceGolemite, Cannon, HogRider, Log, Skeletons, IceSpirits, DarkMagic": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Log Bait": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "Knight, IceWizard, RoyalRecruits, Tesla, Rocket, GoblinBarrel, Log, BarbarianHut": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "LumberLoon / Balloon": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "AxeMan, GoldenKnight, MegaKnight, RageBarbarian, Vines, Balloon, Witch, RamRider": 1,
+              "InfernoDragon, Balloon, ElectroWizard, GoblinCage, RageBarbarian, Lightning, MegaKnight, Arrows": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 1,
+              "wr_pct": 50.0,
+              "ci90": [
+                12.1,
+                87.9
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Mega Knight": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "MegaKnight, BossBandit, Firecracker, Witch, Ghost, Prince, WitchMother, Fireball": 1,
+              "MegaKnight, MegaMinion, Bats, Berserker, MovingCannon, Ronin, GoblinGang, Arrows": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 1,
+              "wr_pct": 50.0,
+              "ci90": [
+                12.1,
+                87.9
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Other / Off-Meta": {
+            "games": 4,
+            "wins": 1,
+            "wr_pct": 25.0,
+            "ci90": [
+              5.8,
+              64.4
+            ],
+            "decks": {
+              "Witch, Tombstone, Skeletons, GiantSkeleton, SkeletonDragons, BombTower, Poison, Log": 1,
+              "Knight, IceWizard, Bats, BarbLog, Cannon, Lightning, MinionGiant, Skeletons": 1,
+              "RoyalRecruits, LittlePrince, Archer, Arrows, BarbarianHut, Knight, Princess, Fireball": 1,
+              "Archer, Knight, Tesla, Fireball, Log, Xbow, Skeletons, ElectroSpirit": 1
+            },
+            "ot": {
+              "games": 4,
+              "wins": 1,
+              "wr_pct": 25.0,
+              "ci90": [
+                5.8,
+                64.4
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "ot_fraction_pct": 100.0
+      }
+    },
+    "stageC_B": {
+      "rows": [
+        {
+          "id": "M20261224T004105_29715_0001",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 6120,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Cannon",
+            "MightyMiner",
+            "Firecracker",
+            "Skeletons",
+            "Earthquake",
+            "HogRider",
+            "BarbLog",
+            "ElectroSpirit"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "acts": 609,
+            "plays": 76,
+            "spell_event:BarbLog": 8,
+            "hand_substituted": 1,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 4,
+            "pending_timeouts": 1
+          }
+        },
+        {
+          "id": "M20261224T004623_29715_0002",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 6130,
+          "overtime": true,
+          "crowns": [
+            1,
+            2
+          ],
+          "opp_deck": [
+            "Princess",
+            "Berserker",
+            "Mortar",
+            "Fireball",
+            "BarbLog",
+            "WitchMother",
+            "MovingCannon",
+            "MergeMaiden"
+          ],
+          "archetype": "Siege (X-Bow/Mortar)",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "acts": 1219,
+            "plays": 153,
+            "spell_event:BarbLog": 14,
+            "hand_substituted": 2,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 9,
+            "pending_timeouts": 1,
+            "spell_event:MergeMaiden": 5,
+            "spell_event:Fireball": 6,
+            "projectile_entities_emitted": 13,
+            "opp_out_of_deck_event_suppressed": 3
+          }
+        },
+        {
+          "id": "M20261224T005202_29715_0003",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4940,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "MinionHorde",
+            "Giant",
+            "SkeletonArmy",
+            "Zap",
+            "MiniPekka",
+            "ZapMachine",
+            "Arrows",
+            "Bats"
+          ],
+          "archetype": "Sparky",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "acts": 1708,
+            "plays": 209,
+            "spell_event:BarbLog": 14,
+            "hand_substituted": 2,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 10,
+            "pending_timeouts": 1,
+            "spell_event:MergeMaiden": 5,
+            "spell_event:Fireball": 6,
+            "projectile_entities_emitted": 13,
+            "opp_out_of_deck_event_suppressed": 3,
+            "spell_event:Zap": 2,
+            "spell_event:Arrows": 3
+          }
+        },
+        {
+          "id": "M20261224T005627_29715_0004",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3641,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Zap",
+            "MegaMinion",
+            "BabyDragon",
+            "Fireball",
+            "MinionGiant",
+            "Barbarians",
+            "Tombstone",
+            "LavaHound"
+          ],
+          "archetype": "Lava Hound",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "acts": 2068,
+            "plays": 244,
+            "spell_event:BarbLog": 14,
+            "hand_substituted": 2,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 12,
+            "pending_timeouts": 1,
+            "spell_event:MergeMaiden": 5,
+            "spell_event:Fireball": 9,
+            "projectile_entities_emitted": 16,
+            "opp_out_of_deck_event_suppressed": 3,
+            "spell_event:Zap": 4,
+            "spell_event:Arrows": 3
+          }
+        },
+        {
+          "id": "M20261224T005940_29715_0005",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4180,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Zap",
+            "MegaMinion",
+            "BabyDragon",
+            "Fireball",
+            "MinionGiant",
+            "Barbarians",
+            "Tombstone",
+            "LavaHound"
+          ],
+          "archetype": "Lava Hound",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "acts": 2485,
+            "plays": 286,
+            "spell_event:BarbLog": 14,
+            "hand_substituted": 2,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 13,
+            "pending_timeouts": 1,
+            "spell_event:MergeMaiden": 5,
+            "spell_event:Fireball": 13,
+            "projectile_entities_emitted": 19,
+            "opp_out_of_deck_event_suppressed": 3,
+            "spell_event:Zap": 8,
+            "spell_event:Arrows": 3
+          }
+        },
+        {
+          "id": "M20261224T012507_29845_0001",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5592,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "ArcherQueen",
+            "Snowball",
+            "DarkMagic",
+            "FireSpirits",
+            "BombTower",
+            "Knight",
+            "Skeletons"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "acts": 559,
+            "plays": 70,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 63,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 4,
+            "spell_event:DarkMagic": 3,
+            "opp_out_of_deck_event_suppressed": 13,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T012957_29845_0002",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3160,
+          "overtime": false,
+          "crowns": [
+            2,
+            0
+          ],
+          "opp_deck": [
+            "BabyDragon",
+            "MiniPekka",
+            "MegaMinion",
+            "Golem",
+            "BarbLog",
+            "InfernoDragon",
+            "Vines",
+            "DarkWitch"
+          ],
+          "archetype": "Golem",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "acts": 872,
+            "plays": 101,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 63,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 5,
+            "spell_event:DarkMagic": 3,
+            "opp_out_of_deck_event_suppressed": 13,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1,
+            "spell_event:BarbLog": 2,
+            "spell_event:Vines": 2
+          }
+        },
+        {
+          "id": "M20261224T013259_29845_0003",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4460,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Archer",
+            "Valkyrie",
+            "Tesla",
+            "IceSpirits",
+            "Minions",
+            "Log",
+            "Miner",
+            "Rocket"
+          ],
+          "archetype": "Miner Control",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "acts": 1316,
+            "plays": 147,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 63,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 7,
+            "spell_event:DarkMagic": 3,
+            "opp_out_of_deck_event_suppressed": 13,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1,
+            "spell_event:BarbLog": 2,
+            "spell_event:Vines": 2,
+            "spell_event:Log": 6,
+            "anti_leak_forced": 1,
+            "spell_event:Rocket": 2,
+            "projectile_entities_emitted": 14
+          }
+        },
+        {
+          "id": "M20261224T013653_29845_0004",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3611,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Barbarians",
+            "IceGolemite",
+            "LittlePrince",
+            "LavaHound",
+            "GoblinHut",
+            "Ronin",
+            "DarkMagic",
+            "Fireball"
+          ],
+          "archetype": "Lava Hound",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "acts": 1673,
+            "plays": 183,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 63,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 8,
+            "spell_event:DarkMagic": 5,
+            "opp_out_of_deck_event_suppressed": 13,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1,
+            "spell_event:BarbLog": 2,
+            "spell_event:Vines": 2,
+            "spell_event:Log": 6,
+            "anti_leak_forced": 1,
+            "spell_event:Rocket": 2,
+            "projectile_entities_emitted": 15,
+            "spell_event:Fireball": 1,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T014010_29845_0005",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4380,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "GiantSkeleton",
+            "WitchMother",
+            "Assassin",
+            "MiniSparkys",
+            "Arrows"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "acts": 2104,
+            "plays": 230,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 86,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 8,
+            "spell_event:DarkMagic": 5,
+            "opp_out_of_deck_event_suppressed": 14,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1,
+            "spell_event:BarbLog": 2,
+            "spell_event:Vines": 2,
+            "spell_event:Log": 6,
+            "anti_leak_forced": 1,
+            "spell_event:Rocket": 2,
+            "projectile_entities_emitted": 15,
+            "spell_event:Fireball": 1,
+            "regulation_suppressed": 1,
+            "spell_event:Arrows": 1
+          }
+        },
+        {
+          "id": "M20261224T020533_29970_0001",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3780,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "AxeMan",
+            "Valkyrie",
+            "IceSpirits",
+            "Log",
+            "HogRider",
+            "Tornado",
+            "Goblins",
+            "Rocket"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "acts": 381,
+            "plays": 39,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 2,
+            "projectile_entities_emitted": 14
+          }
+        },
+        {
+          "id": "M20261224T020853_29970_0002",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3851,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Knight",
+            "EliteArcher",
+            "MiniPekka",
+            "Tesla",
+            "Rage",
+            "Berserker",
+            "Rocket",
+            "HogRider"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "acts": 763,
+            "plays": 78,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 3,
+            "projectile_entities_emitted": 21,
+            "spell_event:Rage": 4,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 1
+          }
+        },
+        {
+          "id": "M20261224T021217_29970_0003",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4661,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "Knight",
+            "Snowball",
+            "FireSpirits",
+            "Bomber",
+            "Poison",
+            "Skeletons",
+            "Cannon"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "acts": 1227,
+            "plays": 125,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 3,
+            "projectile_entities_emitted": 21,
+            "spell_event:Rage": 4,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 5,
+            "spell_event:Poison": 6,
+            "spell_event:Snowball": 5,
+            "building_tile_nudged": 2,
+            "opp_out_of_deck_event_suppressed": 3
+          }
+        },
+        {
+          "id": "M20261224T021620_29970_0004",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3630,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "Berserker",
+            "Snowball",
+            "Poison",
+            "Cannon",
+            "Skeletons",
+            "FireSpirits",
+            "Bomber"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "acts": 1581,
+            "plays": 161,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 3,
+            "projectile_entities_emitted": 21,
+            "spell_event:Rage": 4,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 8,
+            "spell_event:Poison": 11,
+            "spell_event:Snowball": 9,
+            "building_tile_nudged": 5,
+            "opp_out_of_deck_event_suppressed": 10
+          }
+        },
+        {
+          "id": "M20261224T021957_29970_0005",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 2770,
+          "overtime": false,
+          "crowns": [
+            2,
+            0
+          ],
+          "opp_deck": [
+            "MinionHorde",
+            "Giant",
+            "SkeletonArmy",
+            "MiniPekka",
+            "ZapMachine",
+            "Bats",
+            "Arrows",
+            "Zap"
+          ],
+          "archetype": "Sparky",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "acts": 1849,
+            "plays": 187,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 3,
+            "projectile_entities_emitted": 21,
+            "spell_event:Rage": 4,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 9,
+            "spell_event:Poison": 11,
+            "spell_event:Snowball": 9,
+            "building_tile_nudged": 5,
+            "opp_out_of_deck_event_suppressed": 10,
+            "spell_event:Zap": 2,
+            "spell_event:Arrows": 2,
+            "refused_rollback": 1,
+            "refused:Cannon": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T024249_30110_0001",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 6120,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "MinionHorde",
+            "Goblinstein",
+            "Mortar",
+            "MovingCannon",
+            "SkeletonWarriors",
+            "WitchMother",
+            "BarbLog",
+            "Fireball"
+          ],
+          "archetype": "Siege (X-Bow/Mortar)",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "acts": 614,
+            "plays": 78,
+            "spell_event:BarbLog": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 5,
+            "opp_out_of_deck_event_suppressed": 4
+          }
+        },
+        {
+          "id": "M20261224T024808_30110_0002",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4471,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "SkeletonBalloon",
+            "Goblins",
+            "Ghost",
+            "DarkPrince",
+            "Rascals",
+            "Vines",
+            "BlowdartGoblin",
+            "SuspiciousBush"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "acts": 1057,
+            "plays": 130,
+            "spell_event:BarbLog": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 5,
+            "opp_out_of_deck_event_suppressed": 4,
+            "spell_event:Vines": 3,
+            "bottle_nominal_hp": 3,
+            "spell_event_pos_fallback": 1
+          }
+        },
+        {
+          "id": "M20261224T025241_30110_0003",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4371,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Snowball",
+            "LittlePrince",
+            "GoblinDrill",
+            "Cannon",
+            "FireSpirits",
+            "Skeletons",
+            "Knight",
+            "DarkMagic"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "acts": 1496,
+            "plays": 177,
+            "spell_event:BarbLog": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 5,
+            "opp_out_of_deck_event_suppressed": 12,
+            "spell_event:Vines": 3,
+            "bottle_nominal_hp": 3,
+            "spell_event_pos_fallback": 4,
+            "anti_leak_forced": 1,
+            "spell_event:Snowball": 6,
+            "spell_event:DarkMagic": 2,
+            "building_tile_nudged": 3,
+            "hand_substituted": 2,
+            "refused_rollback": 1,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T025630_30110_0004",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5860,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Skeletons",
+            "DarkPrince",
+            "Tesla",
+            "Rocket",
+            "ElectroSpirit",
+            "Miner",
+            "Log",
+            "RoyalDelivery"
+          ],
+          "archetype": "Miner Control",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "acts": 2082,
+            "plays": 257,
+            "spell_event:BarbLog": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 17,
+            "opp_out_of_deck_event_suppressed": 12,
+            "spell_event:Vines": 3,
+            "bottle_nominal_hp": 3,
+            "spell_event_pos_fallback": 8,
+            "anti_leak_forced": 2,
+            "spell_event:Snowball": 6,
+            "spell_event:DarkMagic": 2,
+            "building_tile_nudged": 3,
+            "hand_substituted": 2,
+            "refused_rollback": 2,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 2,
+            "spell_event:Log": 8,
+            "spell_event:Rocket": 5,
+            "spell_event:RoyalDelivery": 3,
+            "refused:Log": 1
+          }
+        },
+        {
+          "id": "M20261224T030156_30110_0005",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Mortar",
+            "SkeletonKing",
+            "SkeletonBalloon",
+            "Rascals",
+            "BlowdartGoblin",
+            "Fireball",
+            "BarbLog",
+            "GoblinGang"
+          ],
+          "archetype": "Siege (X-Bow/Mortar)",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "acts": 2433,
+            "plays": 295,
+            "spell_event:BarbLog": 3,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 17,
+            "opp_out_of_deck_event_suppressed": 16,
+            "spell_event:Vines": 3,
+            "bottle_nominal_hp": 8,
+            "spell_event_pos_fallback": 8,
+            "anti_leak_forced": 2,
+            "spell_event:Snowball": 6,
+            "spell_event:DarkMagic": 2,
+            "building_tile_nudged": 4,
+            "hand_substituted": 2,
+            "refused_rollback": 2,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 2,
+            "spell_event:Log": 8,
+            "spell_event:Rocket": 5,
+            "spell_event:RoyalDelivery": 3,
+            "refused:Log": 1,
+            "regulation_suppressed": 1
+          }
+        }
+      ],
+      "table": {
+        "overall": {
+          "games": 20,
+          "wins": 9,
+          "wr_pct": 45.0,
+          "ci90": [
+            28.4,
+            62.8
+          ]
+        },
+        "overtime": {
+          "games": 18,
+          "wins": 8,
+          "wr_pct": 44.4,
+          "ci90": [
+            27.2,
+            63.1
+          ]
+        },
+        "regulation": {
+          "games": 2,
+          "wins": 1,
+          "wr_pct": 50.0,
+          "ci90": [
+            12.1,
+            87.9
+          ]
+        },
+        "per_archetype": {
+          "Bridge Spam / Pekka": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "BattleRam, Bowler, RageBarbarian, GiantSkeleton, WitchMother, Assassin, MiniSparkys, Arrows": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Goblin Drill": {
+            "games": 4,
+            "wins": 1,
+            "wr_pct": 25.0,
+            "ci90": [
+              5.8,
+              64.4
+            ],
+            "decks": {
+              "GoblinDrill, ArcherQueen, Snowball, DarkMagic, FireSpirits, BombTower, Knight, Skeletons": 1,
+              "GoblinDrill, Knight, Snowball, FireSpirits, Bomber, Poison, Skeletons, Cannon": 1,
+              "GoblinDrill, Berserker, Snowball, Poison, Cannon, Skeletons, FireSpirits, Bomber": 1,
+              "Snowball, LittlePrince, GoblinDrill, Cannon, FireSpirits, Skeletons, Knight, DarkMagic": 1
+            },
+            "ot": {
+              "games": 4,
+              "wins": 1,
+              "wr_pct": 25.0,
+              "ci90": [
+                5.8,
+                64.4
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Golem": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "BabyDragon, MiniPekka, MegaMinion, Golem, BarbLog, InfernoDragon, Vines, DarkWitch": 1
+            },
+            "ot": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            }
+          },
+          "Hog Cycle": {
+            "games": 3,
+            "wins": 2,
+            "wr_pct": 66.7,
+            "ci90": [
+              25.4,
+              92.2
+            ],
+            "decks": {
+              "Cannon, MightyMiner, Firecracker, Skeletons, Earthquake, HogRider, BarbLog, ElectroSpirit": 1,
+              "AxeMan, Valkyrie, IceSpirits, Log, HogRider, Tornado, Goblins, Rocket": 1,
+              "Knight, EliteArcher, MiniPekka, Tesla, Rage, Berserker, Rocket, HogRider": 1
+            },
+            "ot": {
+              "games": 3,
+              "wins": 2,
+              "wr_pct": 66.7,
+              "ci90": [
+                25.4,
+                92.2
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Lava Hound": {
+            "games": 3,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              47.4
+            ],
+            "decks": {
+              "Zap, MegaMinion, BabyDragon, Fireball, MinionGiant, Barbarians, Tombstone, LavaHound": 2,
+              "Barbarians, IceGolemite, LittlePrince, LavaHound, GoblinHut, Ronin, DarkMagic, Fireball": 1
+            },
+            "ot": {
+              "games": 3,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                47.4
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Miner Control": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "Archer, Valkyrie, Tesla, IceSpirits, Minions, Log, Miner, Rocket": 1,
+              "Skeletons, DarkPrince, Tesla, Rocket, ElectroSpirit, Miner, Log, RoyalDelivery": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 1,
+              "wr_pct": 50.0,
+              "ci90": [
+                12.1,
+                87.9
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Other / Off-Meta": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "SkeletonBalloon, Goblins, Ghost, DarkPrince, Rascals, Vines, BlowdartGoblin, SuspiciousBush": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Siege (X-Bow/Mortar)": {
+            "games": 3,
+            "wins": 1,
+            "wr_pct": 33.3,
+            "ci90": [
+              7.8,
+              74.6
+            ],
+            "decks": {
+              "Princess, Berserker, Mortar, Fireball, BarbLog, WitchMother, MovingCannon, MergeMaiden": 1,
+              "MinionHorde, Goblinstein, Mortar, MovingCannon, SkeletonWarriors, WitchMother, BarbLog, Fireball": 1,
+              "Mortar, SkeletonKing, SkeletonBalloon, Rascals, BlowdartGoblin, Fireball, BarbLog, GoblinGang": 1
+            },
+            "ot": {
+              "games": 3,
+              "wins": 1,
+              "wr_pct": 33.3,
+              "ci90": [
+                7.8,
+                74.6
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Sparky": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "MinionHorde, Giant, SkeletonArmy, Zap, MiniPekka, ZapMachine, Arrows, Bats": 1,
+              "MinionHorde, Giant, SkeletonArmy, MiniPekka, ZapMachine, Bats, Arrows, Zap": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            }
+          }
+        },
+        "ot_fraction_pct": 90.0
+      }
+    },
+    "stageC_all": {
+      "rows": [
+        {
+          "id": "M20261224T002142_29634_0001",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3671,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Witch",
+            "Tombstone",
+            "Skeletons",
+            "GiantSkeleton",
+            "SkeletonDragons",
+            "BombTower",
+            "Poison",
+            "Log"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "sync_gate_wait": 322,
+            "acts": 357,
+            "sync_gate_act": 35,
+            "plays": 35,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 26,
+            "spell_event_pos_fallback": 2,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1
+          }
+        },
+        {
+          "id": "M20261224T002503_29634_0002",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "GiantSkeleton",
+            "WitchMother",
+            "Assassin",
+            "MiniSparkys",
+            "Arrows"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "sync_gate_wait": 646,
+            "acts": 716,
+            "sync_gate_act": 70,
+            "plays": 70,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 48,
+            "spell_event_pos_fallback": 2,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1,
+            "spell_event:Arrows": 2,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T002814_29634_0003",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4680,
+          "overtime": true,
+          "crowns": [
+            1,
+            2
+          ],
+          "opp_deck": [
+            "InfernoDragon",
+            "SkeletonKing",
+            "SkeletonArmy",
+            "ElixirGolem",
+            "Rage",
+            "Arrows",
+            "Golem",
+            "DarkWitch"
+          ],
+          "archetype": "Golem",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "sync_gate_wait": 1056,
+            "acts": 1186,
+            "sync_gate_act": 130,
+            "plays": 130,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 51,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1,
+            "spell_event:Arrows": 4,
+            "regulation_suppressed": 1,
+            "spell_event:Rage": 3,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T003237_29634_0004",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3970,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "SkeletonArmy",
+            "SkeletonKing",
+            "AxeMan",
+            "Phoenix",
+            "ElixirGolem",
+            "DarkWitch",
+            "Rage",
+            "Golem"
+          ],
+          "archetype": "Golem",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "sync_gate_wait": 1402,
+            "acts": 1581,
+            "sync_gate_act": 179,
+            "plays": 179,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 53,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1,
+            "spell_event:Arrows": 4,
+            "regulation_suppressed": 1,
+            "spell_event:Rage": 5,
+            "building_tile_nudged": 2,
+            "commit_slot_cell": 2,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 1,
+            "sync_queued_planned": 1
+          }
+        },
+        {
+          "id": "M20261224T003645_29634_0005",
+          "session": "artifacts/matches/task20_stageC_A_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4880,
+          "overtime": true,
+          "crowns": [
+            1,
+            2
+          ],
+          "opp_deck": [
+            "MegaKnight",
+            "BossBandit",
+            "Firecracker",
+            "Witch",
+            "Ghost",
+            "Prince",
+            "WitchMother",
+            "Fireball"
+          ],
+          "archetype": "Mega Knight",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "sync_gate_wait": 1828,
+            "acts": 2066,
+            "sync_gate_act": 238,
+            "plays": 238,
+            "visual_dummies_ignored": 3,
+            "bottle_nominal_hp": 53,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Poison": 2,
+            "spell_event:Log": 1,
+            "spell_event:Arrows": 4,
+            "regulation_suppressed": 1,
+            "spell_event:Rage": 5,
+            "building_tile_nudged": 3,
+            "commit_slot_cell": 3,
+            "commit_wait": 2,
+            "commit_refused": 2,
+            "refused_rollback": 2,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 2,
+            "sync_queued_planned": 1,
+            "spell_event:Fireball": 3,
+            "projectile_entities_emitted": 5,
+            "refused:HogRider": 1
+          }
+        },
+        {
+          "id": "M20261224T010331_29776_0001",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4391,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Knight",
+            "IceWizard",
+            "Bats",
+            "BarbLog",
+            "Cannon",
+            "Lightning",
+            "MinionGiant",
+            "Skeletons"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "sync_gate_wait": 397,
+            "acts": 442,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 45,
+            "plays": 45,
+            "spell_event_pos_fallback": 1,
+            "spell_event:Lightning": 6
+          }
+        },
+        {
+          "id": "M20261224T010721_29776_0002",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 6120,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Musketeer",
+            "IceGolemite",
+            "Cannon",
+            "HogRider",
+            "Log",
+            "Skeletons",
+            "IceSpirits",
+            "DarkMagic"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "sync_gate_wait": 926,
+            "acts": 1051,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 125,
+            "plays": 125,
+            "spell_event_pos_fallback": 6,
+            "spell_event:Lightning": 6,
+            "spell_event:Log": 9,
+            "spell_event:DarkMagic": 7,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "pending_timeouts": 1
+          }
+        },
+        {
+          "id": "M20261224T011252_29776_0003",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3611,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "AxeMan",
+            "GoldenKnight",
+            "MegaKnight",
+            "RageBarbarian",
+            "Vines",
+            "Balloon",
+            "Witch",
+            "RamRider"
+          ],
+          "archetype": "LumberLoon / Balloon",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "sync_gate_wait": 1249,
+            "acts": 1408,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 159,
+            "plays": 159,
+            "spell_event_pos_fallback": 7,
+            "spell_event:Lightning": 6,
+            "spell_event:Log": 9,
+            "spell_event:DarkMagic": 7,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "pending_timeouts": 1,
+            "bottle_nominal_hp": 21,
+            "spell_event:Vines": 1
+          }
+        },
+        {
+          "id": "M20261224T011613_29776_0004",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 6131,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "MegaKnight",
+            "MegaMinion",
+            "Bats",
+            "Berserker",
+            "MovingCannon",
+            "Ronin",
+            "GoblinGang",
+            "Arrows"
+          ],
+          "archetype": "Mega Knight",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "sync_gate_wait": 1782,
+            "acts": 2025,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 243,
+            "plays": 243,
+            "spell_event_pos_fallback": 7,
+            "spell_event:Lightning": 6,
+            "spell_event:Log": 9,
+            "spell_event:DarkMagic": 7,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "pending_timeouts": 2,
+            "bottle_nominal_hp": 21,
+            "spell_event:Vines": 1,
+            "spell_event:Arrows": 4
+          }
+        },
+        {
+          "id": "M20261224T012151_29776_0005",
+          "session": "artifacts/matches/task20_stageC_A_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "RoyalRecruits",
+            "LittlePrince",
+            "Archer",
+            "Arrows",
+            "BarbarianHut",
+            "Knight",
+            "Princess",
+            "Fireball"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "sync_gate_wait": 2096,
+            "acts": 2376,
+            "spell_event:BarbLog": 5,
+            "sync_gate_act": 280,
+            "plays": 281,
+            "spell_event_pos_fallback": 7,
+            "spell_event:Lightning": 6,
+            "spell_event:Log": 9,
+            "spell_event:DarkMagic": 7,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "pending_timeouts": 2,
+            "bottle_nominal_hp": 21,
+            "spell_event:Vines": 1,
+            "spell_event:Arrows": 4,
+            "commit_forced": 1,
+            "anti_leak_forced": 1,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T014407_29904_0001",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4920,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "ArcherQueen",
+            "Barbarians",
+            "Heal",
+            "Assassin",
+            "Ghost",
+            "Arrows",
+            "Elixir Collector"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "sync_gate_wait": 432,
+            "acts": 492,
+            "sync_gate_act": 60,
+            "plays": 60,
+            "spell_event_pos_fallback": 6,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 1,
+            "sync_queued_planned": 1
+          }
+        },
+        {
+          "id": "M20261224T014847_29904_0002",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4130,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Musketeer",
+            "IceGolemite",
+            "BattleRam",
+            "Vines",
+            "ThreeMusketeers",
+            "BarbarianHut",
+            "Ghost",
+            "DarkPrince"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "sync_gate_wait": 793,
+            "acts": 897,
+            "sync_gate_act": 104,
+            "plays": 104,
+            "spell_event_pos_fallback": 7,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 1,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 2,
+            "commit_slot_cell": 2,
+            "spell_event:Vines": 2,
+            "opp_out_of_deck_event_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T015224_29904_0003",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4160,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Knight",
+            "IceWizard",
+            "RoyalRecruits",
+            "Tesla",
+            "Rocket",
+            "GoblinBarrel",
+            "Log",
+            "BarbarianHut"
+          ],
+          "archetype": "Log Bait",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "sync_gate_wait": 1163,
+            "acts": 1312,
+            "sync_gate_act": 149,
+            "plays": 149,
+            "spell_event_pos_fallback": 8,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 1,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 2,
+            "commit_slot_cell": 2,
+            "spell_event:Vines": 2,
+            "opp_out_of_deck_event_suppressed": 1,
+            "spell_event:GoblinBarrel": 7,
+            "projectile_entities_emitted": 59,
+            "spell_event:Rocket": 3,
+            "spell_event:Log": 3,
+            "barrel_trajectory_only": 2,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:Log": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T015603_29904_0004",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "DarkPrince",
+            "Mirror",
+            "Bomber",
+            "GoblinHut",
+            "RageBarbarian",
+            "Poison",
+            "RoyalDelivery"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "sync_gate_wait": 1484,
+            "acts": 1669,
+            "sync_gate_act": 185,
+            "plays": 185,
+            "spell_event_pos_fallback": 12,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 1,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 3,
+            "commit_slot_cell": 3,
+            "spell_event:Vines": 2,
+            "opp_out_of_deck_event_suppressed": 5,
+            "spell_event:GoblinBarrel": 7,
+            "projectile_entities_emitted": 59,
+            "spell_event:Rocket": 3,
+            "spell_event:Log": 3,
+            "barrel_trajectory_only": 2,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:Log": 1,
+            "refusal_cooldown_armed": 1,
+            "bottle_nominal_hp": 3,
+            "spell_event:RoyalDelivery": 2,
+            "spell_event:Poison": 3,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T015944_29904_0005",
+          "session": "artifacts/matches/task20_stageC_A_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 6120,
+          "overtime": true,
+          "crowns": [
+            2,
+            1
+          ],
+          "opp_deck": [
+            "RageBarbarian",
+            "Bowler",
+            "BattleRam",
+            "GiantSkeleton",
+            "Arrows",
+            "MiniSparkys",
+            "Fireball",
+            "GoblinDemolisher"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "sync_gate_wait": 2009,
+            "acts": 2280,
+            "sync_gate_act": 271,
+            "plays": 271,
+            "spell_event_pos_fallback": 12,
+            "spell_event:Heal": 7,
+            "spell_event:Arrows": 2,
+            "sync_queued_planned": 1,
+            "building_tile_nudged": 3,
+            "commit_slot_cell": 3,
+            "spell_event:Vines": 2,
+            "opp_out_of_deck_event_suppressed": 7,
+            "spell_event:GoblinBarrel": 7,
+            "projectile_entities_emitted": 63,
+            "spell_event:Rocket": 3,
+            "spell_event:Log": 3,
+            "barrel_trajectory_only": 2,
+            "commit_wait": 1,
+            "commit_refused": 1,
+            "refused_rollback": 1,
+            "refused:Log": 1,
+            "refusal_cooldown_armed": 1,
+            "bottle_nominal_hp": 47,
+            "spell_event:RoyalDelivery": 2,
+            "spell_event:Poison": 3,
+            "regulation_suppressed": 1,
+            "spell_event:Fireball": 4
+          }
+        },
+        {
+          "id": "M20261224T022249_30044_0001",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3870,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "InfernoDragon",
+            "Balloon",
+            "ElectroWizard",
+            "GoblinCage",
+            "RageBarbarian",
+            "Lightning",
+            "MegaKnight",
+            "Arrows"
+          ],
+          "archetype": "LumberLoon / Balloon",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "sync_gate_wait": 338,
+            "acts": 378,
+            "sync_gate_act": 40,
+            "plays": 40,
+            "bottle_nominal_hp": 24,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 1,
+            "spell_event:Lightning": 1
+          }
+        },
+        {
+          "id": "M20261224T022613_30044_0002",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4500,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "DarkPrince",
+            "Snowball",
+            "Berserker",
+            "FirespiritHut",
+            "FireSpirits",
+            "BombTower",
+            "Poison"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "sync_gate_wait": 738,
+            "acts": 827,
+            "sync_gate_act": 89,
+            "plays": 89,
+            "bottle_nominal_hp": 63,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Lightning": 1,
+            "spell_event:Snowball": 5,
+            "hand_substituted": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "opp_out_of_deck_event_suppressed": 8,
+            "spell_event:Poison": 3
+          }
+        },
+        {
+          "id": "M20261224T023013_30044_0003",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 6090,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "AngryBarbarians",
+            "EliteArcher",
+            "Ghost",
+            "GoblinDrill",
+            "Wallbreakers",
+            "RoyalRecruits",
+            "Assassin",
+            "Princess"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "sync_gate_wait": 1260,
+            "acts": 1434,
+            "sync_gate_act": 174,
+            "plays": 175,
+            "bottle_nominal_hp": 63,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Lightning": 1,
+            "spell_event:Snowball": 5,
+            "hand_substituted": 1,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "opp_out_of_deck_event_suppressed": 8,
+            "spell_event:Poison": 3,
+            "commit_forced": 1,
+            "anti_leak_forced": 1,
+            "pending_timeouts": 1
+          }
+        },
+        {
+          "id": "M20261224T023538_30044_0004",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Archer",
+            "Knight",
+            "Tesla",
+            "Fireball",
+            "Log",
+            "Xbow",
+            "Skeletons",
+            "ElectroSpirit"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "sync_gate_wait": 1603,
+            "acts": 1809,
+            "sync_gate_act": 206,
+            "plays": 207,
+            "bottle_nominal_hp": 63,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Lightning": 1,
+            "spell_event:Snowball": 5,
+            "hand_substituted": 2,
+            "building_tile_nudged": 1,
+            "commit_slot_cell": 1,
+            "opp_out_of_deck_event_suppressed": 8,
+            "spell_event:Poison": 3,
+            "commit_forced": 1,
+            "anti_leak_forced": 1,
+            "pending_timeouts": 1,
+            "sync_queued_planned": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 10,
+            "spell_event:Log": 5,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T023915_30044_0005",
+          "session": "artifacts/matches/task20_stageC_A_b4",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "GoldenKnight",
+            "RoyalRecruits",
+            "Assassin",
+            "ElectroWizard",
+            "Ghost",
+            "EliteArcher",
+            "IceSpirits"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "sync_gate_wait": 1930,
+            "acts": 2174,
+            "sync_gate_act": 244,
+            "plays": 245,
+            "bottle_nominal_hp": 63,
+            "spell_event:Arrows": 2,
+            "spell_event_pos_fallback": 4,
+            "spell_event:Lightning": 1,
+            "spell_event:Snowball": 5,
+            "hand_substituted": 2,
+            "building_tile_nudged": 2,
+            "commit_slot_cell": 2,
+            "opp_out_of_deck_event_suppressed": 9,
+            "spell_event:Poison": 3,
+            "commit_forced": 1,
+            "anti_leak_forced": 1,
+            "pending_timeouts": 1,
+            "sync_queued_planned": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 10,
+            "spell_event:Log": 5,
+            "regulation_suppressed": 2
+          }
+        },
+        {
+          "id": "M20261224T004105_29715_0001",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 6120,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Cannon",
+            "MightyMiner",
+            "Firecracker",
+            "Skeletons",
+            "Earthquake",
+            "HogRider",
+            "BarbLog",
+            "ElectroSpirit"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "acts": 609,
+            "plays": 76,
+            "spell_event:BarbLog": 8,
+            "hand_substituted": 1,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 4,
+            "pending_timeouts": 1
+          }
+        },
+        {
+          "id": "M20261224T004623_29715_0002",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 6130,
+          "overtime": true,
+          "crowns": [
+            1,
+            2
+          ],
+          "opp_deck": [
+            "Princess",
+            "Berserker",
+            "Mortar",
+            "Fireball",
+            "BarbLog",
+            "WitchMother",
+            "MovingCannon",
+            "MergeMaiden"
+          ],
+          "archetype": "Siege (X-Bow/Mortar)",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "acts": 1219,
+            "plays": 153,
+            "spell_event:BarbLog": 14,
+            "hand_substituted": 2,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 9,
+            "pending_timeouts": 1,
+            "spell_event:MergeMaiden": 5,
+            "spell_event:Fireball": 6,
+            "projectile_entities_emitted": 13,
+            "opp_out_of_deck_event_suppressed": 3
+          }
+        },
+        {
+          "id": "M20261224T005202_29715_0003",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4940,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "MinionHorde",
+            "Giant",
+            "SkeletonArmy",
+            "Zap",
+            "MiniPekka",
+            "ZapMachine",
+            "Arrows",
+            "Bats"
+          ],
+          "archetype": "Sparky",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "acts": 1708,
+            "plays": 209,
+            "spell_event:BarbLog": 14,
+            "hand_substituted": 2,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 10,
+            "pending_timeouts": 1,
+            "spell_event:MergeMaiden": 5,
+            "spell_event:Fireball": 6,
+            "projectile_entities_emitted": 13,
+            "opp_out_of_deck_event_suppressed": 3,
+            "spell_event:Zap": 2,
+            "spell_event:Arrows": 3
+          }
+        },
+        {
+          "id": "M20261224T005627_29715_0004",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3641,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Zap",
+            "MegaMinion",
+            "BabyDragon",
+            "Fireball",
+            "MinionGiant",
+            "Barbarians",
+            "Tombstone",
+            "LavaHound"
+          ],
+          "archetype": "Lava Hound",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "acts": 2068,
+            "plays": 244,
+            "spell_event:BarbLog": 14,
+            "hand_substituted": 2,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 12,
+            "pending_timeouts": 1,
+            "spell_event:MergeMaiden": 5,
+            "spell_event:Fireball": 9,
+            "projectile_entities_emitted": 16,
+            "opp_out_of_deck_event_suppressed": 3,
+            "spell_event:Zap": 4,
+            "spell_event:Arrows": 3
+          }
+        },
+        {
+          "id": "M20261224T005940_29715_0005",
+          "session": "artifacts/matches/task20_stageC_B_b1",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4180,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Zap",
+            "MegaMinion",
+            "BabyDragon",
+            "Fireball",
+            "MinionGiant",
+            "Barbarians",
+            "Tombstone",
+            "LavaHound"
+          ],
+          "archetype": "Lava Hound",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "acts": 2485,
+            "plays": 286,
+            "spell_event:BarbLog": 14,
+            "hand_substituted": 2,
+            "spell_event:Earthquake": 6,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 13,
+            "pending_timeouts": 1,
+            "spell_event:MergeMaiden": 5,
+            "spell_event:Fireball": 13,
+            "projectile_entities_emitted": 19,
+            "opp_out_of_deck_event_suppressed": 3,
+            "spell_event:Zap": 8,
+            "spell_event:Arrows": 3
+          }
+        },
+        {
+          "id": "M20261224T012507_29845_0001",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5592,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "ArcherQueen",
+            "Snowball",
+            "DarkMagic",
+            "FireSpirits",
+            "BombTower",
+            "Knight",
+            "Skeletons"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "acts": 559,
+            "plays": 70,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 63,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 4,
+            "spell_event:DarkMagic": 3,
+            "opp_out_of_deck_event_suppressed": 13,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T012957_29845_0002",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3160,
+          "overtime": false,
+          "crowns": [
+            2,
+            0
+          ],
+          "opp_deck": [
+            "BabyDragon",
+            "MiniPekka",
+            "MegaMinion",
+            "Golem",
+            "BarbLog",
+            "InfernoDragon",
+            "Vines",
+            "DarkWitch"
+          ],
+          "archetype": "Golem",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "acts": 872,
+            "plays": 101,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 63,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 5,
+            "spell_event:DarkMagic": 3,
+            "opp_out_of_deck_event_suppressed": 13,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1,
+            "spell_event:BarbLog": 2,
+            "spell_event:Vines": 2
+          }
+        },
+        {
+          "id": "M20261224T013259_29845_0003",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4460,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Archer",
+            "Valkyrie",
+            "Tesla",
+            "IceSpirits",
+            "Minions",
+            "Log",
+            "Miner",
+            "Rocket"
+          ],
+          "archetype": "Miner Control",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "acts": 1316,
+            "plays": 147,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 63,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 7,
+            "spell_event:DarkMagic": 3,
+            "opp_out_of_deck_event_suppressed": 13,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1,
+            "spell_event:BarbLog": 2,
+            "spell_event:Vines": 2,
+            "spell_event:Log": 6,
+            "anti_leak_forced": 1,
+            "spell_event:Rocket": 2,
+            "projectile_entities_emitted": 14
+          }
+        },
+        {
+          "id": "M20261224T013653_29845_0004",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3611,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Barbarians",
+            "IceGolemite",
+            "LittlePrince",
+            "LavaHound",
+            "GoblinHut",
+            "Ronin",
+            "DarkMagic",
+            "Fireball"
+          ],
+          "archetype": "Lava Hound",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "acts": 1673,
+            "plays": 183,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 63,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 8,
+            "spell_event:DarkMagic": 5,
+            "opp_out_of_deck_event_suppressed": 13,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1,
+            "spell_event:BarbLog": 2,
+            "spell_event:Vines": 2,
+            "spell_event:Log": 6,
+            "anti_leak_forced": 1,
+            "spell_event:Rocket": 2,
+            "projectile_entities_emitted": 15,
+            "spell_event:Fireball": 1,
+            "regulation_suppressed": 1
+          }
+        },
+        {
+          "id": "M20261224T014010_29845_0005",
+          "session": "artifacts/matches/task20_stageC_B_b2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4380,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "GiantSkeleton",
+            "WitchMother",
+            "Assassin",
+            "MiniSparkys",
+            "Arrows"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "acts": 2104,
+            "plays": 230,
+            "building_tile_nudged": 4,
+            "bottle_nominal_hp": 86,
+            "spell_event:Snowball": 7,
+            "spell_event_pos_fallback": 8,
+            "spell_event:DarkMagic": 5,
+            "opp_out_of_deck_event_suppressed": 14,
+            "refused_rollback": 1,
+            "refused:IceSpirits": 1,
+            "refusal_cooldown_armed": 1,
+            "spell_event:BarbLog": 2,
+            "spell_event:Vines": 2,
+            "spell_event:Log": 6,
+            "anti_leak_forced": 1,
+            "spell_event:Rocket": 2,
+            "projectile_entities_emitted": 15,
+            "spell_event:Fireball": 1,
+            "regulation_suppressed": 1,
+            "spell_event:Arrows": 1
+          }
+        },
+        {
+          "id": "M20261224T020533_29970_0001",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3780,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "AxeMan",
+            "Valkyrie",
+            "IceSpirits",
+            "Log",
+            "HogRider",
+            "Tornado",
+            "Goblins",
+            "Rocket"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "acts": 381,
+            "plays": 39,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 2,
+            "projectile_entities_emitted": 14
+          }
+        },
+        {
+          "id": "M20261224T020853_29970_0002",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3851,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Knight",
+            "EliteArcher",
+            "MiniPekka",
+            "Tesla",
+            "Rage",
+            "Berserker",
+            "Rocket",
+            "HogRider"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "acts": 763,
+            "plays": 78,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 3,
+            "projectile_entities_emitted": 21,
+            "spell_event:Rage": 4,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 1
+          }
+        },
+        {
+          "id": "M20261224T021217_29970_0003",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4661,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "Knight",
+            "Snowball",
+            "FireSpirits",
+            "Bomber",
+            "Poison",
+            "Skeletons",
+            "Cannon"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "acts": 1227,
+            "plays": 125,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 3,
+            "projectile_entities_emitted": 21,
+            "spell_event:Rage": 4,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 5,
+            "spell_event:Poison": 6,
+            "spell_event:Snowball": 5,
+            "building_tile_nudged": 2,
+            "opp_out_of_deck_event_suppressed": 3
+          }
+        },
+        {
+          "id": "M20261224T021620_29970_0004",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3630,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "GoblinDrill",
+            "Berserker",
+            "Snowball",
+            "Poison",
+            "Cannon",
+            "Skeletons",
+            "FireSpirits",
+            "Bomber"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "acts": 1581,
+            "plays": 161,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 3,
+            "projectile_entities_emitted": 21,
+            "spell_event:Rage": 4,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 8,
+            "spell_event:Poison": 11,
+            "spell_event:Snowball": 9,
+            "building_tile_nudged": 5,
+            "opp_out_of_deck_event_suppressed": 10
+          }
+        },
+        {
+          "id": "M20261224T021957_29970_0005",
+          "session": "artifacts/matches/task20_stageC_B_b3",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 2770,
+          "overtime": false,
+          "crowns": [
+            2,
+            0
+          ],
+          "opp_deck": [
+            "MinionHorde",
+            "Giant",
+            "SkeletonArmy",
+            "MiniPekka",
+            "ZapMachine",
+            "Bats",
+            "Arrows",
+            "Zap"
+          ],
+          "archetype": "Sparky",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "acts": 1849,
+            "plays": 187,
+            "spell_event:Tornado": 1,
+            "spell_event:Log": 3,
+            "spell_event:Rocket": 3,
+            "projectile_entities_emitted": 21,
+            "spell_event:Rage": 4,
+            "bottle_nominal_hp": 4,
+            "spell_event_pos_fallback": 9,
+            "spell_event:Poison": 11,
+            "spell_event:Snowball": 9,
+            "building_tile_nudged": 5,
+            "opp_out_of_deck_event_suppressed": 10,
+            "spell_event:Zap": 2,
+            "spell_event:Arrows": 2,
+            "refused_rollback": 1,
+            "refused:Cannon": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T024249_30110_0001",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 6120,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "MinionHorde",
+            "Goblinstein",
+            "Mortar",
+            "MovingCannon",
+            "SkeletonWarriors",
+            "WitchMother",
+            "BarbLog",
+            "Fireball"
+          ],
+          "archetype": "Siege (X-Bow/Mortar)",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 1,
+            "acts": 614,
+            "plays": 78,
+            "spell_event:BarbLog": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 5,
+            "opp_out_of_deck_event_suppressed": 4
+          }
+        },
+        {
+          "id": "M20261224T024808_30110_0002",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4471,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "SkeletonBalloon",
+            "Goblins",
+            "Ghost",
+            "DarkPrince",
+            "Rascals",
+            "Vines",
+            "BlowdartGoblin",
+            "SuspiciousBush"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 2,
+            "acts": 1057,
+            "plays": 130,
+            "spell_event:BarbLog": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 5,
+            "opp_out_of_deck_event_suppressed": 4,
+            "spell_event:Vines": 3,
+            "bottle_nominal_hp": 3,
+            "spell_event_pos_fallback": 1
+          }
+        },
+        {
+          "id": "M20261224T025241_30110_0003",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4371,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Snowball",
+            "LittlePrince",
+            "GoblinDrill",
+            "Cannon",
+            "FireSpirits",
+            "Skeletons",
+            "Knight",
+            "DarkMagic"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 3,
+            "acts": 1496,
+            "plays": 177,
+            "spell_event:BarbLog": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 5,
+            "opp_out_of_deck_event_suppressed": 12,
+            "spell_event:Vines": 3,
+            "bottle_nominal_hp": 3,
+            "spell_event_pos_fallback": 4,
+            "anti_leak_forced": 1,
+            "spell_event:Snowball": 6,
+            "spell_event:DarkMagic": 2,
+            "building_tile_nudged": 3,
+            "hand_substituted": 2,
+            "refused_rollback": 1,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 1
+          }
+        },
+        {
+          "id": "M20261224T025630_30110_0004",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5860,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Skeletons",
+            "DarkPrince",
+            "Tesla",
+            "Rocket",
+            "ElectroSpirit",
+            "Miner",
+            "Log",
+            "RoyalDelivery"
+          ],
+          "archetype": "Miner Control",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 4,
+            "acts": 2082,
+            "plays": 257,
+            "spell_event:BarbLog": 1,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 17,
+            "opp_out_of_deck_event_suppressed": 12,
+            "spell_event:Vines": 3,
+            "bottle_nominal_hp": 3,
+            "spell_event_pos_fallback": 8,
+            "anti_leak_forced": 2,
+            "spell_event:Snowball": 6,
+            "spell_event:DarkMagic": 2,
+            "building_tile_nudged": 3,
+            "hand_substituted": 2,
+            "refused_rollback": 2,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 2,
+            "spell_event:Log": 8,
+            "spell_event:Rocket": 5,
+            "spell_event:RoyalDelivery": 3,
+            "refused:Log": 1
+          }
+        },
+        {
+          "id": "M20261224T030156_30110_0005",
+          "session": "artifacts/matches/task20_stageC_B_b4",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Mortar",
+            "SkeletonKing",
+            "SkeletonBalloon",
+            "Rascals",
+            "BlowdartGoblin",
+            "Fireball",
+            "BarbLog",
+            "GoblinGang"
+          ],
+          "archetype": "Siege (X-Bow/Mortar)",
+          "final_stats": {
+            "launches": 1,
+            "warmup_ok": 1,
+            "episodes_started": 5,
+            "acts": 2433,
+            "plays": 295,
+            "spell_event:BarbLog": 3,
+            "spell_event:Fireball": 4,
+            "projectile_entities_emitted": 17,
+            "opp_out_of_deck_event_suppressed": 16,
+            "spell_event:Vines": 3,
+            "bottle_nominal_hp": 8,
+            "spell_event_pos_fallback": 8,
+            "anti_leak_forced": 2,
+            "spell_event:Snowball": 6,
+            "spell_event:DarkMagic": 2,
+            "building_tile_nudged": 4,
+            "hand_substituted": 2,
+            "refused_rollback": 2,
+            "refused:IceGolemite": 1,
+            "refusal_cooldown_armed": 2,
+            "spell_event:Log": 8,
+            "spell_event:Rocket": 5,
+            "spell_event:RoyalDelivery": 3,
+            "refused:Log": 1,
+            "regulation_suppressed": 1
+          }
+        }
+      ],
+      "table": {
+        "overall": {
+          "games": 40,
+          "wins": 16,
+          "wr_pct": 40.0,
+          "ci90": [
+            28.3,
+            53.0
+          ]
+        },
+        "overtime": {
+          "games": 38,
+          "wins": 15,
+          "wr_pct": 39.5,
+          "ci90": [
+            27.6,
+            52.8
+          ]
+        },
+        "regulation": {
+          "games": 2,
+          "wins": 1,
+          "wr_pct": 50.0,
+          "ci90": [
+            12.1,
+            87.9
+          ]
+        },
+        "per_archetype": {
+          "Bridge Spam / Pekka": {
+            "games": 6,
+            "wins": 4,
+            "wr_pct": 66.7,
+            "ci90": [
+              34.7,
+              88.3
+            ],
+            "decks": {
+              "BattleRam, Bowler, RageBarbarian, GiantSkeleton, WitchMother, Assassin, MiniSparkys, Arrows": 2,
+              "BattleRam, ArcherQueen, Barbarians, Heal, Assassin, Ghost, Arrows, Elixir Collector": 1,
+              "Musketeer, IceGolemite, BattleRam, Vines, ThreeMusketeers, BarbarianHut, Ghost, DarkPrince": 1,
+              "RageBarbarian, Bowler, BattleRam, GiantSkeleton, Arrows, MiniSparkys, Fireball, GoblinDemolisher": 1,
+              "BattleRam, GoldenKnight, RoyalRecruits, Assassin, ElectroWizard, Ghost, EliteArcher, IceSpirits": 1
+            },
+            "ot": {
+              "games": 6,
+              "wins": 4,
+              "wr_pct": 66.7,
+              "ci90": [
+                34.7,
+                88.3
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Goblin Drill": {
+            "games": 7,
+            "wins": 1,
+            "wr_pct": 14.3,
+            "ci90": [
+              3.3,
+              45.2
+            ],
+            "decks": {
+              "GoblinDrill, DarkPrince, Mirror, Bomber, GoblinHut, RageBarbarian, Poison, RoyalDelivery": 1,
+              "GoblinDrill, DarkPrince, Snowball, Berserker, FirespiritHut, FireSpirits, BombTower, Poison": 1,
+              "AngryBarbarians, EliteArcher, Ghost, GoblinDrill, Wallbreakers, RoyalRecruits, Assassin, Princess": 1,
+              "GoblinDrill, ArcherQueen, Snowball, DarkMagic, FireSpirits, BombTower, Knight, Skeletons": 1,
+              "GoblinDrill, Knight, Snowball, FireSpirits, Bomber, Poison, Skeletons, Cannon": 1,
+              "GoblinDrill, Berserker, Snowball, Poison, Cannon, Skeletons, FireSpirits, Bomber": 1,
+              "Snowball, LittlePrince, GoblinDrill, Cannon, FireSpirits, Skeletons, Knight, DarkMagic": 1
+            },
+            "ot": {
+              "games": 7,
+              "wins": 1,
+              "wr_pct": 14.3,
+              "ci90": [
+                3.3,
+                45.2
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Golem": {
+            "games": 3,
+            "wins": 2,
+            "wr_pct": 66.7,
+            "ci90": [
+              25.4,
+              92.2
+            ],
+            "decks": {
+              "InfernoDragon, SkeletonKing, SkeletonArmy, ElixirGolem, Rage, Arrows, Golem, DarkWitch": 1,
+              "SkeletonArmy, SkeletonKing, AxeMan, Phoenix, ElixirGolem, DarkWitch, Rage, Golem": 1,
+              "BabyDragon, MiniPekka, MegaMinion, Golem, BarbLog, InfernoDragon, Vines, DarkWitch": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 1,
+              "wr_pct": 50.0,
+              "ci90": [
+                12.1,
+                87.9
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            }
+          },
+          "Hog Cycle": {
+            "games": 4,
+            "wins": 2,
+            "wr_pct": 50.0,
+            "ci90": [
+              18.2,
+              81.8
+            ],
+            "decks": {
+              "Musketeer, IceGolemite, Cannon, HogRider, Log, Skeletons, IceSpirits, DarkMagic": 1,
+              "Cannon, MightyMiner, Firecracker, Skeletons, Earthquake, HogRider, BarbLog, ElectroSpirit": 1,
+              "AxeMan, Valkyrie, IceSpirits, Log, HogRider, Tornado, Goblins, Rocket": 1,
+              "Knight, EliteArcher, MiniPekka, Tesla, Rage, Berserker, Rocket, HogRider": 1
+            },
+            "ot": {
+              "games": 4,
+              "wins": 2,
+              "wr_pct": 50.0,
+              "ci90": [
+                18.2,
+                81.8
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Lava Hound": {
+            "games": 3,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              47.4
+            ],
+            "decks": {
+              "Zap, MegaMinion, BabyDragon, Fireball, MinionGiant, Barbarians, Tombstone, LavaHound": 2,
+              "Barbarians, IceGolemite, LittlePrince, LavaHound, GoblinHut, Ronin, DarkMagic, Fireball": 1
+            },
+            "ot": {
+              "games": 3,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                47.4
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Log Bait": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "Knight, IceWizard, RoyalRecruits, Tesla, Rocket, GoblinBarrel, Log, BarbarianHut": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "LumberLoon / Balloon": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "AxeMan, GoldenKnight, MegaKnight, RageBarbarian, Vines, Balloon, Witch, RamRider": 1,
+              "InfernoDragon, Balloon, ElectroWizard, GoblinCage, RageBarbarian, Lightning, MegaKnight, Arrows": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 1,
+              "wr_pct": 50.0,
+              "ci90": [
+                12.1,
+                87.9
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Mega Knight": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "MegaKnight, BossBandit, Firecracker, Witch, Ghost, Prince, WitchMother, Fireball": 1,
+              "MegaKnight, MegaMinion, Bats, Berserker, MovingCannon, Ronin, GoblinGang, Arrows": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 1,
+              "wr_pct": 50.0,
+              "ci90": [
+                12.1,
+                87.9
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Miner Control": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "Archer, Valkyrie, Tesla, IceSpirits, Minions, Log, Miner, Rocket": 1,
+              "Skeletons, DarkPrince, Tesla, Rocket, ElectroSpirit, Miner, Log, RoyalDelivery": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 1,
+              "wr_pct": 50.0,
+              "ci90": [
+                12.1,
+                87.9
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Other / Off-Meta": {
+            "games": 5,
+            "wins": 2,
+            "wr_pct": 40.0,
+            "ci90": [
+              14.3,
+              72.8
+            ],
+            "decks": {
+              "Witch, Tombstone, Skeletons, GiantSkeleton, SkeletonDragons, BombTower, Poison, Log": 1,
+              "Knight, IceWizard, Bats, BarbLog, Cannon, Lightning, MinionGiant, Skeletons": 1,
+              "RoyalRecruits, LittlePrince, Archer, Arrows, BarbarianHut, Knight, Princess, Fireball": 1,
+              "Archer, Knight, Tesla, Fireball, Log, Xbow, Skeletons, ElectroSpirit": 1,
+              "SkeletonBalloon, Goblins, Ghost, DarkPrince, Rascals, Vines, BlowdartGoblin, SuspiciousBush": 1
+            },
+            "ot": {
+              "games": 5,
+              "wins": 2,
+              "wr_pct": 40.0,
+              "ci90": [
+                14.3,
+                72.8
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Siege (X-Bow/Mortar)": {
+            "games": 3,
+            "wins": 1,
+            "wr_pct": 33.3,
+            "ci90": [
+              7.8,
+              74.6
+            ],
+            "decks": {
+              "Princess, Berserker, Mortar, Fireball, BarbLog, WitchMother, MovingCannon, MergeMaiden": 1,
+              "MinionHorde, Goblinstein, Mortar, MovingCannon, SkeletonWarriors, WitchMother, BarbLog, Fireball": 1,
+              "Mortar, SkeletonKing, SkeletonBalloon, Rascals, BlowdartGoblin, Fireball, BarbLog, GoblinGang": 1
+            },
+            "ot": {
+              "games": 3,
+              "wins": 1,
+              "wr_pct": 33.3,
+              "ci90": [
+                7.8,
+                74.6
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Sparky": {
+            "games": 2,
+            "wins": 1,
+            "wr_pct": 50.0,
+            "ci90": [
+              12.1,
+              87.9
+            ],
+            "decks": {
+              "MinionHorde, Giant, SkeletonArmy, Zap, MiniPekka, ZapMachine, Arrows, Bats": 1,
+              "MinionHorde, Giant, SkeletonArmy, MiniPekka, ZapMachine, Bats, Arrows, Zap": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            }
+          }
+        },
+        "ot_fraction_pct": 95.0
+      }
+    },
+    "r3_all": {
+      "rows": [
+        {
+          "id": "M20261223T105318_7280_0001",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4760,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Zap",
+            "ElectroWizard",
+            "AngryBarbarians",
+            "Rage",
+            "MiniPekka",
+            "Heal",
+            "Giant",
+            "ZapMachine"
+          ],
+          "archetype": "Sparky",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T105736_7280_0002",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3160,
+          "overtime": false,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "RoyalHogs",
+            "Valkyrie",
+            "BabyDragon",
+            "Lightning",
+            "RoyalDelivery",
+            "Skeletons",
+            "BarbLog",
+            "Tesla"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T110030_7280_0003",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "SkeletonArmy",
+            "MinionHorde",
+            "Tesla",
+            "GoblinBarrel",
+            "GiantSkeleton",
+            "ZapMachine",
+            "Arrows",
+            "Clone"
+          ],
+          "archetype": "Sparky",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T110341_7280_0004",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Ghost",
+            "DarkPrince",
+            "AxeMan",
+            "BattleRam",
+            "ElectroSpirit",
+            "GoblinCage",
+            "SkeletonWarriors",
+            "DarkMagic"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T110700_7280_0005",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5590,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "RoyalGiant",
+            "MiniPekka",
+            "BabyDragon",
+            "MegaMinion",
+            "Bowler",
+            "BarbLog",
+            "GoblinHut",
+            "Fireball"
+          ],
+          "archetype": "Royal Giant",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T111202_7280_0006",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 5520,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Tesla",
+            "Knight",
+            "IceSpirits",
+            "Tornado",
+            "Rocket",
+            "RoyalDelivery",
+            "Log",
+            "Mirror"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T111656_7280_0007",
+          "session": "artifacts/matches/blue_league_r3_canary10",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3910,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "IceSpirits",
+            "ArcherQueen",
+            "RoyalHogs",
+            "Earthquake",
+            "RoyalDelivery",
+            "Log",
+            "Skeletons",
+            "Cannon"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T121226_1216_0001",
+          "session": "artifacts/matches/blue_league_r3_canary10_part2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3440,
+          "overtime": false,
+          "crowns": [
+            0,
+            2
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "Arrows",
+            "Assassin",
+            "GiantSkeleton",
+            "MiniSparkys",
+            "WitchMother"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T121551_1216_0002",
+          "session": "artifacts/matches/blue_league_r3_canary10_part2",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4840,
+          "overtime": true,
+          "crowns": [
+            1,
+            2
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "ArcherQueen",
+            "RageBarbarian",
+            "Log",
+            "Poison",
+            "ElectroSpirit",
+            "GiantSkeleton",
+            "Assassin"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T122004_1216_0003",
+          "session": "artifacts/matches/blue_league_r3_canary10_part2",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Witch",
+            "SkeletonKing",
+            "Tombstone",
+            "GiantSkeleton",
+            "SkeletonDragons",
+            "SkeletonBalloon",
+            "SkeletonWarriors",
+            "Wallbreakers"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T122331_1756_0001",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4290,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Witch",
+            "Giant",
+            "MiniPekka",
+            "Tornado",
+            "MiniSparkys",
+            "BarbLog",
+            "Graveyard",
+            "Bowler"
+          ],
+          "archetype": "Graveyard",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T122737_1756_0002",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "ElectroDragon",
+            "Berserker",
+            "Mirror",
+            "Lightning",
+            "GoblinBarrel",
+            "Log",
+            "Golem",
+            "BlowdartGoblin"
+          ],
+          "archetype": "Golem",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T123052_1756_0003",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4261,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Pekka",
+            "ElectroWizard",
+            "AngryBarbarians",
+            "ZapMachine",
+            "Ronin",
+            "Poison",
+            "Tornado",
+            "Rage"
+          ],
+          "archetype": "Sparky",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T123437_1756_0004",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "ElectroWizard",
+            "FirespiritHut",
+            "RageBarbarian",
+            "Arrows",
+            "Ronin",
+            "DarkPrince",
+            "Assassin"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T123755_1756_0005",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Mirror",
+            "Bowler",
+            "RoyalHogs",
+            "Rascals",
+            "Lightning",
+            "IceSpirits",
+            "Knight",
+            "Cannon"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T124111_1756_0006",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4389,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Snowball",
+            "ElectroWizard",
+            "BabyDragon",
+            "Lightning",
+            "Pekka",
+            "BarbLog",
+            "RamRider",
+            "Assassin"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T124501_1756_0007",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Witch",
+            "Valkyrie",
+            "RoyalHogs",
+            "Vines",
+            "GiantSkeleton",
+            "MiniSparkys",
+            "WitchMother",
+            "Bowler"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T124815_1756_0008",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3831,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "GiantSkeleton",
+            "WitchMother",
+            "Assassin",
+            "MiniSparkys",
+            "Arrows"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T125142_1756_0009",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 4670,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Snowball",
+            "Knight",
+            "Tesla",
+            "Poison",
+            "Skeletons",
+            "FireSpirits",
+            "GoblinDemolisher",
+            "GoblinDrill"
+          ],
+          "archetype": "Goblin Drill",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T125621_1756_0010",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3601,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "RageBarbarian",
+            "ElectroWizard",
+            "BattleRam",
+            "FirespiritHut",
+            "Fireball",
+            "HogRider",
+            "Assassin",
+            "Heal"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T125934_1756_0011",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5710,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Cannon",
+            "ArcherQueen",
+            "RoyalHogs",
+            "Berserker",
+            "Log",
+            "RoyalDelivery",
+            "IceSpirits",
+            "Earthquake"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T130434_1756_0012",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5740,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Firecracker",
+            "MightyMiner",
+            "Skeletons",
+            "Cannon",
+            "Earthquake",
+            "Log",
+            "ElectroSpirit",
+            "HogRider"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T130932_1756_0013",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5490,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Tesla",
+            "DarkPrince",
+            "Skeletons",
+            "RoyalDelivery",
+            "ElectroSpirit",
+            "Miner",
+            "Rocket",
+            "Log"
+          ],
+          "archetype": "Miner Control",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T131417_1756_0014",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3660,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Mortar",
+            "SkeletonKing",
+            "SkeletonBalloon",
+            "Rascals",
+            "BlowdartGoblin",
+            "Fireball",
+            "BarbLog",
+            "GoblinGang"
+          ],
+          "archetype": "Siege (X-Bow/Mortar)",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T131732_1756_0015",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3601,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Skeletons",
+            "SkeletonKing",
+            "Witch",
+            "DarkWitch",
+            "DarkMagic",
+            "Rage",
+            "Fireball",
+            "ElixirGolem"
+          ],
+          "archetype": "Elixir Golem",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T132127_1756_0016",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 3610,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "Wizard",
+            "Knight",
+            "GoblinCage",
+            "Skeletons",
+            "Poison",
+            "MiniSparkys",
+            "Graveyard",
+            "BarbLog"
+          ],
+          "archetype": "Graveyard",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T132437_1756_0017",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 2550,
+          "overtime": false,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Ghost",
+            "DarkPrince",
+            "Wizard",
+            "Vines",
+            "Assassin",
+            "FirespiritHut",
+            "Ronin",
+            "Heal"
+          ],
+          "archetype": "Other / Off-Meta",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T132700_1756_0018",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 3661,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "FirespiritHut",
+            "IceWizard",
+            "RoyalHogs",
+            "GoblinHut",
+            "Goblins",
+            "Lightning",
+            "Knight",
+            "BarbLog"
+          ],
+          "archetype": "Royal Hogs",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T133015_1756_0019",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "win",
+          "win": 1,
+          "ticks": 4460,
+          "overtime": true,
+          "crowns": [
+            0,
+            1
+          ],
+          "opp_deck": [
+            "Firecracker",
+            "Valkyrie",
+            "Witch",
+            "HogRider",
+            "Skeletons",
+            "Fireball",
+            "InfernoTower",
+            "MiniPekka"
+          ],
+          "archetype": "Hog Cycle",
+          "final_stats": null
+        },
+        {
+          "id": "M20261223T133422_1756_0020",
+          "session": "artifacts/matches/blue_league_r3_live30",
+          "outcome": "loss",
+          "win": 0,
+          "ticks": 5022,
+          "overtime": true,
+          "crowns": [
+            1,
+            0
+          ],
+          "opp_deck": [
+            "BattleRam",
+            "Bowler",
+            "RageBarbarian",
+            "Arrows",
+            "GiantSkeleton",
+            "Assassin",
+            "MiniSparkys",
+            "WitchMother"
+          ],
+          "archetype": "Bridge Spam / Pekka",
+          "final_stats": null
+        }
+      ],
+      "table": {
+        "overall": {
+          "games": 30,
+          "wins": 14,
+          "wr_pct": 46.7,
+          "ci90": [
+            32.6,
+            61.3
+          ]
+        },
+        "overtime": {
+          "games": 27,
+          "wins": 12,
+          "wr_pct": 44.4,
+          "ci90": [
+            29.9,
+            60.0
+          ]
+        },
+        "regulation": {
+          "games": 3,
+          "wins": 2,
+          "wr_pct": 66.7,
+          "ci90": [
+            25.4,
+            92.2
+          ]
+        },
+        "per_archetype": {
+          "Bridge Spam / Pekka": {
+            "games": 7,
+            "wins": 2,
+            "wr_pct": 28.6,
+            "ci90": [
+              10.0,
+              59.1
+            ],
+            "decks": {
+              "Ghost, DarkPrince, AxeMan, BattleRam, ElectroSpirit, GoblinCage, SkeletonWarriors, DarkMagic": 1,
+              "BattleRam, Bowler, RageBarbarian, Arrows, Assassin, GiantSkeleton, MiniSparkys, WitchMother": 1,
+              "BattleRam, ArcherQueen, RageBarbarian, Log, Poison, ElectroSpirit, GiantSkeleton, Assassin": 1,
+              "BattleRam, ElectroWizard, FirespiritHut, RageBarbarian, Arrows, Ronin, DarkPrince, Assassin": 1,
+              "Snowball, ElectroWizard, BabyDragon, Lightning, Pekka, BarbLog, RamRider, Assassin": 1,
+              "BattleRam, Bowler, RageBarbarian, GiantSkeleton, WitchMother, Assassin, MiniSparkys, Arrows": 1,
+              "BattleRam, Bowler, RageBarbarian, Arrows, GiantSkeleton, Assassin, MiniSparkys, WitchMother": 1
+            },
+            "ot": {
+              "games": 6,
+              "wins": 2,
+              "wr_pct": 33.3,
+              "ci90": [
+                11.7,
+                65.3
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            }
+          },
+          "Elixir Golem": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "Skeletons, SkeletonKing, Witch, DarkWitch, DarkMagic, Rage, Fireball, ElixirGolem": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Goblin Drill": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "Snowball, Knight, Tesla, Poison, Skeletons, FireSpirits, GoblinDemolisher, GoblinDrill": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Golem": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "ElectroDragon, Berserker, Mirror, Lightning, GoblinBarrel, Log, Golem, BlowdartGoblin": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Graveyard": {
+            "games": 2,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              57.5
+            ],
+            "decks": {
+              "Witch, Giant, MiniPekka, Tornado, MiniSparkys, BarbLog, Graveyard, Bowler": 1,
+              "Wizard, Knight, GoblinCage, Skeletons, Poison, MiniSparkys, Graveyard, BarbLog": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                57.5
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Hog Cycle": {
+            "games": 3,
+            "wins": 2,
+            "wr_pct": 66.7,
+            "ci90": [
+              25.4,
+              92.2
+            ],
+            "decks": {
+              "RageBarbarian, ElectroWizard, BattleRam, FirespiritHut, Fireball, HogRider, Assassin, Heal": 1,
+              "Firecracker, MightyMiner, Skeletons, Cannon, Earthquake, Log, ElectroSpirit, HogRider": 1,
+              "Firecracker, Valkyrie, Witch, HogRider, Skeletons, Fireball, InfernoTower, MiniPekka": 1
+            },
+            "ot": {
+              "games": 3,
+              "wins": 2,
+              "wr_pct": 66.7,
+              "ci90": [
+                25.4,
+                92.2
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Miner Control": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "Tesla, DarkPrince, Skeletons, RoyalDelivery, ElectroSpirit, Miner, Rocket, Log": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Other / Off-Meta": {
+            "games": 3,
+            "wins": 3,
+            "wr_pct": 100.0,
+            "ci90": [
+              52.6,
+              100.0
+            ],
+            "decks": {
+              "Tesla, Knight, IceSpirits, Tornado, Rocket, RoyalDelivery, Log, Mirror": 1,
+              "Witch, SkeletonKing, Tombstone, GiantSkeleton, SkeletonDragons, SkeletonBalloon, SkeletonWarriors, Wallbreakers": 1,
+              "Ghost, DarkPrince, Wizard, Vines, Assassin, FirespiritHut, Ronin, Heal": 1
+            },
+            "ot": {
+              "games": 2,
+              "wins": 2,
+              "wr_pct": 100.0,
+              "ci90": [
+                42.5,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            }
+          },
+          "Royal Giant": {
+            "games": 1,
+            "wins": 0,
+            "wr_pct": 0.0,
+            "ci90": [
+              0.0,
+              73.0
+            ],
+            "decks": {
+              "RoyalGiant, MiniPekka, BabyDragon, MegaMinion, Bowler, BarbLog, GoblinHut, Fireball": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                73.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Royal Hogs": {
+            "games": 6,
+            "wins": 3,
+            "wr_pct": 50.0,
+            "ci90": [
+              22.1,
+              77.9
+            ],
+            "decks": {
+              "RoyalHogs, Valkyrie, BabyDragon, Lightning, RoyalDelivery, Skeletons, BarbLog, Tesla": 1,
+              "IceSpirits, ArcherQueen, RoyalHogs, Earthquake, RoyalDelivery, Log, Skeletons, Cannon": 1,
+              "Mirror, Bowler, RoyalHogs, Rascals, Lightning, IceSpirits, Knight, Cannon": 1,
+              "Witch, Valkyrie, RoyalHogs, Vines, GiantSkeleton, MiniSparkys, WitchMother, Bowler": 1,
+              "Cannon, ArcherQueen, RoyalHogs, Berserker, Log, RoyalDelivery, IceSpirits, Earthquake": 1,
+              "FirespiritHut, IceWizard, RoyalHogs, GoblinHut, Goblins, Lightning, Knight, BarbLog": 1
+            },
+            "ot": {
+              "games": 5,
+              "wins": 2,
+              "wr_pct": 40.0,
+              "ci90": [
+                14.3,
+                72.8
+              ]
+            },
+            "regulation": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            }
+          },
+          "Siege (X-Bow/Mortar)": {
+            "games": 1,
+            "wins": 1,
+            "wr_pct": 100.0,
+            "ci90": [
+              27.0,
+              100.0
+            ],
+            "decks": {
+              "Mortar, SkeletonKing, SkeletonBalloon, Rascals, BlowdartGoblin, Fireball, BarbLog, GoblinGang": 1
+            },
+            "ot": {
+              "games": 1,
+              "wins": 1,
+              "wr_pct": 100.0,
+              "ci90": [
+                27.0,
+                100.0
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "Sparky": {
+            "games": 3,
+            "wins": 1,
+            "wr_pct": 33.3,
+            "ci90": [
+              7.8,
+              74.6
+            ],
+            "decks": {
+              "Zap, ElectroWizard, AngryBarbarians, Rage, MiniPekka, Heal, Giant, ZapMachine": 1,
+              "SkeletonArmy, MinionHorde, Tesla, GoblinBarrel, GiantSkeleton, ZapMachine, Arrows, Clone": 1,
+              "Pekka, ElectroWizard, AngryBarbarians, ZapMachine, Ronin, Poison, Tornado, Rage": 1
+            },
+            "ot": {
+              "games": 3,
+              "wins": 1,
+              "wr_pct": 33.3,
+              "ci90": [
+                7.8,
+                74.6
+              ]
+            },
+            "regulation": {
+              "games": 0,
+              "wins": 0,
+              "wr_pct": 0.0,
+              "ci90": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "ot_fraction_pct": 90.0
+      }
+    }
+  }
+}

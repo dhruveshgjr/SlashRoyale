@@ -1,0 +1,32 @@
+task20_screen: 4 arms x 140 paired seeds = 560 games; sidecar=/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20d_ot_sweep/run_config.json
+  progress 25/560 (444s) last=fixed_build seed=40024 w=1
+  progress 50/560 (900s) last=fixed_build seed=40049 w=1
+  progress 75/560 (1348s) last=fixed_build seed=40074 w=1
+  progress 100/560 (1791s) last=fixed_build seed=40099 w=0
+  progress 125/560 (2237s) last=fixed_build seed=40124 w=1
+  progress 150/560 (2640s) last=OT_m05 seed=40009 w=0
+  progress 175/560 (3177s) last=OT_m05 seed=40034 w=1
+  progress 200/560 (3596s) last=OT_m05 seed=40059 w=1
+  progress 225/560 (4034s) last=OT_m05 seed=40084 w=0
+  progress 250/560 (4458s) last=OT_m05 seed=40109 w=1
+  progress 275/560 (4937s) last=OT_m05 seed=40134 w=1
+  progress 300/560 (5348s) last=OT_0 seed=40019 w=0
+  progress 325/560 (5802s) last=OT_0 seed=40044 w=1
+  progress 350/560 (6233s) last=OT_0 seed=40069 w=0
+  progress 375/560 (6670s) last=OT_0 seed=40094 w=0
+  progress 400/560 (7129s) last=OT_0 seed=40119 w=1
+  progress 425/560 (7524s) last=OT_p10 seed=40004 w=1
+  progress 450/560 (7957s) last=OT_p10 seed=40029 w=1
+  progress 475/560 (8399s) last=OT_p10 seed=40054 w=0
+  progress 500/560 (8831s) last=OT_p10 seed=40079 w=0
+  progress 525/560 (9243s) last=OT_p10 seed=40104 w=1
+  progress 550/560 (9685s) last=OT_p10 seed=40129 w=1
+  progress 560/560 (9815s) last=OT_p10 seed=40139 w=0
+
+arm                  WR             CI90    act  lt3TV   netHP/g   p99ms
+fixed_build       50.7%     [43.8, 57.6]  0.125  0.000       139   163.3  styles=bs_pekka:60.0%(n=35), bs_ram:34.3%(n=35), v80_050:51.4%(n=35), v80_080:57.1%(n=35)
+OT_m05            48.6%     [41.7, 55.5]  0.121  0.000      -140   163.0  styles=bs_pekka:42.9%(n=35), bs_ram:42.9%(n=35), v80_050:54.3%(n=35), v80_080:54.3%(n=35)
+OT_0              49.3%     [42.4, 56.2]  0.123  0.000        74   158.4  styles=bs_pekka:42.9%(n=35), bs_ram:45.7%(n=35), v80_050:54.3%(n=35), v80_080:54.3%(n=35)
+OT_p10            43.6%     [36.9, 50.5]  0.129  0.000      -135   157.8  styles=bs_pekka:48.6%(n=35), bs_ram:28.6%(n=35), v80_050:54.3%(n=35), v80_080:42.9%(n=35)
+saved /Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20d_ot_sweep/report.json in 9816s
+EXIT=0

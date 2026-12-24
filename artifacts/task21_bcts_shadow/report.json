@@ -1,0 +1,2577 @@
+{
+  "run_config": {
+    "task": "21-bcts-shadow",
+    "ckpt": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r3/best_blue.pt",
+    "games": 2,
+    "seed_base": 43000,
+    "mode": "shadow-only (no action influence)",
+    "ot_only": true,
+    "top_k": 3,
+    "depth": 2
+  },
+  "results": [
+    {
+      "seed": 43000,
+      "seat": 0,
+      "deck": "l4_goblin_drill",
+      "win": 1,
+      "decisions": 579,
+      "plays": 79,
+      "ot_shadow_events": 42,
+      "divergences": 0,
+      "shadow_latency_ms": {
+        "p50": 10.01,
+        "p99": 10.9,
+        "max": 10.9,
+        "n": 42
+      },
+      "events": [
+        {
+          "tick": 3600,
+          "value_head": -0.133243,
+          "p_act": 0.54178,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 27000000,
+              "p": 0.722842,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000014,
+              "p": 0.222243,
+              "target_grid": [
+                9,
+                8
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000010,
+              "p": 0.054477,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": -1,
+          "executed_card": "Cannon",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": null,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3620,
+          "value_head": -0.230219,
+          "p_act": 0.415787,
+          "candidates": [
+            {
+              "hand_slot": 0,
+              "card_id": 26000010,
+              "p": 0.658205,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000038,
+              "p": 0.273414,
+              "target_grid": [
+                14,
+                11
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000014,
+              "p": 0.064564,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Skeletons",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3670,
+          "value_head": -0.062532,
+          "p_act": 0.422972,
+          "candidates": [
+            {
+              "hand_slot": 0,
+              "card_id": 26000021,
+              "p": 0.648954,
+              "target_grid": [
+                1,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000038,
+              "p": 0.295722,
+              "target_grid": [
+                12,
+                1
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000014,
+              "p": 0.032776,
+              "target_grid": [
+                8,
+                4
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "HogRider",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3710,
+          "value_head": -0.18335,
+          "p_act": 0.410214,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 28000011,
+              "p": 0.778556,
+              "target_grid": [
+                12,
+                1
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000030,
+              "p": 0.174356,
+              "target_grid": [
+                13,
+                1
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000038,
+              "p": 0.047088,
+              "target_grid": [
+                10,
+                1
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3760,
+          "value_head": 0.458233,
+          "p_act": 0.402334,
+          "candidates": [
+            {
+              "hand_slot": 0,
+              "card_id": 26000030,
+              "p": 0.943128,
+              "target_grid": [
+                12,
+                1
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000038,
+              "p": 0.056872,
+              "target_grid": [
+                12,
+                1
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceSpirits",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3820,
+          "value_head": 0.573525,
+          "p_act": 0.482667,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000038,
+              "p": 0.826975,
+              "target_grid": [
+                12,
+                1
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.083397,
+              "target_grid": [
+                12,
+                4
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000014,
+              "p": 0.063438,
+              "target_grid": [
+                12,
+                1
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceGolemite",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3990,
+          "value_head": 0.48633,
+          "p_act": 0.428579,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000014,
+              "p": 0.58349,
+              "target_grid": [
+                8,
+                0
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000010,
+              "p": 0.357984,
+              "target_grid": [
+                9,
+                0
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.054784,
+              "target_grid": [
+                3,
+                22
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Musketeer",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4060,
+          "value_head": 0.41776,
+          "p_act": 0.467397,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000021,
+              "p": 0.720068,
+              "target_grid": [
+                1,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000010,
+              "p": 0.188984,
+              "target_grid": [
+                14,
+                5
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.085719,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "HogRider",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4120,
+          "value_head": 0.57389,
+          "p_act": 0.459973,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.604201,
+              "target_grid": [
+                13,
+                1
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000010,
+              "p": 0.387505,
+              "target_grid": [
+                12,
+                1
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.006548,
+              "target_grid": [
+                14,
+                6
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4220,
+          "value_head": 0.754857,
+          "p_act": 0.379537,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000010,
+              "p": 0.532819,
+              "target_grid": [
+                9,
+                0
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000030,
+              "p": 0.437382,
+              "target_grid": [
+                8,
+                0
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.029091,
+              "target_grid": [
+                3,
+                22
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Skeletons",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4280,
+          "value_head": 0.769552,
+          "p_act": 0.488054,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000038,
+              "p": 0.535814,
+              "target_grid": [
+                2,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000030,
+              "p": 0.442576,
+              "target_grid": [
+                8,
+                0
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.020715,
+              "target_grid": [
+                3,
+                22
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceGolemite",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4340,
+          "value_head": 0.510619,
+          "p_act": 0.601422,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000030,
+              "p": 0.722828,
+              "target_grid": [
+                8,
+                14
+              ],
+              "score_hp_swing": 84.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.275305,
+              "target_grid": [
+                8,
+                14
+              ],
+              "score_hp_swing": 84.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.001323,
+              "target_grid": [
+                8,
+                14
+              ],
+              "score_hp_swing": 84.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceSpirits",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4360,
+          "value_head": 0.722466,
+          "p_act": 0.450603,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000021,
+              "p": 0.998978,
+              "target_grid": [
+                1,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.000994,
+              "target_grid": [
+                8,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 1.9e-05,
+              "target_grid": [
+                8,
+                14
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "HogRider",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4410,
+          "value_head": 0.593473,
+          "p_act": 0.425372,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.440678,
+              "target_grid": [
+                5,
+                22
+              ],
+              "score_hp_swing": -35.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.27065,
+              "target_grid": [
+                8,
+                14
+              ],
+              "score_hp_swing": -35.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.152482,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": -35.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Fireball",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4430,
+          "value_head": 0.916137,
+          "p_act": 0.429134,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.709342,
+              "target_grid": [
+                6,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.162346,
+              "target_grid": [
+                8,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 26000010,
+              "p": 0.093526,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4590,
+          "value_head": 0.599582,
+          "p_act": 0.434436,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.82604,
+              "target_grid": [
+                8,
+                13
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 26000010,
+              "p": 0.113356,
+              "target_grid": [
+                9,
+                0
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.059432,
+              "target_grid": [
+                8,
+                14
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Musketeer",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4650,
+          "value_head": 0.862207,
+          "p_act": 0.423525,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000038,
+              "p": 0.580523,
+              "target_grid": [
+                8,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 26000010,
+              "p": 0.40751,
+              "target_grid": [
+                14,
+                5
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.010686,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceGolemite",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4680,
+          "value_head": 0.633243,
+          "p_act": 0.468711,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 26000010,
+              "p": 0.858552,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000030,
+              "p": 0.12984,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.008948,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Skeletons",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4700,
+          "value_head": 0.743327,
+          "p_act": 0.392093,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 26000021,
+              "p": 0.848403,
+              "target_grid": [
+                1,
+                14
+              ],
+              "score_hp_swing": -41.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000030,
+              "p": 0.134993,
+              "target_grid": [
+                17,
+                3
+              ],
+              "score_hp_swing": -41.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.015591,
+              "target_grid": [
+                15,
+                3
+              ],
+              "score_hp_swing": -41.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "HogRider",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4820,
+          "value_head": 0.733208,
+          "p_act": 0.494746,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.779368,
+              "target_grid": [
+                5,
+                22
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.201353,
+              "target_grid": [
+                8,
+                10
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.016853,
+              "target_grid": [
+                6,
+                14
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Fireball",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4900,
+          "value_head": 0.75964,
+          "p_act": 0.624316,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 26000038,
+              "p": 0.359525,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.354466,
+              "target_grid": [
+                7,
+                8
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.143157,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceGolemite",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4950,
+          "value_head": 0.700543,
+          "p_act": 0.43104,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 26000010,
+              "p": 0.767384,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.129048,
+              "target_grid": [
+                8,
+                11
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.05304,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Skeletons",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4990,
+          "value_head": 0.552368,
+          "p_act": 0.572857,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 26000021,
+              "p": 0.897613,
+              "target_grid": [
+                0,
+                13
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.094283,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.006322,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "HogRider",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5030,
+          "value_head": 0.520199,
+          "p_act": 0.484917,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 26000030,
+              "p": 0.613825,
+              "target_grid": [
+                14,
+                5
+              ],
+              "score_hp_swing": -41.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.218973,
+              "target_grid": [
+                14,
+                8
+              ],
+              "score_hp_swing": -41.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.153391,
+              "target_grid": [
+                14,
+                5
+              ],
+              "score_hp_swing": -41.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceSpirits",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5080,
+          "value_head": 0.979073,
+          "p_act": 0.568234,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.83453,
+              "target_grid": [
+                12,
+                1
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.119592,
+              "target_grid": [
+                14,
+                6
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.034034,
+              "target_grid": [
+                3,
+                22
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5100,
+          "value_head": 1.161625,
+          "p_act": 0.425973,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000038,
+              "p": 0.602306,
+              "target_grid": [
+                12,
+                1
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.284307,
+              "target_grid": [
+                14,
+                6
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.067354,
+              "target_grid": [
+                3,
+                22
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceGolemite",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5130,
+          "value_head": 1.105349,
+          "p_act": 0.396188,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.871044,
+              "target_grid": [
+                12,
+                4
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.065677,
+              "target_grid": [
+                14,
+                6
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.04165,
+              "target_grid": [
+                13,
+                1
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Skeletons",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5170,
+          "value_head": 0.868261,
+          "p_act": 0.531494,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000021,
+              "p": 0.907174,
+              "target_grid": [
+                0,
+                13
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.064256,
+              "target_grid": [
+                8,
+                5
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.02147,
+              "target_grid": [
+                0,
+                13
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "HogRider",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5210,
+          "value_head": 0.931338,
+          "p_act": 0.448256,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000030,
+              "p": 0.630793,
+              "target_grid": [
+                6,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.30972,
+              "target_grid": [
+                14,
+                6
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.04185,
+              "target_grid": [
+                8,
+                5
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceSpirits",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5240,
+          "value_head": 0.952804,
+          "p_act": 0.446244,
+          "candidates": [
+            {
+              "hand_slot": 0,
+              "card_id": 27000000,
+              "p": 0.78384,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.109843,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.071505,
+              "target_grid": [
+                3,
+                22
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": -1,
+          "executed_card": "Cannon",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": null,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5300,
+          "value_head": 0.866059,
+          "p_act": 0.544602,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.791769,
+              "target_grid": [
+                12,
+                7
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.124185,
+              "target_grid": [
+                8,
+                5
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000038,
+              "p": 0.04707,
+              "target_grid": [
+                12,
+                7
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5350,
+          "value_head": 1.018112,
+          "p_act": 0.426636,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.391693,
+              "target_grid": [
+                14,
+                5
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.302137,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.169698,
+              "target_grid": [
+                3,
+                24
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Musketeer",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5410,
+          "value_head": 0.69718,
+          "p_act": 0.558525,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000021,
+              "p": 0.773497,
+              "target_grid": [
+                1,
+                14
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.099339,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.07142,
+              "target_grid": [
+                5,
+                22
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "HogRider",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5430,
+          "value_head": 0.684553,
+          "p_act": 0.456142,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000030,
+              "p": 0.618174,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.269015,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000038,
+              "p": 0.094834,
+              "target_grid": [
+                2,
+                14
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceSpirits",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5490,
+          "value_head": 0.923944,
+          "p_act": 0.72727,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.959906,
+              "target_grid": [
+                3,
+                22
+              ],
+              "score_hp_swing": -215.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.019458,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": -215.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 27000000,
+              "p": 0.011561,
+              "target_grid": [
+                14,
+                6
+              ],
+              "score_hp_swing": -215.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Fireball",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5510,
+          "value_head": 0.993234,
+          "p_act": 0.685297,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 28000011,
+              "p": 0.805662,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.136882,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 27000000,
+              "p": 0.039058,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5610,
+          "value_head": 1.589452,
+          "p_act": 0.489289,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 27000000,
+              "p": 0.658524,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": 317.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.217726,
+              "target_grid": [
+                14,
+                4
+              ],
+              "score_hp_swing": 317.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000038,
+              "p": 0.082651,
+              "target_grid": [
+                14,
+                6
+              ],
+              "score_hp_swing": 317.0
+            }
+          ],
+          "executed_idx": -1,
+          "executed_card": "Cannon",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": null,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5630,
+          "value_head": 1.178093,
+          "p_act": 0.396072,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.658803,
+              "target_grid": [
+                14,
+                5
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000038,
+              "p": 0.190863,
+              "target_grid": [
+                13,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000011,
+              "p": 0.082622,
+              "target_grid": [
+                14,
+                14
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Skeletons",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5650,
+          "value_head": 1.075754,
+          "p_act": 0.382949,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000021,
+              "p": 0.465158,
+              "target_grid": [
+                1,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000038,
+              "p": 0.402268,
+              "target_grid": [
+                14,
+                8
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 28000011,
+              "p": 0.115722,
+              "target_grid": [
+                14,
+                5
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "HogRider",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5690,
+          "value_head": 0.958982,
+          "p_act": 0.43422,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 28000011,
+              "p": 0.91311,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000030,
+              "p": 0.084647,
+              "target_grid": [
+                12,
+                7
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000038,
+              "p": 0.002244,
+              "target_grid": [
+                12,
+                7
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5710,
+          "value_head": 0.971671,
+          "p_act": 0.424532,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000030,
+              "p": 0.980522,
+              "target_grid": [
+                12,
+                7
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000038,
+              "p": 0.019478,
+              "target_grid": [
+                12,
+                7
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceSpirits",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 5770,
+          "value_head": 1.19335,
+          "p_act": 0.45443,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 28000000,
+              "p": 0.998228,
+              "target_grid": [
+                3,
+                23
+              ],
+              "score_hp_swing": 250.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 27000000,
+              "p": 0.001054,
+              "target_grid": [
+                14,
+                7
+              ],
+              "score_hp_swing": 250.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000038,
+              "p": 0.000572,
+              "target_grid": [
+                3,
+                14
+              ],
+              "score_hp_swing": 250.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Fireball",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        }
+      ],
+      "commit_stats": {
+        "commit_slot_cell": 6
+      }
+    },
+    {
+      "seed": 43001,
+      "seat": 1,
+      "deck": "l4_gy_huts_poison",
+      "win": 0,
+      "decisions": 455,
+      "plays": 52,
+      "ot_shadow_events": 17,
+      "divergences": 0,
+      "shadow_latency_ms": {
+        "p50": 10.08,
+        "p99": 11.1,
+        "max": 11.1,
+        "n": 17
+      },
+      "events": [
+        {
+          "tick": 3650,
+          "value_head": -1.217234,
+          "p_act": 0.416329,
+          "candidates": [
+            {
+              "hand_slot": 0,
+              "card_id": 26000030,
+              "p": 0.644787,
+              "target_grid": [
+                11,
+                17
+              ],
+              "score_hp_swing": 35.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.332963,
+              "target_grid": [
+                11,
+                17
+              ],
+              "score_hp_swing": 35.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000021,
+              "p": 0.021475,
+              "target_grid": [
+                16,
+                17
+              ],
+              "score_hp_swing": 35.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceSpirits",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3700,
+          "value_head": -1.260464,
+          "p_act": 0.42764,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000010,
+              "p": 0.914743,
+              "target_grid": [
+                15,
+                27
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000021,
+              "p": 0.061735,
+              "target_grid": [
+                16,
+                17
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000014,
+              "p": 0.022663,
+              "target_grid": [
+                9,
+                22
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Skeletons",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3780,
+          "value_head": -1.156286,
+          "p_act": 0.483665,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 28000000,
+              "p": 0.431029,
+              "target_grid": [
+                15,
+                6
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000014,
+              "p": 0.289195,
+              "target_grid": [
+                17,
+                30
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000021,
+              "p": 0.278681,
+              "target_grid": [
+                1,
+                17
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Fireball",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3870,
+          "value_head": -1.146879,
+          "p_act": 0.406853,
+          "candidates": [
+            {
+              "hand_slot": 0,
+              "card_id": 26000014,
+              "p": 0.598997,
+              "target_grid": [
+                17,
+                30
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000038,
+              "p": 0.27679,
+              "target_grid": [
+                9,
+                31
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 27000000,
+              "p": 0.073191,
+              "target_grid": [
+                17,
+                18
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Musketeer",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 3990,
+          "value_head": -1.017999,
+          "p_act": 0.441525,
+          "candidates": [
+            {
+              "hand_slot": 0,
+              "card_id": 28000011,
+              "p": 0.989122,
+              "target_grid": [
+                14,
+                17
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000038,
+              "p": 0.007624,
+              "target_grid": [
+                10,
+                21
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 27000000,
+              "p": 0.002788,
+              "target_grid": [
+                9,
+                22
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4060,
+          "value_head": -0.897332,
+          "p_act": 0.529023,
+          "candidates": [
+            {
+              "hand_slot": 0,
+              "card_id": 26000030,
+              "p": 0.556488,
+              "target_grid": [
+                9,
+                31
+              ],
+              "score_hp_swing": 14.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000038,
+              "p": 0.354855,
+              "target_grid": [
+                2,
+                17
+              ],
+              "score_hp_swing": 14.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000021,
+              "p": 0.08848,
+              "target_grid": [
+                8,
+                31
+              ],
+              "score_hp_swing": 14.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceSpirits",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4100,
+          "value_head": -0.946556,
+          "p_act": 0.54467,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000038,
+              "p": 0.51203,
+              "target_grid": [
+                15,
+                17
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000010,
+              "p": 0.410461,
+              "target_grid": [
+                8,
+                31
+              ],
+              "score_hp_swing": -21.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000021,
+              "p": 0.076977,
+              "target_grid": [
+                9,
+                31
+              ],
+              "score_hp_swing": -21.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceGolemite",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4130,
+          "value_head": -1.054011,
+          "p_act": 0.379267,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000021,
+              "p": 0.978496,
+              "target_grid": [
+                15,
+                17
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000010,
+              "p": 0.014319,
+              "target_grid": [
+                9,
+                31
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 28000000,
+              "p": 0.007021,
+              "target_grid": [
+                15,
+                6
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "HogRider",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4170,
+          "value_head": -1.193066,
+          "p_act": 0.481943,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 28000000,
+              "p": 0.759625,
+              "target_grid": [
+                14,
+                9
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 27000000,
+              "p": 0.131967,
+              "target_grid": [
+                9,
+                17
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.088785,
+              "target_grid": [
+                9,
+                17
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Fireball",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4190,
+          "value_head": -1.141537,
+          "p_act": 0.584719,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.94143,
+              "target_grid": [
+                14,
+                17
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 27000000,
+              "p": 0.051913,
+              "target_grid": [
+                17,
+                18
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000010,
+              "p": 0.004306,
+              "target_grid": [
+                16,
+                17
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4300,
+          "value_head": -1.320705,
+          "p_act": 0.527521,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 27000000,
+              "p": 0.441654,
+              "target_grid": [
+                9,
+                22
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.35746,
+              "target_grid": [
+                13,
+                17
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.185157,
+              "target_grid": [
+                17,
+                24
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Cannon",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4370,
+          "value_head": -1.185225,
+          "p_act": 0.39377,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 28000011,
+              "p": 0.515794,
+              "target_grid": [
+                14,
+                17
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.325686,
+              "target_grid": [
+                17,
+                24
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 26000030,
+              "p": 0.107235,
+              "target_grid": [
+                11,
+                22
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4400,
+          "value_head": -1.322754,
+          "p_act": 0.407488,
+          "candidates": [
+            {
+              "hand_slot": 1,
+              "card_id": 26000030,
+              "p": 0.431399,
+              "target_grid": [
+                10,
+                17
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 26000010,
+              "p": 0.329125,
+              "target_grid": [
+                16,
+                26
+              ],
+              "score_hp_swing": 0.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000038,
+              "p": 0.18868,
+              "target_grid": [
+                12,
+                17
+              ],
+              "score_hp_swing": 0.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceSpirits",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4430,
+          "value_head": -1.407444,
+          "p_act": 0.485726,
+          "candidates": [
+            {
+              "hand_slot": 0,
+              "card_id": 26000010,
+              "p": 0.641911,
+              "target_grid": [
+                15,
+                26
+              ],
+              "score_hp_swing": -370.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 26000038,
+              "p": 0.315338,
+              "target_grid": [
+                16,
+                25
+              ],
+              "score_hp_swing": -370.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.035359,
+              "target_grid": [
+                9,
+                26
+              ],
+              "score_hp_swing": -370.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Skeletons",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4470,
+          "value_head": -1.560607,
+          "p_act": 0.61532,
+          "candidates": [
+            {
+              "hand_slot": 2,
+              "card_id": 26000038,
+              "p": 0.978257,
+              "target_grid": [
+                15,
+                24
+              ],
+              "score_hp_swing": -183.0
+            },
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.011157,
+              "target_grid": [
+                9,
+                26
+              ],
+              "score_hp_swing": -183.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 28000000,
+              "p": 0.006636,
+              "target_grid": [
+                13,
+                19
+              ],
+              "score_hp_swing": -183.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "IceGolemite",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4520,
+          "value_head": -1.642244,
+          "p_act": 0.487952,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 26000014,
+              "p": 0.313393,
+              "target_grid": [
+                9,
+                26
+              ],
+              "score_hp_swing": -183.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 27000000,
+              "p": 0.306879,
+              "target_grid": [
+                12,
+                25
+              ],
+              "score_hp_swing": -183.0
+            },
+            {
+              "hand_slot": 0,
+              "card_id": 28000000,
+              "p": 0.269194,
+              "target_grid": [
+                15,
+                26
+              ],
+              "score_hp_swing": -183.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Musketeer",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        },
+        {
+          "tick": 4540,
+          "value_head": -1.647098,
+          "p_act": 0.533624,
+          "candidates": [
+            {
+              "hand_slot": 3,
+              "card_id": 28000011,
+              "p": 0.999231,
+              "target_grid": [
+                14,
+                27
+              ],
+              "score_hp_swing": -66.0
+            },
+            {
+              "hand_slot": 2,
+              "card_id": 27000000,
+              "p": 0.000289,
+              "target_grid": [
+                14,
+                27
+              ],
+              "score_hp_swing": -66.0
+            },
+            {
+              "hand_slot": 1,
+              "card_id": 26000021,
+              "p": 0.000288,
+              "target_grid": [
+                14,
+                27
+              ],
+              "score_hp_swing": -66.0
+            }
+          ],
+          "executed_idx": 0,
+          "executed_card": "Log",
+          "proposed_idx": -1,
+          "diverges": false,
+          "importance_ratio_prop_over_exec": 0.0,
+          "off_policy_note": "opp action held fixed across branches; score unweighted in shadow v1"
+        }
+      ],
+      "commit_stats": {}
+    }
+  ],
+  "totals": {
+    "games": 2,
+    "ot_events": 59,
+    "divergences": 0,
+    "shadow_p99_max_ms": 11.1
+  }
+}
