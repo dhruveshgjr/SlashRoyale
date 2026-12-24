@@ -56,12 +56,29 @@ BS_PEKKACkpt = str(REPO / "artifacts/Everlight_red_exploiters_bs/l4_pekka_bridge
 BS_RAM_CKPT = str(REPO / "artifacts/Everlight_red_exploiters_bs/l4_ram_ewiz_hut/best_red.pt")
 ALL_DECKS = list(LEAGUE4_BOSS_DECKS.keys())
 
+# Task 20E styles must include Drill, LavaHound, Siege, BS/PEKKA, GY, boss,
+# v80@.5/.8.  Lava/Siege decks are the exact 8-card decks decoded from live
+# Stage C frames (artifacts/live_eval_40.json); heroes/evolved unknown live,
+# so forms are all-zero (deck identity by cards is the style signal).
+CUSTOM_DECKS: dict[str, DeckSpec] = {
+    "lava_live": DeckSpec(name="lava_live",
+                          cards=("Zap", "MegaMinion", "BabyDragon", "Fireball",
+                                   "MinionGiant", "Barbarians", "Tombstone", "LavaHound")),
+    "siege_live": DeckSpec(name="siege_live",
+                           cards=("Mortar", "SkeletonKing", "SkeletonBalloon", "Rascals",
+                                    "BlowdartGoblin", "Fireball", "BarbLog", "GoblinGang")),
+}
+
 # Opponent styles: (style name, checkpoint, gate_bias, fixed deck or None)
 OPP_STYLES = [
     ("v80_050", V80_CKPT, 0.50, None),
     ("v80_080", V80_CKPT, 0.80, None),
     ("bs_pekka", BS_PEKKACkpt, 0.50, "l4_pekka_bridge"),
     ("bs_ram", BS_RAM_CKPT, 0.50, "l4_ram_ewiz_hut"),
+    ("drill", V80_CKPT, 0.50, "l4_goblin_drill"),
+    ("lava", V80_CKPT, 0.50, "lava_live"),
+    ("siege", V80_CKPT, 0.50, "siege_live"),
+    ("graveyard", V80_CKPT, 0.50, "l4_gy_huts_poison"),
 ]
 OPP_BY_NAME = {s[0]: s for s in OPP_STYLES}
 
@@ -104,6 +121,8 @@ def arm_configs() -> dict[str, dict[str, Any]]:
         "OT_p05": dict(base, kind="synced", ot_off=False, ot_gate_bias=0.5),
         "OT_p10": dict(base, kind="synced", ot_off=False, ot_gate_bias=1.0),
         "fixed_build": dict(base, kind="synced", ot_off=False),
+        "fixed_hero": dict(base, kind="synced", ot_off=False, hero_coding="on"),
+        "old_build": dict(base),  # explicit alias of baseline (sync OFF, OT OFF)
     }
 
 
@@ -168,7 +187,7 @@ def run_one(task: tuple[str, dict[str, Any]]) -> dict[str, Any]:
     spec = task[1]["spec"]
     seat = int(spec["seat"])
     opp_seat = 1 - seat
-    boss_spec: DeckSpec = LEAGUE4_BOSS_DECKS[str(spec["deck"])]
+    boss_spec: DeckSpec = CUSTOM_DECKS.get(str(spec["deck"])) or LEAGUE4_BOSS_DECKS[str(spec["deck"])]
     blue = HOG26_HERO_IG if seat == 0 else boss_spec
     red = boss_spec if seat == 0 else HOG26_HERO_IG
     decision_ms = int(spec.get("decision_ms", 500))
@@ -294,6 +313,31 @@ def _tv_distance(hist_a: Counter, hist_b: Counter) -> float:
     return round(0.5 * sum(abs(hist_a.get(k, 0) / na - hist_b.get(k, 0) / nb) for k in keys), 4)
 
 
+def _task_key(arm: str, spec_or_row: dict[str, Any]) -> tuple:
+    return (str(arm), int(spec_or_row["seed"]), int(spec_or_row["seat"]),
+            str(spec_or_row["opp_style"]), str(spec_or_row["deck"]))
+
+
+def load_checkpoint_rows(path: Path) -> list[dict[str, Any]]:
+    """Load rows.jsonl checkpoint (tolerates a truncated final line)."""
+    rows: list[dict[str, Any]] = []
+    if not path.is_file():
+        return rows
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            break  # crash mid-write: keep everything before it
+    return rows
+
+
+def filter_pending(tasks: list, done: set[tuple]) -> list:
+    """Drop tasks already present in a checkpoint (resume support)."""
+    return [t for t in tasks if _task_key(t[0], t[1]["spec"]) not in done]
+
+
 def summarize(rows: list[dict[str, Any]], arm_order: list[str]) -> dict[str, Any]:
     by_arm: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for r in rows:
@@ -398,21 +442,52 @@ def main(argv: list[str] | None = None) -> int:
         "note": "refusals structural 0 in-sim; OT-off arms restore pre-19.3 phase in subclass",
     }
     sidecar = write_run_config_json(out_dir / "run_config.json", run_config)
-    print(f"task20_screen: {len(arm_order)} arms x {n} paired seeds = {len(arm_order) * n} games; sidecar={sidecar}", flush=True)
-    tasks = [(arm, {"arm_cfg": cfgs[arm], "spec": spec}) for arm in arm_order for spec in specs]
+    # Resume checkpointing (Overnight #2 P0): rows.jsonl is appended per game;
+    # a restart with identical arms/n/seed-base reuses completed rows instead
+    # of losing the whole batch (previous chain lost 35 min to a restart).
+    ckpt_path = out_dir / "rows.jsonl"
+    rows = load_checkpoint_rows(ckpt_path)
+    _cfg_fp = {"arms": arm_order, "n": n, "seed_base": args.seed_base,
+               "decision_ms": args.decision_ms}
+    _fp_path = out_dir / "rows_fingerprint.json"
+    if rows and _fp_path.is_file():
+        try:
+            _prev_fp = json.loads(_fp_path.read_text(encoding="utf-8"))
+        except Exception:
+            _prev_fp = None
+        if _prev_fp != _cfg_fp:
+            _stale = out_dir / f"rows_stale_{int(time.time())}.jsonl"
+            ckpt_path.replace(_stale)
+            rows = []
+            print(f"task20_screen: checkpoint fingerprint mismatch; archived to {_stale}", flush=True)
+    if rows:
+        _fp_path.write_text(json.dumps(_cfg_fp, indent=2) + "\n", encoding="utf-8")
+    done = {_task_key(str(r["arm"]), r) for r in rows}
+    all_tasks = [(arm, {"arm_cfg": cfgs[arm], "spec": spec}) for arm in arm_order for spec in specs]
+    tasks = filter_pending(all_tasks, done)
+    print(f"task20_screen: {len(arm_order)} arms x {n} paired seeds = {len(all_tasks)} games; "
+          f"resumed={len(rows)} pending={len(tasks)}; sidecar={sidecar}", flush=True)
     t0 = time.monotonic()
-    rows: list[dict[str, Any]] = []
+    total = len(all_tasks)
+
+    def _record(r: dict[str, Any]) -> None:
+        rows.append(r)
+        with ckpt_path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(r) + "\n")
+            fh.flush()
+
     if args.workers and args.workers > 1:
         with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as ex:
             for i, r in enumerate(ex.map(run_one, tasks, chunksize=1), 1):
-                rows.append(r)
+                _record(r)
+                done_n = len(done) + i
                 if i % 25 == 0 or i == len(tasks):
-                    print(f"  progress {i}/{len(tasks)} ({time.monotonic() - t0:.0f}s) last={r['arm']} seed={r['seed']} w={r['win']}", flush=True)
+                    print(f"  progress {done_n}/{total} ({time.monotonic() - t0:.0f}s) last={r['arm']} seed={r['seed']} w={r['win']}", flush=True)
     else:
         for i, t in enumerate(tasks, 1):
             r = run_one(t)
-            rows.append(r)
-            print(f"  [{i}/{len(tasks)}] {r['arm']} seed={r['seed']} win={r['win']} plays={r['plays']}", flush=True)
+            _record(r)
+            print(f"  [{len(done) + i}/{total}] {r['arm']} seed={r['seed']} win={r['win']} plays={r['plays']}", flush=True)
     summary = summarize(rows, arm_order)
     payload = {"run_config": run_config, "summary": summary, "rows": rows,
                "elapsed_s": round(time.monotonic() - t0, 1)}

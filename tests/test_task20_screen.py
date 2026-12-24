@@ -2,7 +2,15 @@
 
 from collections import Counter
 
-from hog26.task20_screen import arm_configs, build_specs, summarize, wilson
+from hog26.task20_screen import (
+    _task_key,
+    arm_configs,
+    build_specs,
+    filter_pending,
+    load_checkpoint_rows,
+    summarize,
+    wilson,
+)
 
 
 def test_specs_are_paired_and_multi_style():
@@ -11,7 +19,8 @@ def test_specs_are_paired_and_multi_style():
     assert a == b  # identical spec list for every arm
     assert [s["seed"] for s in a] == list(range(20000, 20100))
     assert Counter(s["opp_style"] for s in a) == {
-        "v80_050": 25, "v80_080": 25, "bs_pekka": 25, "bs_ram": 25}
+        "v80_050": 13, "v80_080": 13, "bs_pekka": 13, "bs_ram": 13,
+        "drill": 12, "lava": 12, "siege": 12, "graveyard": 12}
     assert Counter(s["seat"] for s in a) == {0: 50, 1: 50}
     # BS exploiters face their trained decks; v80 styles rotate boss decks incl. Drill/GY/Sparky.
     assert all(s["deck"] == "l4_pekka_bridge" for s in a if s["opp_style"] == "bs_pekka")
@@ -29,6 +38,21 @@ def test_arm_configs_cover_stage_a():
     assert cfgs["A3_both"]["kind"] == "synced" and cfgs["A3_both"]["ot_off"] is False
     assert cfgs["A8_hero_on"]["hero_coding"] == "on"
     assert cfgs["A9_tapper"]["tapper"] is True
+
+
+def test_checkpoint_load_and_filter_pending(tmp_path):
+    specs = build_specs(4, seed_base=99000)
+    tasks = [("baseline", {"arm_cfg": {}, "spec": s}) for s in specs]
+    done_row = {"arm": "baseline", **specs[1]}
+    p = tmp_path / "rows.jsonl"
+    p.write_text('{"arm": "baseline", "seed": 99001, "seat": 1, "opp_style": "v80_080", "deck": "hog_mirror"}\n'
+                 '{"truncated": ')
+    rows = load_checkpoint_rows(p)
+    assert len(rows) == 1  # truncated tail tolerated
+    done = {_task_key(r["arm"], r) for r in rows}
+    pending = filter_pending(tasks, done)
+    assert len(pending) == 3
+    assert _task_key("baseline", specs[1]) in done
 
 
 def test_wilson90_and_summarize_tv():

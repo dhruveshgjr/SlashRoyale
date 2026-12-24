@@ -1,0 +1,31 @@
+task20_screen: 2 arms x 300 paired seeds = 600 games; sidecar=/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20e_s2/run_config.json
+  progress 25/600 (489s) last=baseline seed=45024 w=0
+  progress 50/600 (945s) last=baseline seed=45049 w=0
+  progress 75/600 (1540s) last=baseline seed=45074 w=0
+  progress 100/600 (1983s) last=baseline seed=45099 w=1
+  progress 125/600 (2575s) last=baseline seed=45124 w=0
+  progress 150/600 (3107s) last=baseline seed=45149 w=1
+  progress 175/600 (3653s) last=baseline seed=45174 w=1
+  progress 200/600 (4217s) last=baseline seed=45199 w=0
+  progress 225/600 (4829s) last=baseline seed=45224 w=0
+  progress 250/600 (5386s) last=baseline seed=45249 w=1
+  progress 275/600 (6026s) last=baseline seed=45274 w=1
+  progress 300/600 (6546s) last=baseline seed=45299 w=0
+  progress 325/600 (7017s) last=fixed_build seed=45024 w=0
+  progress 350/600 (7529s) last=fixed_build seed=45049 w=1
+  progress 375/600 (8130s) last=fixed_build seed=45074 w=0
+  progress 400/600 (8628s) last=fixed_build seed=45099 w=1
+  progress 425/600 (9255s) last=fixed_build seed=45124 w=0
+  progress 450/600 (9722s) last=fixed_build seed=45149 w=1
+  progress 475/600 (10251s) last=fixed_build seed=45174 w=1
+  progress 500/600 (10795s) last=fixed_build seed=45199 w=0
+  progress 525/600 (11400s) last=fixed_build seed=45224 w=0
+  progress 550/600 (11887s) last=fixed_build seed=45249 w=1
+  progress 575/600 (12406s) last=fixed_build seed=45274 w=1
+  progress 600/600 (12850s) last=fixed_build seed=45299 w=0
+
+arm                  WR             CI90    act  lt3TV   netHP/g   p99ms
+baseline          46.3%     [41.7, 51.1]  0.124  0.000      -150   209.3  styles=bs_pekka:50.0%(n=38), bs_ram:47.4%(n=38), drill:35.1%(n=37), graveyard:5.4%(n=37), lava:54.1%(n=37), siege:75.7%(n=37), v80_050:55.3%(n=38), v80_080:47.4%(n=38)
+fixed_build       48.0%     [43.3, 52.7]  0.124  0.002      -115   205.1  styles=bs_pekka:47.4%(n=38), bs_ram:44.7%(n=38), drill:43.2%(n=37), graveyard:5.4%(n=37), lava:54.1%(n=37), siege:73.0%(n=37), v80_050:57.9%(n=38), v80_080:57.9%(n=38)
+saved /Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20e_s2/report.json in 12851s
+EXIT=0
