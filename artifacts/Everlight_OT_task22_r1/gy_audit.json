@@ -1,0 +1,116 @@
+{
+  "task": "Task22 Amendment A GY audit",
+  "base_checkpoint": "artifacts/Everlight_blue_league_r3/best_blue.pt",
+  "n_games": 60,
+  "seed_families": [
+    70000,
+    71000,
+    72000
+  ],
+  "decks": [
+    "l4_gy_huts_poison",
+    "l4_giant_gy_bowler_witch",
+    "gy_live_cage",
+    "gy_live_witch"
+  ],
+  "pooled": {
+    "games": 60,
+    "wins": 14,
+    "wr_pct": 23.3,
+    "ci90": [
+      15.6,
+      33.3
+    ]
+  },
+  "sim_spec_gy": {
+    "games": 30,
+    "wins": 4,
+    "wr_pct": 13.3,
+    "ci90": [
+      6.1,
+      26.6
+    ]
+  },
+  "live_extracted_gy": {
+    "games": 30,
+    "wins": 10,
+    "wr_pct": 33.3,
+    "ci90": [
+      21.1,
+      48.3
+    ]
+  },
+  "by_deck": {
+    "l4_gy_huts_poison": {
+      "games": 15,
+      "wins": 0,
+      "wr_pct": 0.0,
+      "ci90": [
+        0.0,
+        15.3
+      ]
+    },
+    "l4_giant_gy_bowler_witch": {
+      "games": 15,
+      "wins": 4,
+      "wr_pct": 26.7,
+      "ci90": [
+        12.6,
+        47.9
+      ]
+    },
+    "gy_live_cage": {
+      "games": 15,
+      "wins": 4,
+      "wr_pct": 26.7,
+      "ci90": [
+        12.6,
+        47.9
+      ]
+    },
+    "gy_live_witch": {
+      "games": 15,
+      "wins": 6,
+      "wr_pct": 40.0,
+      "ci90": [
+        22.3,
+        60.7
+      ]
+    }
+  },
+  "by_family": {
+    "70000": {
+      "games": 20,
+      "wins": 7,
+      "wr_pct": 35.0,
+      "ci90": [
+        20.2,
+        53.3
+      ]
+    },
+    "71000": {
+      "games": 20,
+      "wins": 3,
+      "wr_pct": 15.0,
+      "ci90": [
+        6.2,
+        32.2
+      ]
+    },
+    "72000": {
+      "games": 20,
+      "wins": 4,
+      "wr_pct": 20.0,
+      "ci90": [
+        9.3,
+        37.8
+      ]
+    }
+  },
+  "mean_net_dmg": -739.5,
+  "verdict_thresholds": "DETERMINISTIC_ARTIFACT iff wins<=1 and WR<=5% over 60; SUSPECT iff WR<20%; else CLEAN",
+  "verdict": "CLEAN",
+  "recommended_gy_weight": 3.0,
+  "flag_gy_sim_artifact": false,
+  "rows_file": "gy_audit_rows.jsonl"
+}
