@@ -83,6 +83,32 @@ caffeinate -i .venv/bin/python -m hog26.finetune_everlight \
   --out artifacts/Everlight_OT_targeted_v1
 ```
 
+## Revision 2026-12-24 (Overnight #2 P4 audits — lethal conversion + disaster cells)
+
+Evidence from 140 decoded live games (r3 30 + Stage C 40 + climb 70):
+- Enemy princess reached <1000 HP in 97/140 games (69%); it fell in 80 (82%).
+- BUT: 35/78 losses (45%) also reached <1000, and 18 of those fell — we
+  convert and still lose (opponent takes 2 towers or wins tiebreak).
+- Non-conversion concentrated in OT: regulation <1000 games 6/6 fell;
+  OT <1000 games 74/91 fell (81%), 17 never fell.
+- Disaster cells (live n≥4): Goblin Drill 2W-8L (20%), Graveyard 1W-5L (17%),
+  Lava Hound 1W-4L (20%), Sparky 2W-6L (25%), Siege 3W-4L (43%).
+- Sim corroboration: Graveyard 5.4% WR in BOTH S2 builds with 0/37 discordant
+  pairs (deterministic loss matchup in sim); fixed-vs-old paired +1.7pp only.
+
+Revised oversample weights (owner to confirm):
+- Sudden-death/OT starts (tick≥3600, tied crowns): 40% of rollouts.
+- Regulation-closing scenarios (start tick 3000–3600, one tower <1500 HP,
+  lethal spell/chip conversion rewarded): 15%.
+- Drill decks ×3 weight; LavaHound ×3; Siege ×2.5; Graveyard ×3;
+  Sparky ×2.5; BS/PEKKA ×2; general retention 35%.
+- Opponents: v80@0.5/0.8 + BS exploiter checkpoints + live-extracted
+  Lava/Siege decks (task20_screen CUSTOM_DECKS) under v80.
+
+Trigger status at revision: champion climb rolling WR 45.7% (n=70) — below
+the 52% P5 bar but the formal trigger evaluates at n=100 champion games.
+Drill+Lava+Siege live cells are already <35% combined (5W-16L, 24%).
+
 ## Open owner decisions before launch
 1. Warm-start r3 vs r2.
 2. Commit-sync live default for training matching (ON per Task 19 flip, or OFF per Stage C live signal).
