@@ -1,0 +1,152 @@
+{
+  "task": "Task-22 final probe Step-1 capability + reproducibility check",
+  "timestamp_utc": "2026-12-25T18:13:44Z",
+  "config": "primary bridge_argmax config: SyncedFirstLightBridge gate0.5 anti-leak40 bd0 hero off + FirstLightBridge(opp, sample=False) gate_bias=opp_gate (0.5) anti-leak40 bd0",
+  "n_games": 4,
+  "opponent_argmax_runtime_verified": true,
+  "probe_rule": "every opponent act: payload sample flag false AND server debug echo sample=false, gate_bias in [0.5,0.5]",
+  "gate_rows_replay_all_deterministic_fields_match": true,
+  "comparisons": [
+    {
+      "arm": "base_r3",
+      "seed": 50045,
+      "seat": 1,
+      "opp_style": "lava",
+      "deck": "lava_live",
+      "ref_found": true,
+      "match_all_deterministic": true,
+      "diffs": {},
+      "gate_win": 1,
+      "replay_win": 1,
+      "gate_ticks": 2656,
+      "replay_ticks": 2656,
+      "opp_probe": {
+        "opp_acts": 257,
+        "payload_sample_true": 0,
+        "echo_debug_sample_true": 0,
+        "gate_bias_min": 0.5,
+        "gate_bias_max": 0.5,
+        "expected_decode_plan": "biased_argmax"
+      },
+      "opp_bridge_stats": {
+        "launches": 1,
+        "warmup_ok": 1,
+        "episodes_started": 1,
+        "acts": 257,
+        "plays": 15,
+        "anti_leak_forced": 1,
+        "pending_timeouts": 2,
+        "spell_event_pos_fallback": 3,
+        "spell_event:Log": 2,
+        "building_tile_nudged": 1,
+        "spell_event:Fireball": 1
+      }
+    },
+    {
+      "arm": "candidate",
+      "seed": 50013,
+      "seat": 1,
+      "opp_style": "lava",
+      "deck": "lava_live",
+      "ref_found": true,
+      "match_all_deterministic": true,
+      "diffs": {},
+      "gate_win": 1,
+      "replay_win": 1,
+      "gate_ticks": 3600,
+      "replay_ticks": 3600,
+      "opp_probe": {
+        "opp_acts": 351,
+        "payload_sample_true": 0,
+        "echo_debug_sample_true": 0,
+        "gate_bias_min": 0.5,
+        "gate_bias_max": 0.5,
+        "expected_decode_plan": "biased_argmax"
+      },
+      "opp_bridge_stats": {
+        "launches": 1,
+        "warmup_ok": 1,
+        "episodes_started": 1,
+        "acts": 351,
+        "plays": 25,
+        "anti_leak_forced": 1,
+        "hand_substituted": 1,
+        "building_tile_nudged": 2,
+        "spell_event_pos_fallback": 4,
+        "spell_event:Log": 3,
+        "pending_timeouts": 3,
+        "spell_event:Fireball": 1
+      }
+    },
+    {
+      "arm": "candidate",
+      "seed": 50006,
+      "seat": 0,
+      "opp_style": "siege",
+      "deck": "siege_live",
+      "ref_found": true,
+      "match_all_deterministic": true,
+      "diffs": {},
+      "gate_win": 1,
+      "replay_win": 1,
+      "gate_ticks": 3600,
+      "replay_ticks": 3600,
+      "opp_probe": {
+        "opp_acts": 351,
+        "payload_sample_true": 0,
+        "echo_debug_sample_true": 0,
+        "gate_bias_min": 0.5,
+        "gate_bias_max": 0.5,
+        "expected_decode_plan": "biased_argmax"
+      },
+      "opp_bridge_stats": {
+        "launches": 1,
+        "warmup_ok": 1,
+        "episodes_started": 1,
+        "acts": 351,
+        "plays": 26,
+        "anti_leak_forced": 1,
+        "spell_event_pos_fallback": 8,
+        "spell_event:Log": 7,
+        "pending_timeouts": 2,
+        "spell_event:Fireball": 1
+      }
+    },
+    {
+      "arm": "base_r3",
+      "seed": 50007,
+      "seat": 1,
+      "opp_style": "graveyard",
+      "deck": "l4_gy_huts_poison",
+      "ref_found": true,
+      "match_all_deterministic": true,
+      "diffs": {},
+      "gate_win": 0,
+      "replay_win": 0,
+      "gate_ticks": 3600,
+      "replay_ticks": 3600,
+      "opp_probe": {
+        "opp_acts": 351,
+        "payload_sample_true": 0,
+        "echo_debug_sample_true": 0,
+        "gate_bias_min": 0.5,
+        "gate_bias_max": 0.5,
+        "expected_decode_plan": "biased_argmax"
+      },
+      "opp_bridge_stats": {
+        "launches": 1,
+        "warmup_ok": 1,
+        "episodes_started": 1,
+        "acts": 351,
+        "plays": 29,
+        "building_tile_nudged": 3,
+        "anti_leak_forced": 1,
+        "spell_event_pos_fallback": 10,
+        "spell_event:Fireball": 5,
+        "hand_substituted": 1,
+        "spell_event:Log": 5,
+        "pending_timeouts": 2
+      }
+    }
+  ]
+}

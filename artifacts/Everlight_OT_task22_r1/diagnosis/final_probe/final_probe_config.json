@@ -1,0 +1,917 @@
+{
+  "task": "Task-22 final probe (H2 mirror, inference-only)",
+  "pre_registered_utc": "2026-12-25T18:12:49Z",
+  "pre_registered_note": "Written BEFORE any primary-arm game is launched.",
+  "owner_binding": "Do NOT train. Do NOT play live. ONE final probe to complete H2 via the feasible mirror direction, then bind to the result.",
+  "checkpoints": {
+    "base": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r3/best_blue.pt",
+    "base_sha256": "55a2c60f60ca3b426331beadf015d674eb1f2cd48012d11c92ab402aaccd3e30",
+    "candidate": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_OT_task22_r1/upd_060.pt",
+    "candidate_sha256": "65c843341019161a874b989edcfc4fd7d3575a2bbafad20ecdd05eabfeb2a392"
+  },
+  "gate_json": {
+    "path": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_OT_task22_r1/gate.json",
+    "sha256": "bfbd754de835d99dbac312981bfe4dc9fccb34c9d01a8bf22298955433414a7e",
+    "untouched": true
+  },
+  "seed_design": {
+    "source": "exact D1 arm-1 specs (task22_diagnose._gate_specs(30)): task20_screen.build_specs(300, seed_base=50000), disaster styles drill/lava/siege/graveyard, first 30 seeds per style sorted by seed",
+    "n_per_style": 30,
+    "styles": [
+      "drill",
+      "lava",
+      "siege",
+      "graveyard"
+    ],
+    "n_total": 120,
+    "n_unique_keys": 120,
+    "seed_min": 50004,
+    "seed_max": 50239,
+    "spec_keys": [
+      [
+        50004,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50005,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50006,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50007,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50012,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50013,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50014,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50015,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50020,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50021,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50022,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50023,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50028,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50029,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50030,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50031,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50036,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50037,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50038,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50039,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50044,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50045,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50046,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50047,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50052,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50053,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50054,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50055,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50060,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50061,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50062,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50063,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50068,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50069,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50070,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50071,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50076,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50077,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50078,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50079,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50084,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50085,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50086,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50087,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50092,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50093,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50094,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50095,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50100,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50101,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50102,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50103,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50108,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50109,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50110,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50111,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50116,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50117,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50118,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50119,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50124,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50125,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50126,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50127,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50132,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50133,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50134,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50135,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50140,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50141,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50142,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50143,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50148,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50149,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50150,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50151,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50156,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50157,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50158,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50159,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50164,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50165,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50166,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50167,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50172,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50173,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50174,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50175,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50180,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50181,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50182,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50183,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50188,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50189,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50190,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50191,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50196,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50197,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50198,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50199,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50204,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50205,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50206,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50207,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50212,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50213,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50214,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50215,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50220,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50221,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50222,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50223,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50228,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50229,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50230,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50231,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ],
+      [
+        50236,
+        0,
+        "drill",
+        "l4_goblin_drill"
+      ],
+      [
+        50237,
+        1,
+        "lava",
+        "lava_live"
+      ],
+      [
+        50238,
+        0,
+        "siege",
+        "siege_live"
+      ],
+      [
+        50239,
+        1,
+        "graveyard",
+        "l4_gy_huts_poison"
+      ]
+    ],
+    "disjoint_from": [
+      "training 950000+",
+      "training-eval 880000+",
+      "GY audit 70000+"
+    ],
+    "pairing_note": "specs are identical for base_r3 and candidate; D1 arm 1 and gate base rows on these same specs are the bridge-live reference"
+  },
+  "primary_arm": {
+    "name": "bridge_argmax",
+    "agent": {
+      "class": "SyncedFirstLightBridge (commit-sync ON)",
+      "gate_bias": 0.5,
+      "anti_leak_ticks": 40,
+      "bridge_defense_ticks": 0,
+      "hero_coding": "off",
+      "enable_hero_abilities": false,
+      "sample": false
+    },
+    "opponent": {
+      "class": "FirstLightBridge (live bridge opponent)",
+      "sample": false,
+      "decode_plan": "biased_argmax (gate_bias=opp_gate per spec; 0.5 for all four disaster styles)",
+      "anti_leak_ticks": 40,
+      "bridge_defense_ticks": 0
+    },
+    "how_argmax_is_forced": "Explicit FirstLightBridge(..., sample=False) kwarg in this new file -> _request sends no sample flag -> fl_debug_server decode_plan(gate_bias, sample=False) = biased_argmax. No protected edits. Runtime evidence: opponent act payloads and server debug echoes record sample=False and gate_bias=0.5.",
+    "arms": [
+      "base_r3",
+      "candidate"
+    ],
+    "n_paired_target": 120
+  },
+  "reference_arms_bridge_live": {
+    "candidate_d1_arm1": {
+      "file": "artifacts/Everlight_OT_task22_r1/gate_eval/rows.jsonl (candidate rows on the exact 120 specs; identical to diagnosis/antileak_ablation.json arm1_live_matched_synced_al40)",
+      "recorded_overall_disaster": {
+        "n": 120,
+        "wins": 53,
+        "wr_pct": 44.2
+      },
+      "recorded_lava": {
+        "n": 30,
+        "wins": 16,
+        "wr_pct": 53.3
+      }
+    },
+    "base_bridge_live": {
+      "file": "artifacts/Everlight_OT_task22_r1/gate_eval/rows.jsonl (base_r3 rows on the exact 120 specs; same live-matched flags)"
+    }
+  },
+  "pre_registered_interpretation": {
+    "swing_definitions": {
+      "candidate_swing_pp": "candidate disaster WR(bridge_argmax) - candidate disaster WR(D1 arm1 bridge_live), paired subset",
+      "base_swing_pp": "base disaster WR(bridge_argmax) - base disaster WR (bridge_live gate base rows), paired subset"
+    },
+    "H2_CONFIRMED": "candidate_swing_pp >= +10.0 AND base_swing_pp <= +4.0 (candidate-specific overfit; base does not swing up equally)",
+    "H2_REFUTED": "candidate_swing_pp < +10.0 OR base_swing_pp > +4.0 (base swings equally / harness-wide)",
+    "BLOCKER": "bridge cannot force opponent argmax without protected edits -> STOP_TRAINING_FINAL (not expected: sample=False is supported)",
+    "lava": "reported separately; not gated on Lava alone (n=30)",
+    "ci_method": "paired per-spec win differences, normal approx z=1.6448536",
+    "partial_n_rule": "at the 75-min stop-launch mark no new games are launched; achieved paired n reported honestly and marked partial if <120"
+  },
+  "optional_arm": {
+    "name": "lockstep_argmax_same_seeds",
+    "condition": "only if >= 30 min remain after primary completes",
+    "design": "finetune_everlight._lockstep_games(agent_mode='greedy', agent_gate_bias=0.5, opp_gate_bias=0.5) base+candidate on exact same 120 specs; deconfounds seed-family vs harness in the 31.9pp D0 disaster gap (D0 used fresh 910000+ seeds)",
+    "output": "harness_2x2.json"
+  },
+  "caps": {
+    "wall_cap_min": 90,
+    "stop_launch_min": 75,
+    "session_start_epoch": 1798221794,
+    "stop_launch_epoch": 1798226294,
+    "wall_cap_epoch": 1798227194,
+    "session_start_local": "2026-12-25 23:33:14 IST",
+    "stop_launch_local": "2026-12-26 00:48:14 IST",
+    "wall_cap_local": "2026-12-26 01:03:14 IST"
+  },
+  "git": {
+    "head": "9b10a15da5aa462de4e2953a3f9b9c5f8880aa39",
+    "status_porcelain_baseline": [
+      "M hog26/auto_requeue.py",
+      " M hog26/finetune_everlight.py",
+      " M hog26/firstlight_bridge.py",
+      " M hog26/fl_tournament.py",
+      " M hog26/hero_ability.py",
+      " M hog26/play_live.py",
+      "?? caller_tune_playlist.md",
+      "?? hog26/build_live_blue_bc.py",
+      "?? hog26/counter_efficiency.py",
+      "?? hog26/diag_eval_compat.py",
+      "?? hog26/diag_failure_audit.py",
+      "?? hog26/diag_gate_validation.py",
+      "?? hog26/diag_hog_cycle_diff.py",
+      "?? hog26/diag_matchup_profile.py",
+      "?? hog26/diag_opponent_bc_audit.py",
+      "?? hog26/diag_red_handicap.py",
+      "?? hog26/diag_red_seat_strength.py",
+      "?? hog26/diag_transfer_l4.py",
+      "?? hog26/diag_transfer_l4_verify.py",
+      "?? hog26/eval_league4.py",
+      "?? hog26/eval_league4_safe.py",
+      "?? hog26/eval_single_l4.py",
+      "?? hog26/hero_evo_shadow.py",
+      "?? hog26/league4_sim.py",
+      "?? hog26/live_run_manifest.py",
+      "?? hog26/live_validate_stageF.py",
+      "?? hog26/match_clock.py",
+      "?? hog26/phase2b_paired_eval.py",
+      "?? hog26/replay_regression19.py",
+      "?? hog26/stageC_league4.py",
+      "?? hog26/stageD_lstm.py",
+      "?? hog26/stageE_bc.py",
+      "?? hog26/synced_firstlight_bridge.py",
+      "?? hog26/task22_final_probe.py",
+      "?? hog26/train_blue_league_ppo.py",
+      "?? hog26/train_blue_league_ppo_v2.py",
+      "?? hog26/train_blue_league_r3.py",
+      "?? hog26/train_live_blue_bc.py",
+      "?? hog26/train_red_exploiter_bs.py",
+      "?? hog26/train_red_exploiters.py",
+      "?? hog26/train_red_seat_bc.py",
+      "?? hog26/train_stageF2.py",
+      "?? hog26/train_stageF_v80e1.py",
+      "?? hog26/train_stage_e_redo.py",
+      "?? hog26/validate_hero_ability.py",
+      "?? hog26/validate_red_seat_001.py",
+      "?? scripts/run_stageF2_parallel.sh",
+      "?? tests/test_counter_efficiency.py",
+      "?? tests/test_counter_hold_and_ledger.py",
+      "?? tests/test_eval_league4_safe.py",
+      "?? tests/test_hero_ability_min_elixir.py",
+      "?? tests/test_hero_evo_shadow.py",
+      "?? tests/test_hero_ice_golem.py",
+      "?? tests/test_league4_sim.py",
+      "?? tests/test_live_run_manifest.py",
+      "?? tests/test_match_clock.py",
+      "?? tests/test_ot_gate_bias.py",
+      "?? tests/test_play_live_adb_recovery.py",
+      "?? tests/test_synced_bridge.py",
+      "?? tests/test_task19_bridge_wiring.py"
+    ],
+    "modified_tracked_baseline": [
+      "og26/auto_requeue.py",
+      "hog26/finetune_everlight.py",
+      "hog26/firstlight_bridge.py",
+      "hog26/fl_tournament.py",
+      "hog26/hero_ability.py",
+      "hog26/play_live.py"
+    ],
+    "expected_owner_modified": [
+      "hog26/auto_requeue.py",
+      "hog26/finetune_everlight.py",
+      "hog26/firstlight_bridge.py",
+      "hog26/fl_tournament.py",
+      "hog26/hero_ability.py",
+      "hog26/play_live.py"
+    ]
+  },
+  "constraints": {
+    "no_training": true,
+    "no_live_games": true,
+    "no_promotion": true,
+    "no_protected_edits": true
+  }
+}
