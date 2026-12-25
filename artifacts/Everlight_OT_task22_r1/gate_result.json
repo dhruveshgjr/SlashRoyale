@@ -1,0 +1,152 @@
+{
+  "task": "Task22 Step6 paired gate eval",
+  "gate_file": "gate.json",
+  "candidate": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_OT_task22_r1/upd_060.pt",
+  "candidate_sha256": "65c843341019161a874b989edcfc4fd7d3575a2bbafad20ecdd05eabfeb2a392",
+  "base_checkpoint": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r3/best_blue.pt",
+  "n_specs": 300,
+  "rows_base": 300,
+  "rows_cand": 300,
+  "start_failures": 0,
+  "pooled_paired": {
+    "n_paired": 300,
+    "delta_pp": -4.0,
+    "ci90": [
+      -9.9,
+      1.9
+    ],
+    "wins_base": 155,
+    "wins_cand": 143
+  },
+  "by_style": {
+    "bs_pekka": {
+      "n_paired": 38,
+      "delta_pp": -10.53,
+      "ci90": [
+        -27.84,
+        6.79
+      ],
+      "wins_base": 21,
+      "wins_cand": 17
+    },
+    "bs_ram": {
+      "n_paired": 38,
+      "delta_pp": 0.0,
+      "ci90": [
+        -17.55,
+        17.55
+      ],
+      "wins_base": 20,
+      "wins_cand": 20
+    },
+    "drill": {
+      "n_paired": 37,
+      "delta_pp": -8.11,
+      "ci90": [
+        -26.56,
+        10.34
+      ],
+      "wins_base": 18,
+      "wins_cand": 15
+    },
+    "graveyard": {
+      "n_paired": 37,
+      "delta_pp": 0.0,
+      "ci90": [
+        -9.01,
+        9.01
+      ],
+      "wins_base": 2,
+      "wins_cand": 2
+    },
+    "lava": {
+      "n_paired": 37,
+      "delta_pp": -21.62,
+      "ci90": [
+        -39.8,
+        -3.44
+      ],
+      "wins_base": 28,
+      "wins_cand": 20
+    },
+    "siege": {
+      "n_paired": 37,
+      "delta_pp": -5.41,
+      "ci90": [
+        -20.95,
+        10.14
+      ],
+      "wins_base": 29,
+      "wins_cand": 27
+    },
+    "v80_050": {
+      "n_paired": 38,
+      "delta_pp": -2.63,
+      "ci90": [
+        -21.74,
+        16.48
+      ],
+      "wins_base": 20,
+      "wins_cand": 19
+    },
+    "v80_080": {
+      "n_paired": 38,
+      "delta_pp": 15.79,
+      "ci90": [
+        -0.06,
+        31.64
+      ],
+      "wins_base": 17,
+      "wins_cand": 23
+    }
+  },
+  "disaster_pool": {
+    "n_paired": 148,
+    "delta_pp": -8.78,
+    "ci90": [
+      -16.66,
+      -0.91
+    ],
+    "wins_base": 77,
+    "wins_cand": 64
+  },
+  "general_pool": {
+    "n_paired": 76,
+    "delta_pp": 6.58,
+    "ci90": [
+      -5.87,
+      19.03
+    ],
+    "wins_base": 37,
+    "wins_cand": 42
+  },
+  "elixir_candidate": {
+    "avg_el": 5.789,
+    "under_3_el_rate": 0.1157,
+    "el_ticks": 135185
+  },
+  "elixir_base": {
+    "avg_el": 5.646,
+    "under_3_el_rate": 0.1281,
+    "el_ticks": 136579
+  },
+  "usage_failures": [],
+  "nan_trips_total_training": 0,
+  "checks": {
+    "paired_delta_pp>=5.0": false,
+    "ci90_lower>=0.0": false,
+    "general_retention_floor>=-3.5": true,
+    "disaster_cells>=-5.0": false,
+    "elixir_avg>=5.45": true,
+    "under_3_el_rate<=0.145": true,
+    "usage_gate": true,
+    "nan_trips<=0": true
+  },
+  "pass": false,
+  "ready_for_live_exam": false,
+  "live_flag_mismatch": false,
+  "note": "bridge eval fully live-matched (SyncedFirstLightBridge gate0.5 anti-leak40 bd0 hero off)",
+  "elapsed_s": 10713.4,
+  "git_head": "75d043b0e0085f1f1b0bc70359ac91ac6be4c11a",
+  "git_diff_sha16": "3eb0b17b39ab8f91"
+}
