@@ -1,0 +1,2581 @@
+{
+  "task": "D3 Lava replay audit (instrumented re-runs of gate candidate-loss seeds)",
+  "seeds": [
+    50005,
+    50037,
+    50061,
+    50077,
+    50085,
+    50109,
+    50125,
+    50141,
+    50149,
+    50157
+  ],
+  "candidate_losses_summary": {
+    "games": 10,
+    "wins": 0,
+    "enemy_lt1000_reached": 9,
+    "converted": 5,
+    "mean_min_enemy_princess_hp": 1857.7,
+    "mean_first_damage_tick_on_me": 818.0,
+    "mean_first_damage_tick_on_enemy": 469.0,
+    "mean_first_lava_tick": 516.0,
+    "mean_opp_elixir_at_first_lava": 9.9,
+    "mean_my_building_plays": 5.5,
+    "mean_my_spell_plays": 7.8,
+    "mean_lava_plays_by_opp": 4.7,
+    "stats_totals": {
+      "anti_leak_forced": 0,
+      "bridge_defense_forced": 0,
+      "refused_rollback": 0,
+      "hand_substituted": 3,
+      "pending_timeouts": 22,
+      "spell_event_pos_fallback": 58,
+      "building_blocked_dropped": 0,
+      "building_tile_nudged": 2,
+      "elixir_sanity_dropped": 0,
+      "refusal_commit_missed": 0,
+      "commit_failed": 0,
+      "commit_refused": 0,
+      "commit_slot_fallback": 0,
+      "commit_tile_approx": 0,
+      "start_failures": 0,
+      "act_failures": 0
+    }
+  },
+  "base_same_seeds_summary": {
+    "games": 10,
+    "wins": 8,
+    "enemy_lt1000_reached": 9,
+    "converted": 6,
+    "mean_min_enemy_princess_hp": 2058.2,
+    "mean_first_damage_tick_on_me": 784.0,
+    "mean_first_damage_tick_on_enemy": 482.0,
+    "mean_first_lava_tick": 538.0,
+    "mean_opp_elixir_at_first_lava": 9.9,
+    "mean_my_building_plays": 4.1,
+    "mean_my_spell_plays": 7.9,
+    "mean_lava_plays_by_opp": 4.8,
+    "stats_totals": {
+      "anti_leak_forced": 0,
+      "bridge_defense_forced": 0,
+      "refused_rollback": 0,
+      "hand_substituted": 6,
+      "pending_timeouts": 30,
+      "spell_event_pos_fallback": 47,
+      "building_blocked_dropped": 0,
+      "building_tile_nudged": 0,
+      "elixir_sanity_dropped": 0,
+      "refusal_commit_missed": 0,
+      "commit_failed": 0,
+      "commit_refused": 0,
+      "commit_slot_fallback": 0,
+      "commit_tile_approx": 0,
+      "start_failures": 0,
+      "act_failures": 0
+    }
+  },
+  "paired": {
+    "n_paired": 10,
+    "delta_pp": -80.0,
+    "ci90": [
+      -101.93,
+      -58.07
+    ],
+    "wins_base": 8,
+    "wins_cand": 0
+  },
+  "per_game": [
+    {
+      "seed": 50005,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": 192,
+      "min_enemy_princess_hp": 277,
+      "min_enemy_princess_tick": 4330,
+      "converted": false,
+      "first_dmg_me": 920,
+      "first_dmg_enemy": 930,
+      "first_lava_tick": 1090,
+      "opp_el_at_lava": 9.64,
+      "building_plays": [
+        {
+          "tick": 1460,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 17500,
+          "elixir_me": 7.96
+        },
+        {
+          "tick": 2680,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 6.75
+        },
+        {
+          "tick": 2900,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 19500,
+          "elixir_me": 3.61
+        },
+        {
+          "tick": 3750,
+          "card": "Cannon",
+          "x": 11500,
+          "y": 18500,
+          "elixir_me": 3.96
+        },
+        {
+          "tick": 4480,
+          "card": "Cannon",
+          "x": 11500,
+          "y": 22500,
+          "elixir_me": 3.04
+        },
+        {
+          "tick": 4800,
+          "card": "Cannon",
+          "x": 11500,
+          "y": 21500,
+          "elixir_me": 4.46
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 850,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 12500,
+          "elixir_me": 5.07
+        },
+        {
+          "tick": 1700,
+          "card": "Fireball",
+          "x": 15500,
+          "y": 20500,
+          "elixir_me": 6.25
+        },
+        {
+          "tick": 2030,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 4.14
+        },
+        {
+          "tick": 3220,
+          "card": "Log",
+          "x": 2500,
+          "y": 17500,
+          "elixir_me": 7.04
+        },
+        {
+          "tick": 3480,
+          "card": "Log",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 3.32
+        },
+        {
+          "tick": 3840,
+          "card": "Fireball",
+          "x": 15500,
+          "y": 20500,
+          "elixir_me": 4.18
+        },
+        {
+          "tick": 4250,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 5.82
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 1,
+        "pending_timeouts": 2,
+        "spell_event_pos_fallback": 6,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 1,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50005,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 1,
+      "net_dmg": 928,
+      "min_enemy_princess_hp": 154,
+      "min_enemy_princess_tick": 3980,
+      "converted": false,
+      "first_dmg_me": 850,
+      "first_dmg_enemy": 1050,
+      "first_lava_tick": 1470,
+      "opp_el_at_lava": 9.54,
+      "building_plays": [
+        {
+          "tick": 1930,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 17500,
+          "elixir_me": 6.46
+        },
+        {
+          "tick": 3120,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 17500,
+          "elixir_me": 6.57
+        },
+        {
+          "tick": 3360,
+          "card": "Cannon",
+          "x": 17500,
+          "y": 18500,
+          "elixir_me": 4.14
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 290,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 6.18
+        },
+        {
+          "tick": 990,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 9500,
+          "elixir_me": 5.68
+        },
+        {
+          "tick": 2160,
+          "card": "Fireball",
+          "x": 4500,
+          "y": 20500,
+          "elixir_me": 4.57
+        },
+        {
+          "tick": 2610,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 6.36
+        },
+        {
+          "tick": 2870,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 5.64
+        },
+        {
+          "tick": 3500,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 2.14
+        },
+        {
+          "tick": 3900,
+          "card": "Fireball",
+          "x": 13500,
+          "y": 9500,
+          "elixir_me": 4.43
+        },
+        {
+          "tick": 4230,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 9500,
+          "elixir_me": 4.21
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 2,
+        "pending_timeouts": 0,
+        "spell_event_pos_fallback": 4,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50037,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": 285,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 1580,
+      "converted": true,
+      "first_dmg_me": 610,
+      "first_dmg_enemy": 330,
+      "first_lava_tick": 230,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 1830,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 5.68
+        },
+        {
+          "tick": 3030,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 17500,
+          "elixir_me": 5.36
+        },
+        {
+          "tick": 3290,
+          "card": "Cannon",
+          "x": 11500,
+          "y": 22500,
+          "elixir_me": 4.64
+        },
+        {
+          "tick": 3390,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 21500,
+          "elixir_me": 4.21
+        },
+        {
+          "tick": 3790,
+          "card": "Cannon",
+          "x": 6500,
+          "y": 22500,
+          "elixir_me": 3.5
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 1350,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 7.11
+        },
+        {
+          "tick": 1960,
+          "card": "Fireball",
+          "x": 13500,
+          "y": 21500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 2520,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 6.14
+        },
+        {
+          "tick": 2850,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 4.93
+        },
+        {
+          "tick": 3550,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 20500,
+          "elixir_me": 4.93
+        },
+        {
+          "tick": 3610,
+          "card": "Log",
+          "x": 3500,
+          "y": 23500,
+          "elixir_me": 3.07
+        },
+        {
+          "tick": 3810,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 21500,
+          "elixir_me": 4.21
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 2,
+        "spell_event_pos_fallback": 5,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50037,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 0,
+      "net_dmg": -1238,
+      "min_enemy_princess_hp": 291,
+      "min_enemy_princess_tick": 3360,
+      "converted": false,
+      "first_dmg_me": 610,
+      "first_dmg_enemy": 330,
+      "first_lava_tick": 230,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [],
+      "spell_plays": [
+        {
+          "tick": 960,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 9500,
+          "elixir_me": 7.14
+        },
+        {
+          "tick": 1190,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 5.25
+        },
+        {
+          "tick": 2210,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 4.46
+        },
+        {
+          "tick": 2590,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 4.64
+        },
+        {
+          "tick": 3020,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 21500,
+          "elixir_me": 6.0
+        },
+        {
+          "tick": 3140,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 4.29
+        },
+        {
+          "tick": 3300,
+          "card": "Fireball",
+          "x": 12500,
+          "y": 9500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 3590,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 2.36
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 2,
+        "spell_event_pos_fallback": 4,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50061,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": -421,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 1960,
+      "converted": true,
+      "first_dmg_me": 750,
+      "first_dmg_enemy": 370,
+      "first_lava_tick": 240,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 660,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 7.68
+        },
+        {
+          "tick": 2710,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 17500,
+          "elixir_me": 4.82
+        },
+        {
+          "tick": 2990,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 21500,
+          "elixir_me": 4.82
+        },
+        {
+          "tick": 3210,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 17500,
+          "elixir_me": 5.68
+        },
+        {
+          "tick": 4030,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 6.96
+        },
+        {
+          "tick": 4250,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 18500,
+          "elixir_me": 3.82
+        },
+        {
+          "tick": 4630,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 18500,
+          "elixir_me": 7.39
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 840,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 21500,
+          "elixir_me": 4.89
+        },
+        {
+          "tick": 1150,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 6.43
+        },
+        {
+          "tick": 1800,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 4.04
+        },
+        {
+          "tick": 2610,
+          "card": "Log",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 7.25
+        },
+        {
+          "tick": 2910,
+          "card": "Fireball",
+          "x": 13500,
+          "y": 20500,
+          "elixir_me": 5.96
+        },
+        {
+          "tick": 3100,
+          "card": "Log",
+          "x": 13500,
+          "y": 24500,
+          "elixir_me": 4.75
+        },
+        {
+          "tick": 3450,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 9500,
+          "elixir_me": 4.25
+        },
+        {
+          "tick": 3810,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 5.11
+        },
+        {
+          "tick": 4340,
+          "card": "Fireball",
+          "x": 4500,
+          "y": 18500,
+          "elixir_me": 4.04
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 3,
+        "spell_event_pos_fallback": 7,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50061,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 1,
+      "net_dmg": 4429,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 2960,
+      "converted": true,
+      "first_dmg_me": 750,
+      "first_dmg_enemy": 370,
+      "first_lava_tick": 240,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 660,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 7.68
+        },
+        {
+          "tick": 1970,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 6.07
+        },
+        {
+          "tick": 3140,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 21500,
+          "elixir_me": 9.18
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 1310,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 4.29
+        },
+        {
+          "tick": 2120,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 20500,
+          "elixir_me": 4.75
+        },
+        {
+          "tick": 2480,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 4.61
+        },
+        {
+          "tick": 3120,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 8.46
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 1,
+        "spell_event_pos_fallback": 0,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50077,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": -2102,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 3530,
+      "converted": true,
+      "first_dmg_me": 750,
+      "first_dmg_enemy": 330,
+      "first_lava_tick": 240,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 2950,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 18500,
+          "elixir_me": 6.25
+        },
+        {
+          "tick": 3230,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 18500,
+          "elixir_me": 3.25
+        },
+        {
+          "tick": 3710,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 18500,
+          "elixir_me": 3.39
+        },
+        {
+          "tick": 4390,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 6.68
+        },
+        {
+          "tick": 4610,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 18500,
+          "elixir_me": 3.54
+        },
+        {
+          "tick": 4970,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 18500,
+          "elixir_me": 5.46
+        },
+        {
+          "tick": 5450,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 22500,
+          "elixir_me": 6.26
+        },
+        {
+          "tick": 5620,
+          "card": "Cannon",
+          "x": 6500,
+          "y": 22500,
+          "elixir_me": 4.4
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 1060,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 8.68
+        },
+        {
+          "tick": 1560,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 4.61
+        },
+        {
+          "tick": 2290,
+          "card": "Log",
+          "x": 15500,
+          "y": 17500,
+          "elixir_me": 3.64
+        },
+        {
+          "tick": 2640,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 4.18
+        },
+        {
+          "tick": 3010,
+          "card": "Fireball",
+          "x": 13500,
+          "y": 17500,
+          "elixir_me": 5.39
+        },
+        {
+          "tick": 3820,
+          "card": "Fireball",
+          "x": 13500,
+          "y": 18500,
+          "elixir_me": 4.32
+        },
+        {
+          "tick": 4090,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 2.96
+        },
+        {
+          "tick": 5000,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 4.07
+        },
+        {
+          "tick": 5200,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 4.82
+        },
+        {
+          "tick": 5350,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 9500,
+          "elixir_me": 4.88
+        },
+        {
+          "tick": 5370,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 5.96
+        },
+        {
+          "tick": 5640,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 19500,
+          "elixir_me": 5.47
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 3,
+        "spell_event_pos_fallback": 9,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50077,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 1,
+      "net_dmg": 2325,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 2320,
+      "converted": true,
+      "first_dmg_me": 620,
+      "first_dmg_enemy": 330,
+      "first_lava_tick": 240,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 1830,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 22500,
+          "elixir_me": 7.61
+        },
+        {
+          "tick": 3150,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 17500,
+          "elixir_me": 3.57
+        },
+        {
+          "tick": 3780,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 17500,
+          "elixir_me": 5.07
+        },
+        {
+          "tick": 4340,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 4.07
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 970,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 9500,
+          "elixir_me": 7.25
+        },
+        {
+          "tick": 2790,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 5.71
+        },
+        {
+          "tick": 3060,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 19500,
+          "elixir_me": 5.36
+        },
+        {
+          "tick": 4230,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 5.14
+        },
+        {
+          "tick": 4690,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 3.57
+        },
+        {
+          "tick": 4710,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 8500,
+          "elixir_me": 4.29
+        },
+        {
+          "tick": 4820,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 6500,
+          "elixir_me": 6.58
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 4,
+        "spell_event_pos_fallback": 6,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50085,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": -1170,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 2910,
+      "converted": true,
+      "first_dmg_me": 770,
+      "first_dmg_enemy": 380,
+      "first_lava_tick": 240,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 720,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 7.86
+        },
+        {
+          "tick": 3160,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 22500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 3870,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 3.36
+        },
+        {
+          "tick": 4470,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 18500,
+          "elixir_me": 4.79
+        },
+        {
+          "tick": 4570,
+          "card": "Cannon",
+          "x": 12500,
+          "y": 18500,
+          "elixir_me": 4.36
+        },
+        {
+          "tick": 4940,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 18500,
+          "elixir_me": 5.1
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 890,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 21500,
+          "elixir_me": 6.89
+        },
+        {
+          "tick": 2510,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 3.79
+        },
+        {
+          "tick": 2810,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 4.5
+        },
+        {
+          "tick": 3080,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 16500,
+          "elixir_me": 7.14
+        },
+        {
+          "tick": 3560,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 3.29
+        },
+        {
+          "tick": 3780,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 9500,
+          "elixir_me": 4.14
+        },
+        {
+          "tick": 4290,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 4.36
+        },
+        {
+          "tick": 4790,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 4.21
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 3,
+        "spell_event_pos_fallback": 8,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50085,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 1,
+      "net_dmg": 3996,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 2980,
+      "converted": true,
+      "first_dmg_me": 760,
+      "first_dmg_enemy": 390,
+      "first_lava_tick": 250,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 730,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 18500,
+          "elixir_me": 8.04
+        },
+        {
+          "tick": 2130,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 4.04
+        },
+        {
+          "tick": 3050,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 18500,
+          "elixir_me": 3.07
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 940,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 21500,
+          "elixir_me": 7.79
+        },
+        {
+          "tick": 1310,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 8.39
+        },
+        {
+          "tick": 2300,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 21500,
+          "elixir_me": 4.07
+        },
+        {
+          "tick": 2560,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 3.57
+        },
+        {
+          "tick": 3220,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 20500,
+          "elixir_me": 4.14
+        },
+        {
+          "tick": 3340,
+          "card": "Log",
+          "x": 13500,
+          "y": 24500,
+          "elixir_me": 3.43
+        },
+        {
+          "tick": 3600,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 2.71
+        },
+        {
+          "tick": 3700,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 8500,
+          "elixir_me": 4.29
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 1,
+        "pending_timeouts": 3,
+        "spell_event_pos_fallback": 2,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50109,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": -112,
+      "min_enemy_princess_hp": 781,
+      "min_enemy_princess_tick": 3690,
+      "converted": false,
+      "first_dmg_me": 740,
+      "first_dmg_enemy": 330,
+      "first_lava_tick": 230,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 1920,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 18500,
+          "elixir_me": 6.29
+        },
+        {
+          "tick": 3010,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 17500,
+          "elixir_me": 6.64
+        },
+        {
+          "tick": 3680,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 18500,
+          "elixir_me": 4.57
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 1070,
+          "card": "Log",
+          "x": 15500,
+          "y": 17500,
+          "elixir_me": 8.11
+        },
+        {
+          "tick": 2430,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 3.93
+        },
+        {
+          "tick": 2720,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 4.29
+        },
+        {
+          "tick": 3290,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 3.64
+        },
+        {
+          "tick": 3580,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 5.0
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 1,
+        "pending_timeouts": 3,
+        "spell_event_pos_fallback": 2,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50109,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 1,
+      "net_dmg": 28,
+      "min_enemy_princess_hp": 312,
+      "min_enemy_princess_tick": 4180,
+      "converted": false,
+      "first_dmg_me": 740,
+      "first_dmg_enemy": 330,
+      "first_lava_tick": 230,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 2490,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 22500,
+          "elixir_me": 7.07
+        },
+        {
+          "tick": 2740,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 18500,
+          "elixir_me": 5.0
+        },
+        {
+          "tick": 3020,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 18500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 4000,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 17500,
+          "elixir_me": 5.0
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 1070,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 8.11
+        },
+        {
+          "tick": 1540,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 2.5
+        },
+        {
+          "tick": 2940,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 20500,
+          "elixir_me": 6.14
+        },
+        {
+          "tick": 3330,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 3.07
+        },
+        {
+          "tick": 3720,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 9500,
+          "elixir_me": 4.0
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 2,
+        "pending_timeouts": 1,
+        "spell_event_pos_fallback": 2,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50125,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": -65,
+      "min_enemy_princess_hp": 175,
+      "min_enemy_princess_tick": 4250,
+      "converted": false,
+      "first_dmg_me": 760,
+      "first_dmg_enemy": 510,
+      "first_lava_tick": 250,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 690,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 8.25
+        },
+        {
+          "tick": 2830,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 4.14
+        },
+        {
+          "tick": 4000,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 3.93
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 1370,
+          "card": "Log",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 4.39
+        },
+        {
+          "tick": 2550,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 3.14
+        },
+        {
+          "tick": 3210,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 3.71
+        },
+        {
+          "tick": 3230,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 9500,
+          "elixir_me": 4.43
+        },
+        {
+          "tick": 3560,
+          "card": "Log",
+          "x": 2500,
+          "y": 17500,
+          "elixir_me": 3.21
+        },
+        {
+          "tick": 3880,
+          "card": "Log",
+          "x": 2500,
+          "y": 17500,
+          "elixir_me": 2.64
+        },
+        {
+          "tick": 4200,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 22500,
+          "elixir_me": 4.07
+        },
+        {
+          "tick": 4650,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 9500,
+          "elixir_me": 4.14
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 2,
+        "spell_event_pos_fallback": 8,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50125,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 1,
+      "net_dmg": 207,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 1750,
+      "converted": true,
+      "first_dmg_me": 760,
+      "first_dmg_enemy": 510,
+      "first_lava_tick": 250,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 2300,
+          "card": "Cannon",
+          "x": 12500,
+          "y": 18500,
+          "elixir_me": 3.0
+        },
+        {
+          "tick": 3070,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 3.71
+        },
+        {
+          "tick": 3350,
+          "card": "Cannon",
+          "x": 6500,
+          "y": 24500,
+          "elixir_me": 4.71
+        },
+        {
+          "tick": 3710,
+          "card": "Cannon",
+          "x": 17500,
+          "y": 18500,
+          "elixir_me": 3.57
+        },
+        {
+          "tick": 4180,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 5.36
+        },
+        {
+          "tick": 4890,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 18500,
+          "elixir_me": 5.34
+        },
+        {
+          "tick": 5370,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 18500,
+          "elixir_me": 5.14
+        },
+        {
+          "tick": 5560,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 21500,
+          "elixir_me": 4.35
+        },
+        {
+          "tick": 5760,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 22500,
+          "elixir_me": 4.1
+        },
+        {
+          "tick": 5960,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 22500,
+          "elixir_me": 3.85
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 1920,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 4.21
+        },
+        {
+          "tick": 2130,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 21500,
+          "elixir_me": 4.96
+        },
+        {
+          "tick": 2630,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 9500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 3190,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 20500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 3470,
+          "card": "Log",
+          "x": 13500,
+          "y": 23500,
+          "elixir_me": 5.0
+        },
+        {
+          "tick": 3970,
+          "card": "Log",
+          "x": 15500,
+          "y": 17500,
+          "elixir_me": 3.86
+        },
+        {
+          "tick": 4700,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 3.93
+        },
+        {
+          "tick": 4720,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 13500,
+          "elixir_me": 4.64
+        },
+        {
+          "tick": 4940,
+          "card": "Fireball",
+          "x": 13500,
+          "y": 18500,
+          "elixir_me": 5.03
+        },
+        {
+          "tick": 5250,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 5.69
+        },
+        {
+          "tick": 5680,
+          "card": "Fireball",
+          "x": 6500,
+          "y": 19500,
+          "elixir_me": 6.8
+        },
+        {
+          "tick": 5880,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 20500,
+          "elixir_me": 6.55
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 6,
+        "spell_event_pos_fallback": 10,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50141,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": 209,
+      "min_enemy_princess_hp": 1093,
+      "min_enemy_princess_tick": 4170,
+      "converted": false,
+      "first_dmg_me": 740,
+      "first_dmg_enemy": 330,
+      "first_lava_tick": 230,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 2020,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 6.07
+        },
+        {
+          "tick": 2940,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 5.14
+        },
+        {
+          "tick": 3190,
+          "card": "Cannon",
+          "x": 1500,
+          "y": 22500,
+          "elixir_me": 3.07
+        },
+        {
+          "tick": 3920,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 3.14
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 1010,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 8.04
+        },
+        {
+          "tick": 1360,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 4.29
+        },
+        {
+          "tick": 2560,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 3.57
+        },
+        {
+          "tick": 2630,
+          "card": "Fireball",
+          "x": 12500,
+          "y": 9500,
+          "elixir_me": 4.07
+        },
+        {
+          "tick": 3610,
+          "card": "Log",
+          "x": 15500,
+          "y": 17500,
+          "elixir_me": 6.07
+        },
+        {
+          "tick": 4090,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 2.21
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 0,
+        "spell_event_pos_fallback": 4,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50141,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 1,
+      "net_dmg": 536,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 3180,
+      "converted": true,
+      "first_dmg_me": 620,
+      "first_dmg_enemy": 330,
+      "first_lava_tick": 230,
+      "opp_el_at_lava": 10.0,
+      "building_plays": [
+        {
+          "tick": 1090,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 22500,
+          "elixir_me": 7.46
+        },
+        {
+          "tick": 2290,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 17500,
+          "elixir_me": 4.89
+        },
+        {
+          "tick": 3400,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 17500,
+          "elixir_me": 4.57
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 1010,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 8.04
+        },
+        {
+          "tick": 2580,
+          "card": "Fireball",
+          "x": 15500,
+          "y": 20500,
+          "elixir_me": 7.29
+        },
+        {
+          "tick": 2760,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 5.71
+        },
+        {
+          "tick": 3120,
+          "card": "Fireball",
+          "x": 15500,
+          "y": 9500,
+          "elixir_me": 4.57
+        },
+        {
+          "tick": 3520,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 20500,
+          "elixir_me": 4.86
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 3,
+        "spell_event_pos_fallback": 3,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50149,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": -957,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 1560,
+      "converted": true,
+      "first_dmg_me": 1580,
+      "first_dmg_enemy": 730,
+      "first_lava_tick": 1100,
+      "opp_el_at_lava": 9.82,
+      "building_plays": [
+        {
+          "tick": 790,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 22500,
+          "elixir_me": 7.82
+        },
+        {
+          "tick": 1530,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 18500,
+          "elixir_me": 5.04
+        },
+        {
+          "tick": 2490,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 17500,
+          "elixir_me": 8.79
+        },
+        {
+          "tick": 2700,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 25500,
+          "elixir_me": 5.29
+        },
+        {
+          "tick": 3370,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 22500,
+          "elixir_me": 7.21
+        },
+        {
+          "tick": 3600,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 4.43
+        },
+        {
+          "tick": 4030,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 17500,
+          "elixir_me": 3.79
+        },
+        {
+          "tick": 5150,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 22500,
+          "elixir_me": 5.1
+        },
+        {
+          "tick": 5370,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 22500,
+          "elixir_me": 6.92
+        },
+        {
+          "tick": 5610,
+          "card": "Cannon",
+          "x": 11500,
+          "y": 21500,
+          "elixir_me": 3.82
+        },
+        {
+          "tick": 5820,
+          "card": "Cannon",
+          "x": 11500,
+          "y": 18500,
+          "elixir_me": 9.11
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 430,
+          "card": "Log",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 9.39
+        },
+        {
+          "tick": 1640,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 21500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 2750,
+          "card": "Fireball",
+          "x": 6500,
+          "y": 24500,
+          "elixir_me": 4.07
+        },
+        {
+          "tick": 3100,
+          "card": "Log",
+          "x": 10500,
+          "y": 17500,
+          "elixir_me": 5.57
+        },
+        {
+          "tick": 4120,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 19500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 4410,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 3.36
+        },
+        {
+          "tick": 4680,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 9500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 4960,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 4.88
+        },
+        {
+          "tick": 5530,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 21500,
+          "elixir_me": 4.52
+        },
+        {
+          "tick": 5800,
+          "card": "Fireball",
+          "x": 15500,
+          "y": 21500,
+          "elixir_me": 8.04
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 1,
+        "pending_timeouts": 3,
+        "spell_event_pos_fallback": 7,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 1,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50149,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 1,
+      "net_dmg": -1310,
+      "min_enemy_princess_hp": 0,
+      "min_enemy_princess_tick": 1560,
+      "converted": true,
+      "first_dmg_me": 1580,
+      "first_dmg_enemy": 730,
+      "first_lava_tick": 1100,
+      "opp_el_at_lava": 9.82,
+      "building_plays": [
+        {
+          "tick": 790,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 22500,
+          "elixir_me": 7.82
+        },
+        {
+          "tick": 1530,
+          "card": "Cannon",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 5.04
+        },
+        {
+          "tick": 2490,
+          "card": "Cannon",
+          "x": 8500,
+          "y": 17500,
+          "elixir_me": 8.79
+        },
+        {
+          "tick": 2720,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 22500,
+          "elixir_me": 6.0
+        },
+        {
+          "tick": 3290,
+          "card": "Cannon",
+          "x": 7500,
+          "y": 22500,
+          "elixir_me": 7.36
+        },
+        {
+          "tick": 3510,
+          "card": "Cannon",
+          "x": 17500,
+          "y": 18500,
+          "elixir_me": 4.21
+        },
+        {
+          "tick": 3840,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 5.0
+        },
+        {
+          "tick": 4150,
+          "card": "Cannon",
+          "x": 11500,
+          "y": 18500,
+          "elixir_me": 3.07
+        },
+        {
+          "tick": 4860,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 18500,
+          "elixir_me": 4.51
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 430,
+          "card": "Log",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 9.39
+        },
+        {
+          "tick": 1640,
+          "card": "Fireball",
+          "x": 2500,
+          "y": 20500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 2750,
+          "card": "Fireball",
+          "x": 6500,
+          "y": 23500,
+          "elixir_me": 4.07
+        },
+        {
+          "tick": 3160,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 4.71
+        },
+        {
+          "tick": 4050,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 22500,
+          "elixir_me": 4.5
+        },
+        {
+          "tick": 4460,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 3.14
+        },
+        {
+          "tick": 5070,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 9500,
+          "elixir_me": 4.8
+        },
+        {
+          "tick": 5130,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 4.02
+        },
+        {
+          "tick": 5320,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 4.24
+        },
+        {
+          "tick": 5450,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 9500,
+          "elixir_me": 8.22
+        },
+        {
+          "tick": 5600,
+          "card": "Log",
+          "x": 6500,
+          "y": 17500,
+          "elixir_me": 4.29
+        },
+        {
+          "tick": 5770,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 9500,
+          "elixir_me": 8.42
+        },
+        {
+          "tick": 5880,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 4.33
+        },
+        {
+          "tick": 5900,
+          "card": "Fireball",
+          "x": 3500,
+          "y": 8500,
+          "elixir_me": 5.41
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 1,
+        "pending_timeouts": 6,
+        "spell_event_pos_fallback": 11,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50157,
+      "seat": 1,
+      "arm": "candidate",
+      "win": 0,
+      "net_dmg": -2271,
+      "min_enemy_princess_hp": 991,
+      "min_enemy_princess_tick": 2990,
+      "converted": false,
+      "first_dmg_me": 560,
+      "first_dmg_enemy": 450,
+      "first_lava_tick": 1310,
+      "opp_el_at_lava": 9.75,
+      "building_plays": [
+        {
+          "tick": 3090,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 18500,
+          "elixir_me": 6.5
+        },
+        {
+          "tick": 3360,
+          "card": "Cannon",
+          "x": 9500,
+          "y": 18500,
+          "elixir_me": 7.14
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 370,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 8.61
+        },
+        {
+          "tick": 840,
+          "card": "Log",
+          "x": 11500,
+          "y": 17500,
+          "elixir_me": 4.0
+        },
+        {
+          "tick": 1880,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 19500,
+          "elixir_me": 4.57
+        },
+        {
+          "tick": 1960,
+          "card": "Log",
+          "x": 14500,
+          "y": 22500,
+          "elixir_me": 2.0
+        },
+        {
+          "tick": 2520,
+          "card": "Log",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 4.14
+        },
+        {
+          "tick": 2590,
+          "card": "Fireball",
+          "x": 4500,
+          "y": 9500,
+          "elixir_me": 4.64
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 1,
+        "spell_event_pos_fallback": 2,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    },
+    {
+      "seed": 50157,
+      "seat": 1,
+      "arm": "base_r3",
+      "win": 0,
+      "net_dmg": -1785,
+      "min_enemy_princess_hp": 1513,
+      "min_enemy_princess_tick": 4860,
+      "converted": false,
+      "first_dmg_me": 550,
+      "first_dmg_enemy": 450,
+      "first_lava_tick": 1140,
+      "opp_el_at_lava": 9.71,
+      "building_plays": [
+        {
+          "tick": 2870,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 22500,
+          "elixir_me": 6.64
+        },
+        {
+          "tick": 4290,
+          "card": "Cannon",
+          "x": 10500,
+          "y": 18500,
+          "elixir_me": 4.36
+        }
+      ],
+      "spell_plays": [
+        {
+          "tick": 370,
+          "card": "Log",
+          "x": 14500,
+          "y": 17500,
+          "elixir_me": 8.61
+        },
+        {
+          "tick": 2250,
+          "card": "Log",
+          "x": 10500,
+          "y": 17500,
+          "elixir_me": 4.18
+        },
+        {
+          "tick": 3000,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 21500,
+          "elixir_me": 4.29
+        },
+        {
+          "tick": 3350,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 4.79
+        },
+        {
+          "tick": 3740,
+          "card": "Log",
+          "x": 7500,
+          "y": 17500,
+          "elixir_me": 6.71
+        },
+        {
+          "tick": 4020,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 3.71
+        },
+        {
+          "tick": 4490,
+          "card": "Fireball",
+          "x": 14500,
+          "y": 21500,
+          "elixir_me": 7.5
+        },
+        {
+          "tick": 4780,
+          "card": "Log",
+          "x": 3500,
+          "y": 17500,
+          "elixir_me": 2.86
+        }
+      ],
+      "stats": {
+        "anti_leak_forced": 0,
+        "bridge_defense_forced": 0,
+        "refused_rollback": 0,
+        "hand_substituted": 0,
+        "pending_timeouts": 4,
+        "spell_event_pos_fallback": 5,
+        "building_blocked_dropped": 0,
+        "building_tile_nudged": 0,
+        "elixir_sanity_dropped": 0,
+        "refusal_commit_missed": 0,
+        "commit_failed": 0,
+        "commit_refused": 0,
+        "commit_slot_fallback": 0,
+        "commit_tile_approx": 0,
+        "start_failures": 0,
+        "act_failures": 0
+      }
+    }
+  ]
+}

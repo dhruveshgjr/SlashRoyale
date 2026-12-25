@@ -1,0 +1,277 @@
+{
+  "task": "D1 anti-leak/commit-sync ablation (candidate only)",
+  "arms": {
+    "arm1_live_matched_synced_al40": {
+      "overall_disaster": {
+        "n": 120,
+        "wins": 53,
+        "wr_pct": 44.2
+      },
+      "lava": {
+        "n": 30,
+        "wins": 16,
+        "wr_pct": 53.3
+      },
+      "by_style": {
+        "drill": {
+          "n": 30,
+          "wins": 14,
+          "wr_pct": 46.7
+        },
+        "lava": {
+          "n": 30,
+          "wins": 16,
+          "wr_pct": 53.3
+        },
+        "siege": {
+          "n": 30,
+          "wins": 22,
+          "wr_pct": 73.3
+        },
+        "graveyard": {
+          "n": 30,
+          "wins": 1,
+          "wr_pct": 3.3
+        }
+      }
+    },
+    "arm2_synced_al0": {
+      "overall_disaster": {
+        "n": 120,
+        "wins": 52,
+        "wr_pct": 43.3
+      },
+      "lava": {
+        "n": 30,
+        "wins": 16,
+        "wr_pct": 53.3
+      },
+      "by_style": {
+        "drill": {
+          "n": 30,
+          "wins": 14,
+          "wr_pct": 46.7
+        },
+        "lava": {
+          "n": 30,
+          "wins": 16,
+          "wr_pct": 53.3
+        },
+        "siege": {
+          "n": 30,
+          "wins": 21,
+          "wr_pct": 70.0
+        },
+        "graveyard": {
+          "n": 30,
+          "wins": 1,
+          "wr_pct": 3.3
+        }
+      },
+      "vs_arm1_paired": {
+        "n_paired": 120,
+        "delta_pp": -0.83,
+        "ci90": [
+          -3.91,
+          2.24
+        ],
+        "wins_base": 53,
+        "wins_cand": 52
+      },
+      "vs_arm1_lava_paired": {
+        "n_paired": 30,
+        "delta_pp": 0.0,
+        "ci90": [
+          0.0,
+          0.0
+        ],
+        "wins_base": 16,
+        "wins_cand": 16
+      }
+    },
+    "arm3_stock_al40": {
+      "overall_disaster": {
+        "n": 120,
+        "wins": 53,
+        "wr_pct": 44.2
+      },
+      "lava": {
+        "n": 30,
+        "wins": 16,
+        "wr_pct": 53.3
+      },
+      "by_style": {
+        "drill": {
+          "n": 30,
+          "wins": 14,
+          "wr_pct": 46.7
+        },
+        "lava": {
+          "n": 30,
+          "wins": 16,
+          "wr_pct": 53.3
+        },
+        "siege": {
+          "n": 30,
+          "wins": 22,
+          "wr_pct": 73.3
+        },
+        "graveyard": {
+          "n": 30,
+          "wins": 1,
+          "wr_pct": 3.3
+        }
+      },
+      "vs_arm1_paired": {
+        "n_paired": 120,
+        "delta_pp": 0.0,
+        "ci90": [
+          -4.35,
+          4.35
+        ],
+        "wins_base": 53,
+        "wins_cand": 53
+      },
+      "vs_arm1_lava_paired": {
+        "n_paired": 30,
+        "delta_pp": 0.0,
+        "ci90": [
+          -7.89,
+          7.89
+        ],
+        "wins_base": 16,
+        "wins_cand": 16
+      }
+    },
+    "arm4_stock_al0": {
+      "overall_disaster": {
+        "n": 120,
+        "wins": 52,
+        "wr_pct": 43.3
+      },
+      "lava": {
+        "n": 30,
+        "wins": 17,
+        "wr_pct": 56.7
+      },
+      "by_style": {
+        "drill": {
+          "n": 30,
+          "wins": 13,
+          "wr_pct": 43.3
+        },
+        "lava": {
+          "n": 30,
+          "wins": 17,
+          "wr_pct": 56.7
+        },
+        "siege": {
+          "n": 30,
+          "wins": 21,
+          "wr_pct": 70.0
+        },
+        "graveyard": {
+          "n": 30,
+          "wins": 1,
+          "wr_pct": 3.3
+        }
+      },
+      "vs_arm1_paired": {
+        "n_paired": 120,
+        "delta_pp": -0.83,
+        "ci90": [
+          -4.47,
+          2.81
+        ],
+        "wins_base": 53,
+        "wins_cand": 52
+      },
+      "vs_arm1_lava_paired": {
+        "n_paired": 30,
+        "delta_pp": 3.33,
+        "ci90": [
+          -2.15,
+          8.82
+        ],
+        "wins_base": 16,
+        "wins_cand": 17
+      }
+    }
+  },
+  "specs": 120,
+  "note": "arm1 = existing gate rows on identical specs (no re-run)",
+  "stats_totals": {
+    "arm1_live_matched_synced_al40": {
+      "anti_leak_forced": 0,
+      "bridge_defense_forced": 0,
+      "refused_rollback": 0,
+      "hand_substituted": 0,
+      "pending_timeouts": 0,
+      "spell_event_pos_fallback": 0,
+      "building_blocked_dropped": 0,
+      "building_tile_nudged": 0,
+      "elixir_sanity_dropped": 0,
+      "refusal_commit_missed": 0,
+      "commit_failed": 0,
+      "commit_refused": 0,
+      "commit_slot_fallback": 0,
+      "commit_tile_approx": 0,
+      "start_failures": 0,
+      "act_failures": 0
+    },
+    "arm2_synced_al0": {
+      "anti_leak_forced": 0,
+      "bridge_defense_forced": 0,
+      "refused_rollback": 0,
+      "hand_substituted": 23,
+      "pending_timeouts": 202,
+      "spell_event_pos_fallback": 1066,
+      "building_blocked_dropped": 0,
+      "building_tile_nudged": 118,
+      "elixir_sanity_dropped": 0,
+      "refusal_commit_missed": 0,
+      "commit_failed": 0,
+      "commit_refused": 0,
+      "commit_slot_fallback": 0,
+      "commit_tile_approx": 0,
+      "start_failures": 0,
+      "act_failures": 0
+    },
+    "arm3_stock_al40": {
+      "anti_leak_forced": 16,
+      "bridge_defense_forced": 0,
+      "refused_rollback": 0,
+      "hand_substituted": 35,
+      "pending_timeouts": 197,
+      "spell_event_pos_fallback": 1044,
+      "building_blocked_dropped": 0,
+      "building_tile_nudged": 118,
+      "elixir_sanity_dropped": 0,
+      "refusal_commit_missed": 0,
+      "commit_failed": 0,
+      "commit_refused": 0,
+      "commit_slot_fallback": 0,
+      "commit_tile_approx": 0,
+      "start_failures": 0,
+      "act_failures": 0
+    },
+    "arm4_stock_al0": {
+      "anti_leak_forced": 0,
+      "bridge_defense_forced": 0,
+      "refused_rollback": 0,
+      "hand_substituted": 23,
+      "pending_timeouts": 197,
+      "spell_event_pos_fallback": 1028,
+      "building_blocked_dropped": 0,
+      "building_tile_nudged": 106,
+      "elixir_sanity_dropped": 0,
+      "refusal_commit_missed": 0,
+      "commit_failed": 0,
+      "commit_refused": 0,
+      "commit_slot_fallback": 0,
+      "commit_tile_approx": 0,
+      "start_failures": 0,
+      "act_failures": 0
+    }
+  }
+}

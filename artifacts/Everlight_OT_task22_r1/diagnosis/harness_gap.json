@@ -1,0 +1,43 @@
+{
+  "task": "D0 harness gap",
+  "note": "Fresh-seed lockstep D0 run NOT executed: D1 consumed sprint cap (deadline 21:25). Cells below use existing evidence: lockstep = training-eval suites in report.json (seeds 880000 family, argmax opp, no bridge wrapper); bridge = Step-6 gate paired eval (seeds 50000+). Cross-seed-family comparison, diagnostic only.",
+  "lockstep_training_eval": {
+    "disaster": {
+      "base_wr_pct": 28.8,
+      "cand_wr_pct": 51.9,
+      "delta_pp": 23.1
+    },
+    "general": {
+      "base_wr_pct": 52.5,
+      "cand_wr_pct": 55.0,
+      "delta_pp": 2.5
+    }
+  },
+  "bridge_gate": {
+    "disaster_paired_delta_pp": -8.78,
+    "general_paired_delta_pp": 6.58,
+    "pooled_delta_pp": -4.0,
+    "by_style_delta_pp": {
+      "bs_pekka": -10.53,
+      "bs_ram": 0.0,
+      "drill": -8.11,
+      "graveyard": 0.0,
+      "lava": -21.62,
+      "siege": -5.41,
+      "v80_050": -2.63,
+      "v80_080": 15.79
+    }
+  },
+  "gap_summary": {
+    "disaster": {
+      "lockstep_delta_pp": 23.1,
+      "bridge_delta_pp": -8.78,
+      "harness_gap_pp": 31.88
+    },
+    "general": {
+      "lockstep_delta_pp": 2.5,
+      "bridge_delta_pp": 6.58,
+      "harness_gap_pp": -4.08
+    }
+  }
+}
