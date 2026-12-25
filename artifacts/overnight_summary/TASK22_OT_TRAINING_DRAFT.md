@@ -109,6 +109,47 @@ Trigger status at revision: champion climb rolling WR 45.7% (n=70) — below
 the 52% P5 bar but the formal trigger evaluates at n=100 champion games.
 Drill+Lava+Siege live cells are already <35% combined (5W-16L, 24%).
 
+## Amendment A — GY sim-artifact audit BEFORE any ×3 oversample (2026-12-25)
+
+Audit (S1/S2 reports + live frame decks):
+- Sim GY spec (l4_gy_huts_poison): BarbLog, FirespiritHut, GoblinHut,
+  Graveyard, IceWizard (hero), Knight (evo), Poison, Skeletons (evo) —
+  double-hut + poison, played by v80. Result: 5.4% WR both builds,
+  0/37 discordant pairs, −1524…−1822 netHP/g, 3318 dmg taken/g, 0.08 crowns/g.
+- Live GY decks decoded from frames are DIFFERENT decks (no huts):
+  [Wizard, Knight, GoblinCage, Skeletons, Poison, MiniSparkys, Graveyard, BarbLog]
+  and [Witch, Giant, MiniPekka, Tornado, MiniSparkys, BarbLog, Graveyard, Bowler]
+  — live GY WR 1W-5L (17%) over 6 games: bad, but not the sim artifact.
+- Conclusion: sim GY is a harder/different matchup than live GY. A ×3
+  oversample against ONLY the sim GY deck would over-train a phantom.
+- Amendment: before launch, add the two live-extracted GY decks as sim
+  styles (CUSTOM_DECKS in task20_screen.py, code edit after climb ends),
+  split GY weight: sim-spec GY ×1.5, live-deck GY ×1.5. Re-measure baseline
+  WR per GY variant in the training eval suites separately.
+
+## Amendment B — pre-registered fresh-seed success gate (2026-12-25)
+
+- Evaluation seeds: 50000+ (never used in any prior screen; S2=45000, S1=44000, 20D=40000–42000, StageB=30000).
+- Paired n=200/arm minimum: candidate vs warm-start fixed_build (identical spec list, 8 styles incl. live Lava/Siege/GY decks once added, Drill, BS×2, v80@.5/.8).
+- PASS iff ALL of: pooled paired Δ ≥ +5pp with Wilson90 excluding 0; per-style
+  Δ on Drill/Lava/Siege/GY not significantly negative (CI90 lower bound > −10pp);
+  0 start failures; solo p99 < 200 ms; per-card usage gate passes (no deck card <50% of warm-start rate).
+- PASS → owner-awake live canary 10 → 40 (Stage C kill rules). FAIL → discard
+  candidate, no second training without new owner approval.
+- Rollouts must match live build exactly (commit-sync setting = live default
+  at launch time; hero OFF; OT tick phase current) — recorded in run_config.
+
+## Runner reality check (2026-12-25)
+
+The draft's placeholder command (finetune_everlight --ot-curriculum …) does
+NOT exist: finetune_everlight subcommands (smoke2–5/overnight) have no such
+flags. The real runner family is hog26/train_blue_league_r3.py (KL 0.03,
+lr-heads 2.5e-5 defaults match spec) but it is protected (existing train_*)
+and lacks sudden-death starts / regulation-closing scenarios / revised
+oversample weights. Starting Task-22 therefore requires a NEW runner file
+(own script, copied spec builder + OT-start mutator + weights), smoke-tested,
+before any training launches. Do not launch the placeholder command.
+
 ## Open owner decisions before launch
 1. Warm-start r3 vs r2.
 2. Commit-sync live default for training matching (ON per Task 19 flip, or OFF per Stage C live signal).
