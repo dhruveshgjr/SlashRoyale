@@ -1,0 +1,778 @@
+{
+  "config": {
+    "ckpt": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r3/best_blue.pt",
+    "cand": null,
+    "n": 300,
+    "seed_base": 60000,
+    "workers": 8,
+    "limit": null,
+    "resume": false,
+    "resumed_count": 0,
+    "wall_seconds": 7589.0,
+    "seconds_per_game": 25.3,
+    "workers_benchmark": [
+      {
+        "workers": 2,
+        "run": "det_a (--limit 2 --workers 2)",
+        "wall_seconds": 112.0,
+        "seconds_per_game": 56.0
+      },
+      {
+        "workers": 2,
+        "run": "det_b (--limit 2 --workers 2)",
+        "wall_seconds": 101.0,
+        "seconds_per_game": 50.5
+      },
+      {
+        "workers": 8,
+        "run": "bench_w8 (--limit 2 --workers 8)",
+        "wall_seconds": 103.0,
+        "seconds_per_game": 51.5
+      }
+    ],
+    "pool_sha256": "7a1b4b63577a3cdf8eff00f50a6b6b038e06bb96689eba7b88ca525083ef9dc7"
+  },
+  "counts": {
+    "expected": 300,
+    "completed": 300,
+    "errors": 0,
+    "resumed": 0,
+    "start_failures": 0
+  },
+  "wall_seconds": 7589.0,
+  "seconds_per_game": 25.3,
+  "workers": 8,
+  "pooled": {
+    "sim": {
+      "n": 300,
+      "wins": 194,
+      "wr_pct": 64.7,
+      "wilson90": [
+        60.0,
+        69.1
+      ],
+      "overtime_n": 299,
+      "overtime_pct": 99.7,
+      "overtime_wilson90": [
+        98.5,
+        99.9
+      ]
+    },
+    "live": {
+      "n": 141,
+      "wins": 66,
+      "wr_pct": 46.8,
+      "wilson90": [
+        40.0,
+        53.7
+      ]
+    },
+    "delta_pp": 17.9,
+    "ci90_overlap": false
+  },
+  "overtime_pooled": {
+    "sim": {
+      "n": 300,
+      "overtime_n": 299,
+      "overtime_pct": 99.7,
+      "wilson90": [
+        98.5,
+        99.9
+      ]
+    },
+    "live": {
+      "n": 141,
+      "overtime_n": 131,
+      "overtime_pct": 92.9,
+      "wilson90": [
+        88.5,
+        95.7
+      ]
+    },
+    "delta_pp": 6.8,
+    "ci90_overlap": false
+  },
+  "disaster_stratum": {
+    "archetypes": [
+      "Elixir Golem",
+      "Goblin Drill",
+      "Graveyard",
+      "Lava Hound",
+      "Royal Hogs",
+      "Sparky"
+    ],
+    "live": {
+      "n": 34,
+      "wins": 10,
+      "wr_pct": 29.4,
+      "wilson90": [
+        18.5,
+        43.4
+      ]
+    },
+    "sim": {
+      "n": 73,
+      "wins": 38,
+      "wr_pct": 52.1,
+      "wilson90": [
+        42.5,
+        61.4
+      ],
+      "overtime_n": 73,
+      "overtime_pct": 100.0,
+      "overtime_wilson90": [
+        96.4,
+        100.0
+      ]
+    },
+    "delta_pp": 22.7,
+    "ci90_overlap": true
+  },
+  "by_archetype": {
+    "Bridge Spam / Pekka": {
+      "live_n": 29,
+      "live_wins": 15,
+      "live_wr_pct": 51.7,
+      "live_wilson90": [
+        37.0,
+        66.2
+      ],
+      "sim": {
+        "n": 62,
+        "wins": 45,
+        "wr_pct": 72.6,
+        "wilson90": [
+          62.5,
+          80.8
+        ],
+        "overtime_n": 62,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          95.8,
+          100.0
+        ]
+      },
+      "delta_pp": 20.9,
+      "ci90_overlap": true,
+      "live_ot_n": 28,
+      "live_ot_pct": 96.6,
+      "live_ot_wilson90": [
+        85.9,
+        99.2
+      ],
+      "ot_delta_pp": 3.4,
+      "ot_ci90_overlap": true
+    },
+    "Golem": {
+      "live_n": 15,
+      "live_wins": 9,
+      "live_wr_pct": 60.0,
+      "live_wilson90": [
+        39.3,
+        77.7
+      ],
+      "sim": {
+        "n": 32,
+        "wins": 26,
+        "wr_pct": 81.2,
+        "wilson90": [
+          67.6,
+          90.0
+        ],
+        "overtime_n": 31,
+        "overtime_pct": 96.9,
+        "overtime_wilson90": [
+          87.1,
+          99.3
+        ]
+      },
+      "delta_pp": 21.2,
+      "ci90_overlap": true,
+      "live_ot_n": 13,
+      "live_ot_pct": 86.7,
+      "live_ot_wilson90": [
+        66.6,
+        95.5
+      ],
+      "ot_delta_pp": 10.2,
+      "ot_ci90_overlap": true
+    },
+    "Other / Off-Meta": {
+      "live_n": 15,
+      "live_wins": 6,
+      "live_wr_pct": 40.0,
+      "live_wilson90": [
+        22.3,
+        60.7
+      ],
+      "sim": {
+        "n": 32,
+        "wins": 25,
+        "wr_pct": 78.1,
+        "wilson90": [
+          64.2,
+          87.7
+        ],
+        "overtime_n": 32,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          92.2,
+          100.0
+        ]
+      },
+      "delta_pp": 38.1,
+      "ci90_overlap": false,
+      "live_ot_n": 14,
+      "live_ot_pct": 93.3,
+      "live_ot_wilson90": [
+        74.9,
+        98.5
+      ],
+      "ot_delta_pp": 6.7,
+      "ot_ci90_overlap": true
+    },
+    "Log Bait": {
+      "live_n": 14,
+      "live_wins": 7,
+      "live_wr_pct": 50.0,
+      "live_wilson90": [
+        29.9,
+        70.1
+      ],
+      "sim": {
+        "n": 30,
+        "wins": 10,
+        "wr_pct": 33.3,
+        "wilson90": [
+          21.1,
+          48.3
+        ],
+        "overtime_n": 30,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          91.7,
+          100.0
+        ]
+      },
+      "delta_pp": -16.7,
+      "ci90_overlap": true,
+      "live_ot_n": 12,
+      "live_ot_pct": 85.7,
+      "live_ot_wilson90": [
+        64.7,
+        95.2
+      ],
+      "ot_delta_pp": 14.3,
+      "ot_ci90_overlap": true
+    },
+    "Royal Hogs": {
+      "live_n": 12,
+      "live_wins": 4,
+      "live_wr_pct": 33.3,
+      "live_wilson90": [
+        15.9,
+        56.9
+      ],
+      "sim": {
+        "n": 26,
+        "wins": 13,
+        "wr_pct": 50.0,
+        "wilson90": [
+          34.6,
+          65.4
+        ],
+        "overtime_n": 26,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          90.6,
+          100.0
+        ]
+      },
+      "delta_pp": 16.7,
+      "ci90_overlap": true,
+      "live_ot_n": 11,
+      "live_ot_pct": 91.7,
+      "live_ot_wilson90": [
+        69.9,
+        98.1
+      ],
+      "ot_delta_pp": 8.3,
+      "ot_ci90_overlap": true
+    },
+    "Hog Cycle": {
+      "live_n": 10,
+      "live_wins": 8,
+      "live_wr_pct": 80.0,
+      "live_wilson90": [
+        54.1,
+        93.1
+      ],
+      "sim": {
+        "n": 21,
+        "wins": 18,
+        "wr_pct": 85.7,
+        "wilson90": [
+          69.1,
+          94.1
+        ],
+        "overtime_n": 21,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          88.6,
+          100.0
+        ]
+      },
+      "delta_pp": 5.7,
+      "ci90_overlap": true,
+      "live_ot_n": 8,
+      "live_ot_pct": 80.0,
+      "live_ot_wilson90": [
+        54.1,
+        93.1
+      ],
+      "ot_delta_pp": 20.0,
+      "ot_ci90_overlap": true
+    },
+    "Siege (X-Bow/Mortar)": {
+      "live_n": 9,
+      "live_wins": 4,
+      "live_wr_pct": 44.4,
+      "live_wilson90": [
+        21.8,
+        69.7
+      ],
+      "sim": {
+        "n": 19,
+        "wins": 13,
+        "wr_pct": 68.4,
+        "wilson90": [
+          49.6,
+          82.7
+        ],
+        "overtime_n": 19,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          87.5,
+          100.0
+        ]
+      },
+      "delta_pp": 24.0,
+      "ci90_overlap": true,
+      "live_ot_n": 8,
+      "live_ot_pct": 88.9,
+      "live_ot_wilson90": [
+        62.3,
+        97.5
+      ],
+      "ot_delta_pp": 11.1,
+      "ot_ci90_overlap": true
+    },
+    "Giant Beatdown": {
+      "live_n": 8,
+      "live_wins": 4,
+      "live_wr_pct": 50.0,
+      "live_wilson90": [
+        24.9,
+        75.1
+      ],
+      "sim": {
+        "n": 17,
+        "wins": 9,
+        "wr_pct": 52.9,
+        "wilson90": [
+          34.0,
+          71.0
+        ],
+        "overtime_n": 17,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          86.3,
+          100.0
+        ]
+      },
+      "delta_pp": 2.9,
+      "ci90_overlap": true,
+      "live_ot_n": 8,
+      "live_ot_pct": 100.0,
+      "live_ot_wilson90": [
+        74.7,
+        100.0
+      ],
+      "ot_delta_pp": 0.0,
+      "ot_ci90_overlap": true
+    },
+    "Sparky": {
+      "live_n": 7,
+      "live_wins": 2,
+      "live_wr_pct": 28.6,
+      "live_wilson90": [
+        10.0,
+        59.1
+      ],
+      "sim": {
+        "n": 15,
+        "wins": 6,
+        "wr_pct": 40.0,
+        "wilson90": [
+          22.3,
+          60.7
+        ],
+        "overtime_n": 15,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          84.7,
+          100.0
+        ]
+      },
+      "delta_pp": 11.4,
+      "ci90_overlap": true,
+      "live_ot_n": 7,
+      "live_ot_pct": 100.0,
+      "live_ot_wilson90": [
+        72.1,
+        100.0
+      ],
+      "ot_delta_pp": 0.0,
+      "ot_ci90_overlap": true
+    },
+    "Graveyard": {
+      "live_n": 6,
+      "live_wins": 1,
+      "live_wr_pct": 16.7,
+      "live_wilson90": [
+        3.8,
+        50.2
+      ],
+      "sim": {
+        "n": 13,
+        "wins": 3,
+        "wr_pct": 23.1,
+        "wilson90": [
+          9.6,
+          45.8
+        ],
+        "overtime_n": 13,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          82.8,
+          100.0
+        ]
+      },
+      "delta_pp": 6.4,
+      "ci90_overlap": true,
+      "live_ot_n": 6,
+      "live_ot_pct": 100.0,
+      "live_ot_wilson90": [
+        68.9,
+        100.0
+      ],
+      "ot_delta_pp": 0.0,
+      "ot_ci90_overlap": true
+    },
+    "Elixir Golem": {
+      "live_n": 4,
+      "live_wins": 1,
+      "live_wr_pct": 25.0,
+      "live_wilson90": [
+        5.8,
+        64.4
+      ],
+      "sim": {
+        "n": 9,
+        "wins": 8,
+        "wr_pct": 88.9,
+        "wilson90": [
+          62.3,
+          97.5
+        ],
+        "overtime_n": 9,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          76.9,
+          100.0
+        ]
+      },
+      "delta_pp": 63.9,
+      "ci90_overlap": true,
+      "live_ot_n": 4,
+      "live_ot_pct": 100.0,
+      "live_ot_wilson90": [
+        59.7,
+        100.0
+      ],
+      "ot_delta_pp": 0.0,
+      "ot_ci90_overlap": true
+    },
+    "Goblin Drill": {
+      "live_n": 3,
+      "live_wins": 1,
+      "live_wr_pct": 33.3,
+      "live_wilson90": [
+        7.8,
+        74.6
+      ],
+      "sim": {
+        "n": 6,
+        "wins": 6,
+        "wr_pct": 100.0,
+        "wilson90": [
+          68.9,
+          100.0
+        ],
+        "overtime_n": 6,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          68.9,
+          100.0
+        ]
+      },
+      "delta_pp": 66.7,
+      "ci90_overlap": true,
+      "live_ot_n": 3,
+      "live_ot_pct": 100.0,
+      "live_ot_wilson90": [
+        52.6,
+        100.0
+      ],
+      "ot_delta_pp": 0.0,
+      "ot_ci90_overlap": true
+    },
+    "LumberLoon / Balloon": {
+      "live_n": 3,
+      "live_wins": 2,
+      "live_wr_pct": 66.7,
+      "live_wilson90": [
+        25.4,
+        92.2
+      ],
+      "sim": {
+        "n": 6,
+        "wins": 4,
+        "wr_pct": 66.7,
+        "wilson90": [
+          34.7,
+          88.3
+        ],
+        "overtime_n": 6,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          68.9,
+          100.0
+        ]
+      },
+      "delta_pp": 0.0,
+      "ci90_overlap": true,
+      "live_ot_n": 3,
+      "live_ot_pct": 100.0,
+      "live_ot_wilson90": [
+        52.6,
+        100.0
+      ],
+      "ot_delta_pp": 0.0,
+      "ot_ci90_overlap": true
+    },
+    "Miner Control": {
+      "live_n": 3,
+      "live_wins": 1,
+      "live_wr_pct": 33.3,
+      "live_wilson90": [
+        7.8,
+        74.6
+      ],
+      "sim": {
+        "n": 6,
+        "wins": 5,
+        "wr_pct": 83.3,
+        "wilson90": [
+          49.8,
+          96.2
+        ],
+        "overtime_n": 6,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          68.9,
+          100.0
+        ]
+      },
+      "delta_pp": 50.0,
+      "ci90_overlap": true,
+      "live_ot_n": 3,
+      "live_ot_pct": 100.0,
+      "live_ot_wilson90": [
+        52.6,
+        100.0
+      ],
+      "ot_delta_pp": 0.0,
+      "ot_ci90_overlap": true
+    },
+    "Lava Hound": {
+      "live_n": 2,
+      "live_wins": 1,
+      "live_wr_pct": 50.0,
+      "live_wilson90": [
+        12.1,
+        87.9
+      ],
+      "sim": {
+        "n": 4,
+        "wins": 2,
+        "wr_pct": 50.0,
+        "wilson90": [
+          18.2,
+          81.8
+        ],
+        "overtime_n": 4,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          59.7,
+          100.0
+        ]
+      },
+      "delta_pp": 0.0,
+      "ci90_overlap": true,
+      "live_ot_n": 2,
+      "live_ot_pct": 100.0,
+      "live_ot_wilson90": [
+        42.5,
+        100.0
+      ],
+      "ot_delta_pp": 0.0,
+      "ot_ci90_overlap": true
+    },
+    "Royal Giant": {
+      "live_n": 1,
+      "live_wins": 0,
+      "live_wr_pct": 0.0,
+      "live_wilson90": [
+        0.0,
+        73.0
+      ],
+      "sim": {
+        "n": 2,
+        "wins": 1,
+        "wr_pct": 50.0,
+        "wilson90": [
+          12.1,
+          87.9
+        ],
+        "overtime_n": 2,
+        "overtime_pct": 100.0,
+        "overtime_wilson90": [
+          42.5,
+          100.0
+        ]
+      },
+      "delta_pp": 50.0,
+      "ci90_overlap": true,
+      "live_ot_n": 1,
+      "live_ot_pct": 100.0,
+      "live_ot_wilson90": [
+        27.0,
+        100.0
+      ],
+      "ot_delta_pp": 0.0,
+      "ot_ci90_overlap": true
+    }
+  },
+  "spearman": {
+    "all_16": {
+      "n_archetypes": 16,
+      "archetypes": [
+        "Bridge Spam / Pekka",
+        "Elixir Golem",
+        "Giant Beatdown",
+        "Goblin Drill",
+        "Golem",
+        "Graveyard",
+        "Hog Cycle",
+        "Lava Hound",
+        "Log Bait",
+        "LumberLoon / Balloon",
+        "Miner Control",
+        "Other / Off-Meta",
+        "Royal Giant",
+        "Royal Hogs",
+        "Siege (X-Bow/Mortar)",
+        "Sparky"
+      ],
+      "spearman": 0.2285
+    },
+    "live_n_ge_6": {
+      "n_archetypes": 10,
+      "archetypes": [
+        "Bridge Spam / Pekka",
+        "Giant Beatdown",
+        "Golem",
+        "Graveyard",
+        "Hog Cycle",
+        "Log Bait",
+        "Other / Off-Meta",
+        "Royal Hogs",
+        "Siege (X-Bow/Mortar)",
+        "Sparky"
+      ],
+      "spearman": 0.7416
+    },
+    "matched_gate_by_style_5": {
+      "n_archetypes": 5,
+      "archetypes": [
+        "Bridge Spam / Pekka",
+        "Goblin Drill",
+        "Graveyard",
+        "Lava Hound",
+        "Siege (X-Bow/Mortar)"
+      ],
+      "spearman": 0.3
+    },
+    "overtime_all_16": {
+      "n_archetypes": 16,
+      "archetypes": [
+        "Bridge Spam / Pekka",
+        "Elixir Golem",
+        "Giant Beatdown",
+        "Goblin Drill",
+        "Golem",
+        "Graveyard",
+        "Hog Cycle",
+        "Lava Hound",
+        "Log Bait",
+        "LumberLoon / Balloon",
+        "Miner Control",
+        "Other / Off-Meta",
+        "Royal Giant",
+        "Royal Hogs",
+        "Siege (X-Bow/Mortar)",
+        "Sparky"
+      ],
+      "spearman": 0.3395
+    },
+    "overtime_live_n_ge_6": {
+      "n_archetypes": 10,
+      "archetypes": [
+        "Bridge Spam / Pekka",
+        "Giant Beatdown",
+        "Golem",
+        "Graveyard",
+        "Hog Cycle",
+        "Log Bait",
+        "Other / Off-Meta",
+        "Royal Hogs",
+        "Siege (X-Bow/Mortar)",
+        "Sparky"
+      ],
+      "spearman": 0.2937
+    },
+    "overtime_matched_gate_by_style_5": {
+      "n_archetypes": 5,
+      "archetypes": [
+        "Bridge Spam / Pekka",
+        "Goblin Drill",
+        "Graveyard",
+        "Lava Hound",
+        "Siege (X-Bow/Mortar)"
+      ],
+      "spearman": null
+    }
+  },
+  "errors": []
+}

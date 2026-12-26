@@ -1,0 +1,42 @@
+{
+  "args": "--limit 2 --workers 2 (identical in both runs)",
+  "dirs": [
+    "artifacts/live_pool_eval_r3/det_a",
+    "artifacts/live_pool_eval_r3/det_b"
+  ],
+  "n_specs": 2,
+  "rows_a": [
+    {
+      "seed": 60000,
+      "win": 1,
+      "ticks": 4530,
+      "opp_archetype": "Bridge Spam / Pekka",
+      "min_opp_tower_hp": 0
+    },
+    {
+      "seed": 60001,
+      "win": 1,
+      "ticks": 4686,
+      "opp_archetype": "Bridge Spam / Pekka",
+      "min_opp_tower_hp": 0
+    }
+  ],
+  "rows_b": [
+    {
+      "seed": 60000,
+      "win": 1,
+      "ticks": 4530,
+      "opp_archetype": "Bridge Spam / Pekka",
+      "min_opp_tower_hp": 0
+    },
+    {
+      "seed": 60001,
+      "win": 1,
+      "ticks": 4686,
+      "opp_archetype": "Bridge Spam / Pekka",
+      "min_opp_tower_hp": 0
+    }
+  ],
+  "identical_win_ticks": true,
+  "exit": "0"
+}
