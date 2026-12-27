@@ -113,7 +113,7 @@ except Exception:  # pragma: no cover
 
 
 def state_to_frame(env, state, team: int):
-    from royaleviser.model import Frame, Names, Player, Unit
+    from royaleviser.model import Frame, Names, Player, Projectile, Unit
 
     _cache = getattr(env, "_sar_frame_cache", None)
     if _cache is None:
@@ -134,12 +134,17 @@ def state_to_frame(env, state, team: int):
         nxt = card_name(p.next_card) if p.next_card is not None and int(p.next_card) >= 0 else ""
         deck = [card_name(i) for i in p.deck]
         cycle = [n for n in deck if n not in hand and n != nxt]
+        evo_rows = [list(row) for row in (getattr(p, "evo", None) or [])]
+        ab_rows = [list(row) for row in (getattr(p, "abilities", None) or [])]
+        p_forms = list(getattr(p, "forms", None) or [])
+        hero_ids = [card_name(int(cid)) for cid, fm in zip(p.deck, p_forms) if int(fm) == 2]
         players.append(Player(
             team=int(p.team), elixir_milli=int(p.elixir_milli), elixir_known=True,
             hand=hand, hand_known=True, next_card=nxt, cycle=cycle,
             deck=deck, deck_known=True, crowns=int(p.crowns),
             tower_hp=[int(v) for v in p.tower_hp], tower_max_hp=[int(v) for v in p.tower_max_hp],
             king_active=bool(p.king_active),
+            evo=evo_rows, abilities=ab_rows, heroes=hero_ids,
         ))
     units = []
     for e in state.entities:
@@ -159,9 +164,30 @@ def state_to_frame(env, state, team: int):
             path=[], direction=None, state=None,
             extra={"card_id": gid, "shield": int(getattr(e, "shield", 0) or 0)},
         ))
+    projectiles = []
+    for pr in (getattr(state, "projectiles", None) or ()):
+        fcid = int(getattr(pr, "firer_card_id", -1) or -1)
+        pname = card_name(fcid) if 0 <= fcid < len(cards) else ""
+        projectiles.append(Projectile(
+            team=int(pr.team), x=int(pr.x) // 18, y=int(pr.y) // 18,
+            aim_x=int(pr.aim_x) // 18, aim_y=int(pr.aim_y) // 18,
+            target=str(int(pr.target_uid)) if int(getattr(pr, "target_uid", -1)) >= 0 else None,
+            splash=int(getattr(pr, "splash", 0) or 0) // 18,
+            name=pname or None,
+        ))
+    for sp in (getattr(state, "spells", None) or ()):
+        scid = int(getattr(sp, "card_id", -1) or -1)
+        sname = card_name(scid) if 0 <= scid < len(cards) else ""
+        projectiles.append(Projectile(
+            team=int(sp.team), x=int(sp.x) // 18, y=int(sp.y) // 18,
+            aim_x=int(sp.aim_x) // 18, aim_y=int(sp.aim_y) // 18,
+            target=None, splash=0,
+            name=f"{sname}Spell" if sname and not sname.endswith("Spell") else (sname or None),
+        ))
     return Frame(
         tick=int(state.tick), tick_ms=50, units_per_tile=1000, players=players,
-        units=units, spells=[], overtime=bool(getattr(state, "overtime", False)),
+        units=units, spells=[], projectiles=projectiles,
+        overtime=bool(getattr(state, "overtime", False)),
         game_over=bool(getattr(state, "game_over", False)),
         winner=int(getattr(state, "winner", -1) or -1),
         crowns=[int(p.crowns) for p in state.players], meta={"local_team": int(team)},
@@ -171,6 +197,9 @@ def state_to_frame(env, state, team: int):
 def encode_play(env, play, team: int) -> int:
     if play is None:
         return 0
+    button = getattr(play, "button", None)
+    if button is not None and bool(getattr(env.action_parser, "ability_buttons", False)):
+        return int(env.action_parser.n_tile_actions) + int(button)
     gx, gy = int(play.x) // 1000, int(play.y) // 1000
     if int(team) == 1:  # parser tiles are in the acting seat's own frame
         gx, gy = 17 - gx, 31 - gy
@@ -826,7 +855,20 @@ class BatchedPolicy:
                 config=bridge._tensorizer.config, base_latency_ticks=1, base_latency_ms=0.0,
                 validate=False,
             )
-            bridge._tensorizer.record_action(actions_cpu, dec_batch, row=j, validate=False)
+            raw_actions = [a.to_dict() for a in decoded.actions]
+            play = bridge._actions_to_play(frame, team, raw_actions)
+            dropped_action = bool(raw_actions) and (play is None)
+            if dropped_action:
+                # Reconcile tensorizer previous_action_summary so dropped plays
+                # (elixir_sanity_dropped / building_blocked_dropped / bad_action)
+                # do not leave phantom ACT state in the next frame.
+                if callable(getattr(bridge._tensorizer, "_empty_previous_action", None)):
+                    bridge._tensorizer._previous_action = bridge._tensorizer._empty_previous_action()
+                stats = getattr(bridge, "stats", None)
+                if stats is not None:
+                    stats["dropped_action"] = int(stats.get("dropped_action", 0)) + 1
+            else:
+                bridge._tensorizer.record_action(actions_cpu, dec_batch, row=j, validate=False)
             # Keep recurrent state on the policy device: host copies inside
             # the MPS hot path are what wedged the earlier Metal run.
             bridge._fl_state = RecurrentPolicyStateV4(
@@ -834,7 +876,6 @@ class BatchedPolicy:
                 cell=output.next_state.cell[j:j + 1].detach().clone())
             bridge._fl_first = False
             bridge._pending_events = []
-            play = bridge._actions_to_play(frame, team, [a.to_dict() for a in decoded.actions])
             cap = None
             if self.capture:
                 _act_j = bool(int(_gate_l[j]) == GATE_ACT)
@@ -872,6 +913,7 @@ class BatchedPolicy:
                     "episode_start": bool(_ep_l[j]),
                     "tick": int(frame.tick),
                     "act": _act_j,
+                    "dropped_action": dropped_action,
                     "encoded": enc_row,
                     "hidden_next": output.next_state.hidden[j:j + 1].detach().float().cpu().clone(),
                     "cell_next": output.next_state.cell[j:j + 1].detach().float().cpu().clone(),
@@ -2655,7 +2697,8 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
                     st["chunks"] += 1
                     st["g_sum"] += float(gn.detach().cpu())
                     continue
-                ratio = torch.exp(new_logp - old_logp)
+                log_ratio = (new_logp - old_logp).clamp(-20.0, 20.0)
+                ratio = torch.exp(log_ratio)
                 adv_c = adv_n[sl]
                 surr = torch.min(ratio * adv_c, torch.clamp(ratio, 1 - clip, 1 + clip) * adv_c)
                 pg_loss = -surr.mean()
@@ -2742,13 +2785,13 @@ def ppo_update4(model, episodes, opt_actor, opt_critic, anchor_cache, *, device,
         return st, step_g, step_c
 
     def _step_epoch(st):
-        all_params = list(actor_params) + list(value_params)
-        gn = torch.nn.utils.clip_grad_norm_(all_params, 1.0)
-        if not bool(torch.isfinite(gn)):
+        gn_actor = torch.nn.utils.clip_grad_norm_(actor_params, 1.0)
+        gn_value = torch.nn.utils.clip_grad_norm_(value_params, 1.0)
+        if not (bool(torch.isfinite(gn_actor)) and bool(torch.isfinite(gn_value))):
             return False, 0.0
         opt_actor.step()
         opt_critic.step()
-        return True, float(gn.detach().cpu())
+        return True, float(math.hypot(float(gn_actor.detach().cpu()), float(gn_value.detach().cpu())))
 
     explained: list[float] = []
     for _epi, ep, _adv_raw, ret in prepared:
@@ -3538,10 +3581,11 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
                     max_sim_seconds: float | None = None, anchor_model=None,
                     anchor_shared: bool = False, cache_encoded: bool = False,
                     profile: dict | None = None, trunk_dtype: str | None = None,
-                    opp_bf16: bool = False):
+                    opp_bf16: bool = False, opp_gate_bias: float = 1.5):
     """Lockstep batched games (smoke4 loop generalized). specs: dicts with
     policy_key (into opp_models), deck_pair [seat0_deck, seat1_deck], seat
-    (agent seat), seed, plus arbitrary tags copied to the returned lanes."""
+    (agent seat), seed, optional ``env_factory``, plus arbitrary tags copied
+    to the returned lanes."""
     from royalegym import make_env
 
     from hog26.arena import EVO_CARDS_26
@@ -3553,7 +3597,7 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
     if profile is not None:
         for _k in ("sim_step_s", "bridge_obs_s", "mps_fwd_s", "ppo_heads_s"):
             profile.setdefault(_k, 0.0)
-    groups = {k: BatchedPolicy(m, device=device, mode="argmax", gate_bias=1.5,
+    groups = {k: BatchedPolicy(m, device=device, mode="argmax", gate_bias=opp_gate_bias,
                                 bf16_nograd=opp_bf16)
               for k, m in opp_models.items()}
     lanes: list[dict] = []
@@ -3568,16 +3612,19 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
             lane_max_steps = int(max_steps)
         else:
             lane_max_steps = max_steps_for_cadence(lane_dms)
-        evolved = tuple(c for c in EVO_CARDS_26 if c in pair[0] and c in pair[1])
-        env = make_env(deck=pair, evolved=evolved,
-                       command_delay_ticks=20,
-                       decision_ms=lane_dms)
+        if "env_factory" in spec:
+            env = spec["env_factory"](lane_dms)
+        else:
+            evolved = tuple(c for c in EVO_CARDS_26 if c in pair[0] and c in pair[1])
+            env = make_env(deck=pair, evolved=evolved,
+                           command_delay_ticks=20,
+                           decision_ms=lane_dms)
         env.reset(seed=int(spec["seed"]))
         seat = int(spec["seat"])
         op_seat = 1 - seat
         ab = InProcessBridge(agent_model, mode=agent_mode, capture=capture, device=device)
         ob = InProcessBridge(opp_models[spec["policy_key"]], mode="argmax",
-                             gate_bias=1.5, device=device)
+                             gate_bias=opp_gate_bias, device=device)
         af = state_to_frame(env, env.battle_state, seat)
         of = state_to_frame(env, env.battle_state, op_seat)
         _pt0 = time.perf_counter() if profile is not None else 0.0

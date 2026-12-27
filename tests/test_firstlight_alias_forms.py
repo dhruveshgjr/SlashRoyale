@@ -16,6 +16,7 @@ from types import SimpleNamespace
 import pytest
 
 from hog26.firstlight_bridge import (
+    CARD_ALIASES,
     FirstLightBridge,
     FORM_ALIASES,
     MAIN_TREE,
@@ -241,3 +242,222 @@ def test_real_catalog_keeps_the_native_form_gids():
             if "visual_dummy" in name:
                 continue  # dropped before resolution
             assert fl is not None and resolved == gid, (tree.name, name, fl, resolved)
+
+
+def test_fixed_card_and_form_aliases():
+    assert FORM_ALIASES["MinionGiant"] == "LavaHound"
+    assert FORM_ALIASES["MinionGiant"] != "Balloon"
+    assert CARD_ALIASES["MinionGiant"] == "LavaHound"
+    assert CARD_ALIASES["MinionGiant"] != "Balloon"
+
+    assert CARD_ALIASES["WarmSpell"] == "Heal"
+    assert CARD_ALIASES["WarmSpell"] != "Fireball"
+
+    assert CARD_ALIASES["MergeMaiden_Normal"] == "MergeMaiden"
+    assert CARD_ALIASES["MergeMaiden_Normal"] != "Witch"
+    assert CARD_ALIASES["MergeMaiden_Mounted"] == "MergeMaiden"
+    assert CARD_ALIASES["MergeMaiden_Mounted"] != "BabyDragon"
+
+    assert "RoyalDelivery" not in FORM_ALIASES
+    assert FORM_ALIASES["Neutral_RageBarbarians"] == "RageBarbarian"
+    assert "DarkWitch" not in CARD_ALIASES
+    assert "GoblinDemolisher" not in CARD_ALIASES
+
+
+def test_form_aliases_has_no_duplicate_keys():
+    import ast
+    from pathlib import Path
+
+    src = Path("hog26/firstlight_bridge.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    for node in tree.body:
+        if isinstance(node, ast.AnnAssign) and getattr(node.target, "id", None) in (
+            "FORM_ALIASES",
+            "CARD_ALIASES",
+        ):
+            keys = [ast.literal_eval(k) for k in node.value.keys]
+            assert len(keys) == len(set(keys)), (node.target.id, keys)
+
+
+def test_shadow_ticks_since_last_use_is_elapsed():
+    from pathlib import Path
+
+    src = Path("hog26/firstlight_bridge.py").read_text(encoding="utf-8")
+    assert "ticks_since_last_use=self._hero_ability_last_tick" not in src
+    assert "int(frame.tick) - int(self._hero_ability_last_tick)" in src
+    assert 'int(getattr(self, "deploy_delay_ticks", 20))' in src
+    assert '_raw_name.replace(" ", "")' in src
+
+
+def test_fixed_aliases_resolve_to_expected_cards_and_native_forms():
+    forms = {
+        **LEAGUE1_FORMS,
+        "LavaHound": 34000028,
+        "Balloon": 34000006,
+        "MergeMaiden_Normal": 410228246,
+        "MergeMaiden_Mounted": 503243775,
+        "Witch": 34000007,
+        "BabyDragon": 34000015,
+        "Cannon": 35000000,
+    }
+    specs = {
+        **LEAGUE1_SPECS,
+        26000029: {"name": "LavaHound", "kind": "troop", "summoned": ["LavaHound"]},
+        26000006: {"name": "Balloon", "kind": "troop", "summoned": ["Balloon"]},
+        28000016: {"name": "Heal", "kind": "spell", "summoned": ["HealSpirit"]},
+        28000000: {"name": "Fireball", "kind": "spell", "summoned": []},
+        28000025: {"name": "MergeMaiden", "kind": "spell", "summoned": []},
+        28000018: {"name": "RoyalDelivery", "kind": "spell", "summoned": []},
+        27000000: {"name": "Cannon", "kind": "building", "summoned": ["Cannon"]},
+    }
+    b = _bridge(forms=forms, specs=specs)
+    assert b._fl_card_id("MinionGiant") == 26000029
+    assert b._fl_card_id("WarmSpell") == 28000016
+    assert b._fl_card_id("RoyalDelivery") == 28000018
+    fl_norm, gid_norm, _, _ = b._entity_resolution(_unit("MergeMaiden_Normal", 26000104))
+    assert fl_norm == 28000025 and gid_norm == 410228246
+    fl_mount, gid_mount, _, _ = b._entity_resolution(_unit("MergeMaiden_Mounted", 26000105))
+    assert fl_mount == 28000025 and gid_mount == 503243775
+    fl_mg, gid_mg, _, _ = b._entity_resolution(_unit("MinionGiant", 26000107))
+    assert fl_mg == 26000029 and gid_mg == 34000028
+
+
+def test_remaining_broken_aliases_fixed():
+    assert "FirespiritHut" not in FORM_ALIASES
+    assert FORM_ALIASES["Recruit_Chess"] == "Recruit"
+    assert FORM_ALIASES["ElixirBarrel"] == "ElixirCollector"
+    assert FORM_ALIASES["MegaMonk"] == "Golem"
+    assert FORM_ALIASES["BarbarianLauncher"] == "BarbarianHut"
+    assert CARD_ALIASES["BarbarianLauncher"] == "BarbarianHut"
+    assert FORM_ALIASES["GoblinRocketSilo"] == "InfernoTower"
+    assert FORM_ALIASES["GoblinRocketSilo1"] == "InfernoTower"
+    assert FORM_ALIASES["GoblinRocketSilo2"] == "InfernoTower"
+    assert CARD_ALIASES["GoblinRocketSilo"] == "InfernoTower"
+    assert CARD_ALIASES["GlobalLightning"] == "Zap"
+
+
+def test_resolve_checkpoint_explicit_tree_and_sidecar(tmp_path):
+    from hog26.firstlight_bridge import resolve_checkpoint
+
+    ckpt = tmp_path / "model.pt"
+    ckpt.write_bytes(b"")
+    # Default substring fallback -> MAIN_TREE when path lacks Everlight/yes_delay.
+    tree, p = resolve_checkpoint(str(ckpt))
+    assert tree == MAIN_TREE and p == ckpt.resolve()
+    # Explicit tree override wins without touching torch.load.
+    tree_yes, _ = resolve_checkpoint(str(ckpt), tree="yes_delay")
+    assert tree_yes == YES_TREE
+    # Sidecar checkpoint_meta.json selects YES_TREE cleanly.
+    meta = tmp_path / "checkpoint_meta.json"
+    meta.write_text('{"tree": "FirstLight_CR_yes_delay"}\n', encoding="utf-8")
+    tree_sc, _ = resolve_checkpoint(str(ckpt))
+    assert tree_sc == YES_TREE
+    # Explicit tree still overrides sidecar.
+    tree_ov, _ = resolve_checkpoint(str(ckpt), tree="main")
+    assert tree_ov == MAIN_TREE
+
+
+def _evo_test_bridge(equipped_evo=None):
+    from collections import Counter
+
+    forms = {
+        "Cannon": 35000000,
+        "Cannon_EV1": 139000000,
+        "Musketeer": 34000014,
+        "Musketeer_EV1": 139000014,
+        "Skeleton": 34000008,
+        "Skeleton_EV1": 139000010,
+    }
+    specs = {
+        27000000: {"name": "Cannon", "kind": "building", "cost": 3.0, "summoned": ["Cannon"], "evo_form": "Cannon_EV1"},
+        26000014: {"name": "Musketeer", "kind": "troop", "cost": 4.0, "summoned": ["Musketeer"], "evo_form": "Musketeer_EV1"},
+        26000010: {"name": "Skeletons", "kind": "troop", "cost": 1.0, "summoned": ["Skeleton"], "evo_form": "Skeletons_EV1"},
+        26000021: {"name": "HogRider", "kind": "troop", "cost": 4.0, "summoned": ["HogRider"]},
+        26000038: {"name": "IceGolemite", "kind": "troop", "cost": 2.0, "summoned": ["IceGolemite"]},
+        28000000: {"name": "Fireball", "kind": "spell", "cost": 4.0, "summoned": []},
+        28000011: {"name": "Log", "kind": "spell", "cost": 2.0, "summoned": []},
+        26000030: {"name": "IceSpirits", "kind": "troop", "cost": 1.0, "summoned": ["IceSpirits"]},
+    }
+    b = _bridge(forms=forms, specs=specs)
+    b.team = 0
+    b._fixed_team = True
+    b.spec = "test"
+    b.hero_coding = "off"
+    b.enable_hero_abilities = False
+    b.versions = {"observation": "observation.v1", "causal_group": "causal-group-ref.v1",
+                  "action": "action.v1", "episode": "episode-config.v1"}
+    b.projectile_gids = {}
+    b.footprints = {}
+    b._mask_failed = True
+    b.stats = Counter()
+    b._anti_leak_guard = SimpleNamespace(reset=lambda: None)
+    b._bridge_guard = SimpleNamespace(reset=lambda: None)
+    b._equipped_evo_override = (
+        None if equipped_evo is None else {str(c).replace(" ", "") for c in equipped_evo}
+    )
+    b.reset()
+    return b
+
+
+def _evo_frame(tick: int, units: list):
+    deck = ["HogRider", "Musketeer", "IceGolemite", "Cannon",
+            "Fireball", "Log", "Skeletons", "IceSpirits"]
+    p0 = SimpleNamespace(
+        team=0, crowns=0, elixir_milli=5000, elixir_known=True,
+        hand=["Cannon", "Musketeer", "Skeletons", "HogRider"],
+        next_card="IceGolemite", cycle=[], deck=deck, deck_known=True,
+        evo=[], heroes=[], tower_hp=[3000, 2000, 2000], tower_max_hp=[3000, 2000, 2000],
+        king_active=False,
+    )
+    p1 = SimpleNamespace(
+        team=1, crowns=0, elixir_milli=5000, elixir_known=True,
+        hand=[], next_card="", cycle=[], deck=[], deck_known=False,
+        evo=[], heroes=[], tower_hp=[3000, 2000, 2000], tower_max_hp=[3000, 2000, 2000],
+        king_active=False,
+    )
+    return SimpleNamespace(tick=tick, players=(p0, p1), units=units, game_over=False, winner=-1)
+
+
+def test_evo_by_cycle_per_uid_and_equipped_only():
+    b = _evo_test_bridge(equipped_evo={"Cannon", "Skeletons"})
+
+    # Play #1 spawns basic Cannon uid=10.
+    b._own_play_counts["Cannon"] = 1
+    u_old = SimpleNamespace(uid=10, name="Cannon", team=0, kind=1, x=9000, y=9000,
+                            hp=500, max_hp=500, extra={"card_id": 27000000})
+    obs1 = b._build_observation(_evo_frame(100, [u_old]), 0)
+    assert obs1["entities"][0]["native_data_global_id"] == 35000000
+    assert b._evo_uids[10] is False
+
+    # Play #3 spawns new Cannon uid=20 while old uid=10 is still alive.
+    # uid=10 MUST stay basic; uid=20 MUST be Evo.
+    b._own_play_counts["Cannon"] = 3
+    u_new = SimpleNamespace(uid=20, name="Cannon", team=0, kind=1, x=9000, y=10000,
+                            hp=500, max_hp=500, extra={"card_id": 27000000})
+    obs2 = b._build_observation(_evo_frame(200, [u_old, u_new]), 0)
+    by_eid = {e["entity_id"]: e["native_data_global_id"] for e in obs2["entities"]}
+    assert by_eid[b._entity_ids[10]] == 35000000
+    assert by_eid[b._entity_ids[20]] == 139000000
+    assert b._evo_uids[10] is False and b._evo_uids[20] is True
+
+    # Play #4: still-alive Evo uid=20 MUST stay Evo.
+    b._own_play_counts["Cannon"] = 4
+    obs3 = b._build_observation(_evo_frame(250, [u_old, u_new]), 0)
+    by_eid3 = {e["entity_id"]: e["native_data_global_id"] for e in obs3["entities"]}
+    assert by_eid3[b._entity_ids[20]] == 139000000
+
+    # Non-equipped card (Musketeer) played 3 times MUST stay basic.
+    b._own_play_counts["Musketeer"] = 3
+    u_musk = SimpleNamespace(uid=30, name="Musketeer", team=0, kind=0, x=8000, y=8000,
+                             hp=400, max_hp=400, extra={"card_id": 26000014})
+    obs4 = b._build_observation(_evo_frame(300, [u_musk]), 0)
+    assert obs4["entities"][0]["native_data_global_id"] == 34000014
+    assert b._evo_uids[30] is False
+    # Hand form code for non-equipped card with count=2 must also be 0.
+    b._own_play_counts["Musketeer"] = 2
+    assert b._hand_form_code(SimpleNamespace(hand=["Musketeer"], evo=[]), "Musketeer") == 0
+
+    # Reset clears _evo_uids and _equipped_evo_by_team cleanly.
+    b.reset()
+    assert b._evo_uids == {}
+    assert b._equipped_evo_by_team == {}

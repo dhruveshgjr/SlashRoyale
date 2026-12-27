@@ -29,7 +29,7 @@ SEED0 = 20261212
 
 
 def state_to_frame(env, state, team: int):
-    from royaleviser.model import Frame, Names, Player, Unit
+    from royaleviser.model import Frame, Names, Player, Projectile, Unit
 
     cards = env.engine.cards()
     unit_types = env.engine.unit_types()
@@ -44,12 +44,19 @@ def state_to_frame(env, state, team: int):
         nxt = card_name(p.next_card) if p.next_card is not None and int(p.next_card) >= 0 else ""
         deck = [card_name(i) for i in p.deck]
         cycle = [n for n in deck if n not in hand and n != nxt]
+        evo_rows = [list(row) for row in (getattr(p, "evo", None) or [])]
+        ab_rows = [list(row) for row in (getattr(p, "abilities", None) or [])]
+        p_forms = list(getattr(p, "forms", None) or [])
+        # Task 19.4: Player.heroes is list[str] (live contract); the bridge
+        # compares hero NAMES (form tags/hand codes), so emit names, not ids.
+        hero_ids = [card_name(int(cid)) for cid, fm in zip(p.deck, p_forms) if int(fm) == 2]
         players.append(Player(
             team=int(p.team), elixir_milli=int(p.elixir_milli), elixir_known=True,
             hand=hand, hand_known=True, next_card=nxt, cycle=cycle,
             deck=deck, deck_known=True, crowns=int(p.crowns),
             tower_hp=[int(v) for v in p.tower_hp], tower_max_hp=[int(v) for v in p.tower_max_hp],
             king_active=bool(p.king_active),
+            evo=evo_rows, abilities=ab_rows, heroes=hero_ids,
         ))
     units = []
     for e in state.entities:
@@ -69,9 +76,30 @@ def state_to_frame(env, state, team: int):
             path=[], direction=None, state=None,
             extra={"card_id": gid, "shield": int(getattr(e, "shield", 0) or 0)},
         ))
+    projectiles = []
+    for pr in (getattr(state, "projectiles", None) or ()):
+        fcid = int(getattr(pr, "firer_card_id", -1) or -1)
+        pname = card_name(fcid) if 0 <= fcid < len(cards) else ""
+        projectiles.append(Projectile(
+            team=int(pr.team), x=int(pr.x) // 18, y=int(pr.y) // 18,
+            aim_x=int(pr.aim_x) // 18, aim_y=int(pr.aim_y) // 18,
+            target=str(int(pr.target_uid)) if int(getattr(pr, "target_uid", -1)) >= 0 else None,
+            splash=int(getattr(pr, "splash", 0) or 0) // 18,
+            name=pname or None,
+        ))
+    for sp in (getattr(state, "spells", None) or ()):
+        scid = int(getattr(sp, "card_id", -1) or -1)
+        sname = card_name(scid) if 0 <= scid < len(cards) else ""
+        projectiles.append(Projectile(
+            team=int(sp.team), x=int(sp.x) // 18, y=int(sp.y) // 18,
+            aim_x=int(sp.aim_x) // 18, aim_y=int(sp.aim_y) // 18,
+            target=None, splash=0,
+            name=f"{sname}Spell" if sname and not sname.endswith("Spell") else (sname or None),
+        ))
     return Frame(
         tick=int(state.tick), tick_ms=50, units_per_tile=1000, players=players,
-        units=units, spells=[], overtime=bool(getattr(state, "overtime", False)),
+        units=units, spells=[], projectiles=projectiles,
+        overtime=bool(getattr(state, "overtime", False)),
         game_over=bool(getattr(state, "game_over", False)),
         winner=int(getattr(state, "winner", -1) or -1),
         crowns=[int(p.crowns) for p in state.players], meta={"local_team": int(team)},

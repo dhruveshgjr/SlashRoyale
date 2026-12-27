@@ -101,7 +101,14 @@ COOLDOWN_TICKS = 22_000 // TICK_MS          # 22 s Hero ability cooldown
 MIN_ALIVE_TICKS = 20                        # must survive >= 20 ticks
 MIN_HP_FRAC = 0.45                          # healthy enough to commit
 BRIDGE_HP_FRAC = 0.60                       # stricter near/past the bridge
-ABILITY_ELIXIR_COST = 3.0                   # Trusty Turret / Hero ability cost
+ABILITY_ELIXIR_COST = 3.0                   # Trusty Turret / Hero Musketeer cost
+ICE_GOLEM_ABILITY_COST = 2.0                # Snowstorm / Hero Ice Golem cost
+ICE_GOLEM_COOLDOWN_TICKS = 17_000 // TICK_MS  # 17 s cooldown after ability ends
+ICE_GOLEM_RADIUS_TILES = 4.0                # verified moving blizzard aura radius
+ICE_GOLEM_MIN_ALIVE_TICKS = 12              # ~0.6 s deployed (1.0 s cast delay)
+ICE_GOLEM_MIN_HP_FRAC = 0.25                # must survive the 1.0 s cast delay
+ICE_GOLEM_MIN_ENEMIES = 6                   # trigger on 6+ surrounding troops
+ICE_GOLEM_MIN_ELIXIR = 7.0                  # leaves 5.0+ elixir after 2-elixir cost
 # League-1 fix: the old floor was the bare 3.0 cost, so a tactical dump at
 # elixir 3.1-4.7 stole the exact elixir the brain needed for the next defence
 # (10-20 tick "not enough elixir" / "client refused" races).  A tactical tap
@@ -204,6 +211,7 @@ class TapRequest:
     elixir: float
     reason: str
     hp_frac: float = 1.0
+    cost: float = ABILITY_ELIXIR_COST
 
 
 # ------------------------------------------------------------------ profile
@@ -475,6 +483,28 @@ def _base_name(name: Any) -> str:
     return base[:-4] if base.endswith("Hero") else base
 
 
+def _is_ice_golem_hero_form(name: Any) -> bool:
+    """True only for spawned Hero Ice Golem forms (never plain IceGolemite)."""
+    s = str(name or "")
+    if "Hero" not in s:
+        return False
+    return _base_name(s) in (ICE_GOLEM, "IceGolem")
+
+
+def _alive_hero_ice_golems(frame: Any, team: int) -> list[Any]:
+    out = []
+    for u in (getattr(frame, "units", []) or []):
+        if int(getattr(u, "team", -1)) != team:
+            continue
+        if not _is_ice_golem_hero_form(getattr(u, "name", "")):
+            continue
+        hp = getattr(u, "hp", None)
+        if hp is not None and int(hp) <= 0:
+            continue
+        out.append(u)
+    return out
+
+
 def _hp_frac(u: Any) -> float:
     try:
         hp, mx = float(u.hp), float(u.max_hp or 0)
@@ -527,10 +557,19 @@ class HeroAbilityTapper:
                  serial: str | None = None, mode: str = "tactical",
                  runner: Callable | None = None, log: Callable | None = None,
                  adb_path: str | Path | None = None,
-                 adb_port: int | None = None):
+                 adb_port: int | None = None,
+                 min_elixir: float | None = None,
+                 hero: str = "auto",
+                 ig_min_enemies: int = ICE_GOLEM_MIN_ENEMIES):
         if mode not in ("auto", "brain", "tactical"):
             raise ValueError(f"unknown ability mode {mode!r}")
+        if hero not in ("auto", "musketeer", "ice_golem"):
+            raise ValueError(f"unknown ability hero {hero!r}")
         self.mode = mode
+        self.hero = hero
+        self.ig_min_enemies = max(1, int(ig_min_enemies))
+        self.min_elixir: float | None = float(min_elixir) if min_elixir is not None else None
+        self.last_trigger_cost: float = ABILITY_ELIXIR_COST
         self.profile = profile if profile is not None else load_profile(None)
         prof_serial = None
         if isinstance(self.profile, dict):
@@ -565,6 +604,8 @@ class HeroAbilityTapper:
         # post-tap virtual elixir window (see apply_virtual_elixir)
         self._virtual_until_tick: int | None = None
         self._virtual_ref_milli: int = 0
+        self._virtual_cost_milli: int = VIRTUAL_ELIXIR_MILLI
+        self._virtual_clear_milli: int = VIRTUAL_ELIXIR_CLEAR_MILLI
 
     @property
     def adb_port(self) -> int:
@@ -608,6 +649,8 @@ class HeroAbilityTapper:
     def _clear_virtual_elixir(self) -> None:
         self._virtual_until_tick = None
         self._virtual_ref_milli = 0
+        self._virtual_cost_milli = VIRTUAL_ELIXIR_MILLI
+        self._virtual_clear_milli = VIRTUAL_ELIXIR_CLEAR_MILLI
 
     def _arm_virtual_elixir(self, req: TapRequest) -> None:
         """Start (or extend) the post-tap deduction window for one fired tap.
@@ -619,10 +662,15 @@ class HeroAbilityTapper:
         """
         tick = int(req.tick)
         requested = int(round(float(req.elixir) * 1000.0))
+        cost_milli = int(round(float(getattr(req, "cost", ABILITY_ELIXIR_COST)) * 1000.0))
         if self._virtual_until_tick is None:
             self._virtual_ref_milli = requested
+            self._virtual_cost_milli = cost_milli
+            self._virtual_clear_milli = max(500, cost_milli - 500)
         else:
             self._virtual_ref_milli = max(self._virtual_ref_milli, requested)
+            self._virtual_cost_milli = cost_milli
+            self._virtual_clear_milli = max(500, cost_milli - 500)
             self.stats["virtual_elixir_extended"] += 1
         self._virtual_until_tick = max(tick + VIRTUAL_ELIXIR_TICKS,
                                       self._virtual_until_tick or 0)
@@ -654,12 +702,12 @@ class HeroAbilityTapper:
         if player is None:
             return 0
         observed = int(getattr(player, "elixir_milli", 0) or 0)
-        if observed <= self._virtual_ref_milli - VIRTUAL_ELIXIR_CLEAR_MILLI:
-            # The real debit landed (3 elixir spent): stop pretending.
+        if observed <= self._virtual_ref_milli - self._virtual_clear_milli:
+            # The real debit landed: stop pretending.
             self._clear_virtual_elixir()
             self.stats["virtual_elixir_cleared"] += 1
             return 0
-        deducted = min(VIRTUAL_ELIXIR_MILLI, max(0, observed))
+        deducted = min(self._virtual_cost_milli, max(0, observed))
         player.elixir_milli = observed - deducted
         self.stats["virtual_elixir_frames"] += 1
         return deducted
@@ -740,7 +788,9 @@ class HeroAbilityTapper:
         """Record one fire decision for the verify log / replay audit."""
         entry = {"ability": req.ability, "tick": int(req.tick),
                  "elixir": float(req.elixir), "reason": str(req.reason),
-                 "hp_frac": float(req.hp_frac)}
+                 "hp_frac": float(req.hp_frac),
+                 "cost": float(getattr(req, "cost", ABILITY_ELIXIR_COST))}
+        self.last_trigger_cost = float(getattr(req, "cost", ABILITY_ELIXIR_COST))
         with self._lock:
             self.triggers.append(entry)
             if len(self.triggers) > 1000:
@@ -750,11 +800,23 @@ class HeroAbilityTapper:
 
     # -- decision ----------------------------------------------------------
 
-    def decide(self, frame: Any, team: int | None = None) -> tuple[bool, TapRequest | None]:
-        """Evaluate the tactical Trusty Turret trigger on one frame.
+    def _elixir_floors(self) -> tuple[float, float, float]:
+        """Return ``(general, bridge, priority)`` elixir floors."""
+        if self.min_elixir is None:
+            return MIN_ELIXIR, BRIDGE_MIN_ELIXIR, HIGH_PRIORITY_MIN_ELIXIR
+        floor = self.min_elixir
+        return max(MIN_ELIXIR, floor), max(BRIDGE_MIN_ELIXIR, floor), max(HIGH_PRIORITY_MIN_ELIXIR, floor)
 
-        Mutates cooldown/spawn bookkeeping only when a tap is decided.  Returns
-        ``(False, None)`` outside battle, without touching ADB.
+    def _ice_golem_elixir_floor(self) -> float:
+        return self.min_elixir if self.min_elixir is not None else ICE_GOLEM_MIN_ELIXIR
+
+    def decide_ice_golem(self, frame: Any, team: int | None = None) -> tuple[bool, TapRequest | None]:
+        """Evaluate the Hero Ice Golem 'Snowstorm' trigger (2 elixir, 4-tile aura).
+
+        Fires when at least ``self.ig_min_enemies`` living enemy troops (air or
+        ground) are inside the 4.0-tile blizzard radius, we hold enough elixir
+        (leaving 5.0+ at default 7.0), and the Hero has enough HP to survive the
+        1.0-second activation delay.
         """
         if not self.in_battle or getattr(frame, "game_over", False):
             return False, None
@@ -763,7 +825,91 @@ class HeroAbilityTapper:
         player = (getattr(frame, "players", []) or [None])[team]
         milli = getattr(player, "elixir_milli", None) if player is not None else None
         elixir = float(milli or 0) / 1000.0
-        if elixir < HIGH_PRIORITY_MIN_ELIXIR:
+        if elixir < self._ice_golem_elixir_floor():
+            return False, None
+        if (self._last_trigger_tick is not None
+                and tick - self._last_trigger_tick < ICE_GOLEM_COOLDOWN_TICKS):
+            return False, None
+
+        golems = _alive_hero_ice_golems(frame, team)
+        if not golems:
+            return False, None
+        present: set[Any] = set()
+        target: Any | None = None
+        for u in golems:
+            uid = getattr(u, "uid", id(u))
+            present.add(uid)
+            rec = self._spawns.get(uid)
+            if rec is None:
+                age_ms = int(getattr(u, "age_ms", 0) or 0)
+                rec = {"first": tick - age_ms // TICK_MS, "last": tick, "fired": False}
+                self._spawns[uid] = rec
+                self._log(f"[ability] hero seen: name={getattr(u, 'name', '')} "
+                          f"uid={uid} tick={tick} elixir={elixir:.1f} "
+                          f"hp={_hp_frac(u):.2f}")
+            rec["last"] = tick
+            if not rec["fired"] and target is None:
+                target = u
+        for uid in list(self._spawns):
+            if uid not in present and tick - int(self._spawns[uid]["last"]) > SPAWN_PRUNE_TICKS:
+                del self._spawns[uid]
+        if target is None:
+            return False, None
+        uid = getattr(target, "uid", id(target))
+        rec = self._spawns[uid]
+        if tick - int(rec["first"]) < ICE_GOLEM_MIN_ALIVE_TICKS:
+            return False, None
+        hp = _hp_frac(target)
+        if hp < ICE_GOLEM_MIN_HP_FRAC:
+            return False, None
+
+        gx, gy = float(getattr(target, "x", 0)), float(getattr(target, "y", 0))
+        rad = ICE_GOLEM_RADIUS_TILES * TILE
+        nearby = 0
+        for u in (getattr(frame, "units", []) or []):
+            if int(getattr(u, "team", -1)) == team:
+                continue
+            hp_u = getattr(u, "hp", None)
+            if hp_u is not None and int(hp_u) <= 0:
+                continue
+            if int(getattr(u, "kind", 0) or 0) != 0:  # troops only (air + ground)
+                continue
+            ux, uy = float(getattr(u, "x", 0)), float(getattr(u, "y", 0))
+            if math.hypot(ux - gx, uy - gy) <= rad:
+                nearby += 1
+        if nearby < self.ig_min_enemies:
+            return False, None
+
+        req = TapRequest(
+            ABILITY_ICE_GOLEM, tick, elixir,
+            f"snowstorm:{nearby}@{ICE_GOLEM_RADIUS_TILES:.1f}",
+            hp, cost=ICE_GOLEM_ABILITY_COST,
+        )
+        self._last_trigger_tick = tick
+        rec["fired"] = True
+        return True, req
+
+    def decide(self, frame: Any, team: int | None = None) -> tuple[bool, TapRequest | None]:
+        """Evaluate the active Hero ability trigger on one frame.
+
+        Mutates cooldown/spawn bookkeeping only when a tap is decided.  Returns
+        ``(False, None)`` outside battle, without touching ADB.
+        """
+        if not self.in_battle or getattr(frame, "game_over", False):
+            return False, None
+        if self.hero == "ice_golem":
+            return self.decide_ice_golem(frame, team)
+        if self.hero == "auto":
+            fired, req = self.decide_ice_golem(frame, team)
+            if fired:
+                return True, req
+        team = _team_of(frame, None) if team is None else int(team)
+        tick = int(getattr(frame, "tick", 0))
+        player = (getattr(frame, "players", []) or [None])[team]
+        milli = getattr(player, "elixir_milli", None) if player is not None else None
+        elixir = float(milli or 0) / 1000.0
+        gen_floor, bridge_floor, prio_floor = self._elixir_floors()
+        if elixir < prio_floor:
             return False, None
         if (self._last_trigger_tick is not None
                 and tick - self._last_trigger_tick < COOLDOWN_TICKS):
@@ -840,7 +986,7 @@ class HeroAbilityTapper:
             elif kind in (2, 3) and ahead <= BRIDGE_RANGE_TILES:  # enemy tower
                 defenders.append(ahead)
 
-        allow_priority = bool(priority) and elixir >= HIGH_PRIORITY_MIN_ELIXIR
+        allow_priority = bool(priority) and elixir >= prio_floor
         reason = ""
         if our_side and tanks:
             ahead, name = min(tanks)
@@ -851,14 +997,14 @@ class HeroAbilityTapper:
             dist, name = min(priority)
             reason = f"priority:{_base_name(name)}@{dist / TILE:.1f}"
         elif (near_bridge and hp >= BRIDGE_HP_FRAC and defenders
-              and elixir >= BRIDGE_MIN_ELIXIR):
+              and elixir >= bridge_floor):
             reason = f"bridge:defender@{min(defenders):.1f}"
         if not reason:
             return False, None
-        # Normal path keeps the 5.5 floor so 2.5 elixir remains for cheap
-        # defence (Log / Ice Spirits / Skeletons); only the explicit
-        # high-priority exception may fire at 4.5-5.4.
-        if not allow_priority and elixir < MIN_ELIXIR:
+        # Normal path keeps ``gen_floor`` so enough elixir remains for cheap
+        # defence (Log / Ice Spirits / Skeletons); when ``min_elixir`` is set
+        # (e.g. 8.0 live), every trigger path respects it.
+        if not allow_priority and elixir < gen_floor:
             return False, None
 
         req = TapRequest(ABILITY_MUSKETEER, tick, elixir, reason, hp)
@@ -883,6 +1029,7 @@ class HeroAbilityTapper:
         elixir = float(getattr(player, "elixir_milli", 0) or 0) / 1000.0
 
         if self.mode in ("brain", "auto") and bridge is not None:
+            gen_floor, _bridge_floor, prio_floor = self._elixir_floors()
             consume = getattr(bridge, "consume_ability_emits", None)
             emits = consume() if callable(consume) else []
             for em in emits:
@@ -890,14 +1037,26 @@ class HeroAbilityTapper:
                 brain_cd_ok = (self._last_trigger_tick is None
                                or tick - self._last_trigger_tick >= COOLDOWN_TICKS)
                 priority = bool(_high_priority_near(frame, team))
-                floor = HIGH_PRIORITY_MIN_ELIXIR if priority else MIN_ELIXIR
-                if "Musketeer" in aid and brain_cd_ok and elixir >= floor:
+                floor = prio_floor if priority else gen_floor
+                if self.hero in ("auto", "musketeer") and "Musketeer" in aid and brain_cd_ok and elixir >= floor:
                     req = TapRequest(ABILITY_MUSKETEER, tick, elixir,
-                                     f"brain:{aid or 'activate_ability'}")
+                                     f"brain:{aid or 'activate_ability'}",
+                                     cost=ABILITY_ELIXIR_COST)
                     if self.queue_tap(req):
                         self.stats["ability_brain_taps"] += 1
                         self._last_trigger_tick = tick
                         return req
+                if self.hero in ("auto", "ice_golem") and "IceGolem" in aid:
+                    ig_cd_ok = (self._last_trigger_tick is None
+                                or tick - self._last_trigger_tick >= ICE_GOLEM_COOLDOWN_TICKS)
+                    if ig_cd_ok and elixir >= self._ice_golem_elixir_floor():
+                        req = TapRequest(ABILITY_ICE_GOLEM, tick, elixir,
+                                         f"brain:{aid or 'activate_ability'}",
+                                         cost=ICE_GOLEM_ABILITY_COST)
+                        if self.queue_tap(req):
+                            self.stats["ability_brain_taps"] += 1
+                            self._last_trigger_tick = tick
+                            return req
 
         if allow_auto and self.mode in ("tactical", "auto"):
             fire, req = self.decide(frame, team)
