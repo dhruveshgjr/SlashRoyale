@@ -186,6 +186,69 @@ def test_summarize_lanes_merges_proof_counters_and_telemetry() -> None:
     assert s["proof_counters"]["ability_elixir_debited"] == 2.0
 
 
+def test_pool_v2_weight_sampling_and_cli_validation(capsys) -> None:
+    pool_v2 = Path("artifacts/bullies_pool/v2/pool_hard.json")
+    if not pool_v2.is_file():
+        pytest.skip("pool_hard v2 not present")
+    base, bullies = s3.load_hard_pool(pool_v2)
+    bw, xw = s3.pool_weight_split(base, bullies)
+    assert abs(bw - 0.85) < 1e-6 and abs(xw - 0.15) < 1e-6
+
+    rng = random.Random(123)
+    draws = [
+        d
+        for u in range(250)
+        for d in s3.sample_rollout_specs(
+            base, bullies, lanes=16, upd=u, seed_base=1_400_000, base_weight=bw, rng=rng
+        )
+    ]
+    emp_base = sum(1 for d in draws if d["source"] in s3.BASE_POOL_SOURCES) / len(draws)
+    assert 0.83 <= emp_base <= 0.87, emp_base
+
+    # Mismatched weights rejected
+    with pytest.raises(ValueError, match="do not match pool"):
+        s3.validate_weights_match_pool(0.75, 0.25, base, bullies)
+    with pytest.raises(ValueError, match="must equal 1.0"):
+        s3.validate_weights_match_pool(0.80, 0.15, base, bullies)
+
+    # CLI defaults to pool's declared weights (0.85 / 0.15)
+    rc = s3.main([
+        "--dry-run", "--gym", "accurate", "--snowstorm", "off", "--hero-coding", "off",
+        "--pool", str(pool_v2), "--out", "artifacts/Everlight_stage3_r2",
+        "--train-seed-base", "1400000",
+    ])
+    assert rc == 0
+    out = json.loads(capsys.readouterr().out)
+    assert abs(out["config"]["base_weight"] - 0.85) < 1e-6
+    assert abs(out["config"]["bully_weight"] - 0.15) < 1e-6
+
+    # CLI rejects explicit mismatch
+    with pytest.raises(ValueError, match="do not match pool"):
+        s3.main([
+            "--dry-run", "--pool", str(pool_v2), "--out", "artifacts/Everlight_stage3_r2",
+            "--base-weight", "0.75", "--bully-weight", "0.25", "--train-seed-base", "1400000",
+        ])
+
+
+def test_prior_used_seed_intervals_registered() -> None:
+    expected = {
+        (62_000, 63_500),
+        (1_200_000, 1_203_200),
+        (1_250_000, 1_250_016),
+        (1_300_000, 1_300_100),
+        (1_400_000, 1_406_100),
+        (1_450_000, 1_450_100),
+        (1_460_000, 1_460_016),
+    }
+    got = {(lo, hi) for _lbl, lo, hi in s3.PRIOR_USED_SEED_INTERVALS}
+    assert expected == got
+    with pytest.raises(AssertionError, match="stage3_r2_train"):
+        s3.assert_seed_range_disjoint(1_401_000, 1_401_010, include_prior_used=True)
+    with pytest.raises(AssertionError, match="pool_hard_ref_seeds"):
+        s3.assert_seed_range_disjoint(62_010, 62_020, include_prior_used=True)
+
+
+
 def test_should_sample_elixir_decision_cadence() -> None:
     # Before tick 120: never sample
     assert not s3.should_sample_elixir_decision(

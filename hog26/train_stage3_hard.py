@@ -71,6 +71,20 @@ RESERVED_SEED_INTERVALS: tuple[tuple[str, int, int], ...] = (
     ("legacy_league_eval_and_train", 880000, 1100001),
 )
 
+# Historical Stage-3 + pool_hard reference ranges registered for future-run
+# disjointness checks (kept separate from RESERVED_SEED_INTERVALS so
+# load_hard_pool(62000..63499) and S3-R2's own 1400000/1450000/1460000 runs
+# remain runnable without self-clashing).
+PRIOR_USED_SEED_INTERVALS: tuple[tuple[str, int, int], ...] = (
+    ("pool_hard_ref_seeds", 62_000, 63_500),
+    ("stage3_r1_train", 1_200_000, 1_203_200),
+    ("stage3_r1_behavior", 1_250_000, 1_250_016),
+    ("stage3_r1_smoke", 1_300_000, 1_300_100),
+    ("stage3_r2_train", 1_400_000, 1_406_100),
+    ("stage3_r2_smoke", 1_450_000, 1_450_100),
+    ("stage3_r2_behavior", 1_460_000, 1_460_016),
+)
+
 VALID_GYMS: tuple[str, ...] = ("accurate", "stock")
 BASE_POOL_SOURCES: tuple[str, ...] = ("base_v3_rebased", "bc_b0")
 REQUIRED_POOL_KEYS: tuple[str, ...] = (
@@ -168,14 +182,52 @@ class Stage3Config:
         return self.snowstorm == "on"
 
 
-def assert_seed_range_disjoint(lo: int, hi: int, *, label: str = "range") -> None:
+def assert_seed_range_disjoint(
+    lo: int, hi: int, *, label: str = "range", include_prior_used: bool = False
+) -> None:
     if hi <= lo:
         raise ValueError(f"invalid seed interval [{lo}, {hi}) for {label}")
-    for rlabel, rlo, rhi in RESERVED_SEED_INTERVALS:
+    intervals = (
+        (*RESERVED_SEED_INTERVALS, *PRIOR_USED_SEED_INTERVALS)
+        if include_prior_used
+        else RESERVED_SEED_INTERVALS
+    )
+    for rlabel, rlo, rhi in intervals:
         if lo < rhi and hi > rlo:
             raise AssertionError(
                 f"seed clash: {label} [{lo}, {hi}) overlaps {rlabel} [{rlo}, {rhi})"
             )
+
+
+def pool_weight_split(
+    base_specs: Sequence[Mapping[str, Any]],
+    bully_specs: Sequence[Mapping[str, Any]],
+) -> tuple[float, float]:
+    """Return summed (base_weight, bully_weight) declared by pool sample_weight."""
+    base_w = sum(float(s["sample_weight"]) for s in base_specs)
+    bully_w = sum(float(s["sample_weight"]) for s in bully_specs)
+    return base_w, bully_w
+
+
+def validate_weights_match_pool(
+    base_weight: float,
+    bully_weight: float,
+    base_specs: Sequence[Mapping[str, Any]],
+    bully_specs: Sequence[Mapping[str, Any]],
+    *,
+    tol: float = 1e-4,
+) -> None:
+    """Validate configured (base_weight, bully_weight) sum to 1 and match pool."""
+    if abs((float(base_weight) + float(bully_weight)) - 1.0) > 1e-6:
+        raise ValueError(
+            f"base_weight + bully_weight must equal 1.0, got {float(base_weight) + float(bully_weight)}"
+        )
+    exp_base, exp_bully = pool_weight_split(base_specs, bully_specs)
+    if abs(float(base_weight) - exp_base) > tol or abs(float(bully_weight) - exp_bully) > tol:
+        raise ValueError(
+            f"configured weights ({base_weight}, {bully_weight}) do not match pool "
+            f"declared sample_weight ({exp_base:.6f}, {exp_bully:.6f})"
+        )
 
 
 def sha256_file(path: Path) -> str:
@@ -1392,6 +1444,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--snowstorm", choices=hc.VALID_SNOWSTORM_MODES, default="off")
     p.add_argument("--hero-coding", choices=hc.VALID_HERO_CODING_MODES, default="off")
     p.add_argument("--pool", default=str(DEFAULT_POOL_HARD))
+    p.add_argument("--base-weight", type=float, default=None,
+                   help="base sampling probability (defaults to pool summed sample_weight)")
+    p.add_argument("--bully-weight", type=float, default=None,
+                   help="bully sampling probability (defaults to pool summed sample_weight)")
     p.add_argument("--init-ckpt", default=str(R3_CKPT))
     p.add_argument("--out", default=str(DEFAULT_OUT_DIR))
     p.add_argument("--lanes", type=int, default=16)
@@ -1411,6 +1467,30 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
+    pool_file = Path(args.pool)
+    base_specs: list[dict[str, Any]] | None = None
+    bully_specs: list[dict[str, Any]] | None = None
+    if pool_file.is_file():
+        base_specs, bully_specs = load_hard_pool(pool_file)
+        exp_base, exp_bully = pool_weight_split(base_specs, bully_specs)
+    else:
+        exp_base, exp_bully = 0.75, 0.25
+
+    if args.base_weight is None and args.bully_weight is None:
+        base_w, bully_w = exp_base, exp_bully
+    elif args.base_weight is None:
+        bully_w = float(args.bully_weight)
+        base_w = 1.0 - bully_w
+    elif args.bully_weight is None:
+        base_w = float(args.base_weight)
+        bully_w = 1.0 - base_w
+    else:
+        base_w = float(args.base_weight)
+        bully_w = float(args.bully_weight)
+
+    if base_specs is not None and bully_specs is not None:
+        validate_weights_match_pool(base_w, bully_w, base_specs, bully_specs)
+
     cfg = Stage3Config(
         gym=args.gym,
         snowstorm=args.snowstorm,
@@ -1419,6 +1499,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         init_ckpt=args.init_ckpt,
         kl_anchor_ckpt=args.init_ckpt,
         out_dir=args.out,
+        base_weight=base_w,
+        bully_weight=bully_w,
         lanes=args.lanes,
         max_updates=args.max_updates,
         critic_warmup_updates=args.critic_warmup_updates,
