@@ -180,6 +180,7 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
             me.reset()
             opp.reset()
             min_opp_hp: int | None = None
+            tie_0_0_at_3600 = False
             for _ in range(max_steps):
                 st = env.battle_state
                 opp_hp = _tower_hp_sum_local(st, opp_seat)
@@ -194,6 +195,10 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
                     break
                 fr_me = state_to_frame(env, st, seat)
                 fr_opp = state_to_frame(env, st, opp_seat)
+                # Live `tie_at_3600` = crowns [0,0] on the last frame before OT,
+                # not `ticks == 3600` (which misses games ending before/after).
+                if st.tick < 3600:
+                    tie_0_0_at_3600 = (list(fr_me.crowns) == [0, 0])
                 p_me = me.step(fr_me)
                 p_opp = opp.step(fr_opp)
                 if p_me is not None:
@@ -212,7 +217,7 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
             row["ticks"] = ticks
             row["overtime"] = ticks >= 3600
             row["overtime_strict"] = ticks > 3600
-            row["tie_at_3600"] = ticks == 3600
+            row["tie_at_3600"] = tie_0_0_at_3600
             row["game_over"] = bool(st.game_over)
             row["min_opp_tower_hp"] = min_opp_hp
     except Exception as exc:
