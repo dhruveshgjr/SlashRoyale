@@ -43,6 +43,15 @@ from hog26.league4_sim import DEFAULT_CLIENT, DEFAULT_DECISION_MS, HOG26_HERO_IG
 
 VALID_MASK_MODES: tuple[str, ...] = ("engine", "live_pending", "relaxed")
 
+# Live ladder level profile measured from the 351 recorded games: own cards and
+# towers are L15 (multiplier 372/100): tower max_hp [king 7032, princess 4424,
+# princess 4424]; Hog 2466, Musketeer 1049, IceGolemite 1785, Skeletons 119,
+# Cannon 1197, IceSpirits 312.  Legacy calibration used L16 towers (7728/4858).
+LIVE_TOWER_LEVEL = 15
+LIVE_LEVEL_PROFILE = "live_l15"
+LEGACY_CALIBRATED_TOWER_LEVEL = 16
+LIVE_TOWER_MAX_HP = (7032, 4424, 4424)
+
 
 def _parse_delay_pair(value: int | tuple[int, int] | Sequence[int], name: str) -> tuple[int, int]:
     """Normalize a non-negative delay specified as ``int`` or ``(blue, red)`` pair."""
@@ -348,9 +357,16 @@ def build_accurate_env_v2(
     cycle_delay_ticks: int | tuple[int, int] | None = None,
     elixir_regen_scale: float = 1.0,
     action_mask_mode: str | None = None,
+    tower_level: int = LIVE_TOWER_LEVEL,
     **env_kwargs: Any,
 ) -> AccurateGymV2Env:
     """Build ``AccurateGymV2Env`` using verified ``calibration.json`` defaults.
+
+    Default level profile is the live L15 profile measured from the 351 recorded
+    games (``tower_level=15`` -> engine tower max_hp ``[king 7032, princess
+    4424, princess 4424]``; cards L15 -> Hog 2466, Musketeer 1049, IceGolemite
+    1785, Skeletons 119, Cannon 1197, IceSpirits 312).  The legacy calibration
+    used L16 (7728/4858); pass ``tower_level=16`` for that legacy profile.
 
     Note: ``elixir_regen_scale`` defaults to ``1.0`` (not ``calibration.json``'s
     ``0.99``) so full elixir reaches ``10_000`` instead of capping at ``9960``.
@@ -373,21 +389,49 @@ def build_accurate_env_v2(
     regen_scale = float(elixir_regen_scale)
     mask_mode = str(cfg.get("action_mask_mode", "engine") if action_mask_mode is None else action_mask_mode)
 
-    inner = build_accurate_env(
-        blue,
-        red,
-        client=client,
-        command_delay_ticks=engine_delay,
-        decision_ms=decision_ms,
-        calibration=cfg,
-        reward=reward,
-        ability_buttons=ability_buttons,
-        **env_kwargs,
-    )
-    return AccurateGymV2Env(
+    # accurate_gym.build_accurate_env reads its module-level
+    # CALIBRATED_TOWER_LEVEL at build time (for both tower_levels and card
+    # levels).  Set it for this build only and restore immediately so callers
+    # asking for legacy L16 via tower_level=16 still work and there is no
+    # persistent global change.
+    import hog26.accurate_gym as _accurate_gym
+
+    level = int(tower_level)
+    if level not in (15, 16):
+        # Engine supports wider levels, but only the two calibrated profiles
+        # (live L15 and legacy L16) are validated for this add-on.
+        if level < 1 or level > 16:
+            raise ValueError(f"tower_level must be 1..16, got {tower_level!r}")
+    prev_level = int(_accurate_gym.CALIBRATED_TOWER_LEVEL)
+    _accurate_gym.CALIBRATED_TOWER_LEVEL = level
+    try:
+        inner = build_accurate_env(
+            blue,
+            red,
+            client=client,
+            command_delay_ticks=engine_delay,
+            decision_ms=decision_ms,
+            calibration=cfg,
+            reward=reward,
+            ability_buttons=ability_buttons,
+            **env_kwargs,
+        )
+    finally:
+        _accurate_gym.CALIBRATED_TOWER_LEVEL = prev_level
+    env = AccurateGymV2Env(
         inner,
         deploy_delay_ticks=_collapse_pair(deploy_pair),
         cycle_delay_ticks=_collapse_pair(cycle_pair),
         elixir_regen_scale=regen_scale,
         action_mask_mode=mask_mode,
     )
+    env.accurate_gym_v2_info.setdefault("wired_at_env_or_wrapper_level", {})[
+        "tower_level"
+    ] = level
+    env.accurate_gym_v2_info["wired_at_env_or_wrapper_level"][
+        "level_profile"
+    ] = LIVE_LEVEL_PROFILE if level == LIVE_TOWER_LEVEL else f"legacy_l{level}"
+    env.accurate_gym_v2_info["wired_at_env_or_wrapper_level"][
+        "tower_max_hp_expected"
+    ] = list(LIVE_TOWER_MAX_HP) if level == LIVE_TOWER_LEVEL else [7728, 4858, 4858]
+    return env

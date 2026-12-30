@@ -37,6 +37,14 @@ from hog26.train_ot_targeted import (
 )
 
 MAX_WORKERS = 12
+DEFAULT_GYM = "accurate"
+SNAPSHOT_TICKS: tuple[tuple[int, str], ...] = (
+    (0, "tick_0"),
+    (1000, "tick_1000"),
+    (2000, "tick_2000"),
+    (3600, "tick_3600"),
+)
+SNAPSHOT_KEYS: tuple[str, ...] = ("tick_0", "tick_1000", "tick_2000", "tick_3600", "final")
 DISASTER_ARCHETYPES = frozenset({
     "Royal Hogs", "Sparky", "Elixir Golem", "Goblin Drill",
     "Graveyard", "Lava Hound",
@@ -96,9 +104,65 @@ def _build_task(
     }
 
 
-def _run_one(task: dict[str, Any]) -> dict[str, Any]:
-    """Run one game; always return a row (errors recorded, never raised)."""
-    row: dict[str, Any] = {
+def _empty_snapshots() -> dict[str, Any]:
+    return {k: None for k in SNAPSHOT_KEYS}
+
+
+def _snapshot_tower_hp(st: Any) -> dict[str, Any]:
+    """Tower HP snapshot for both engine teams (king, princess_left/right)."""
+    out: dict[str, Any] = {}
+    players = getattr(st, "players", None) or []
+    for t in (0, 1):
+        p = players[t] if t < len(players) else None
+        hp = getattr(p, "tower_hp", None) if p is not None else None
+        team: dict[str, Any] | None = None
+
+        def _val(v: Any) -> int | None:
+            if v is None:
+                return None
+            try:
+                return int(v)
+            except (TypeError, ValueError):
+                return None
+
+        if isinstance(hp, (list, tuple)) and len(hp) >= 3:
+            team = {
+                "king": _val(hp[0]),
+                "princess_left": _val(hp[1]),
+                "princess_right": _val(hp[2]),
+            }
+        elif isinstance(hp, dict):
+            def _get(i: int, key: str) -> int | None:
+                if i in hp:
+                    return _val(hp.get(i))
+                if str(i) in hp:
+                    return _val(hp.get(str(i)))
+                return _val(hp.get(key))
+
+            team = {
+                "king": _get(0, "king"),
+                "princess_left": _get(1, "princess_left"),
+                "princess_right": _get(2, "princess_right"),
+            }
+        out[f"team{t}"] = team
+    return out
+
+
+def _snapshot_elixir(st: Any) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    players = getattr(st, "players", None) or []
+    for t in (0, 1):
+        p = players[t] if t < len(players) else None
+        val = getattr(p, "elixir_milli", None) if p is not None else None
+        try:
+            out[f"team{t}_elixir_milli"] = int(val) if val is not None else None
+        except (TypeError, ValueError):
+            out[f"team{t}_elixir_milli"] = None
+    return out
+
+
+def _new_row(task: Mapping[str, Any]) -> dict[str, Any]:
+    return {
         "seed": int(task["seed"]),
         "seat": int(task["seat"]),
         "arm": str(task["arm"]),
@@ -114,12 +178,62 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
         "tie_at_3600": False,
         "game_over": False,
         "min_opp_tower_hp": None,
+        # Timing/timeline instrumentation (crown snapshots at last state tick<3600).
+        "crowns_at_3600": None,
+        "crowns_at_3600_any_tied": None,
+        "early_king_win": None,
+        "tower_hp_snapshots": _empty_snapshots(),
+        "elixir_snapshots": _empty_snapshots(),
+        # Sim-side bridge/play counters (refusals are structurally 0 because
+        # the eval loop calls sent(True) for every emitted play).
+        "plays_submitted": {"me": 0, "opp": 0},
+        "bridge_stats": {"me": {}, "opp": {}},
+        "proof_counters": None,
         "seconds": 0.0,
         "error": None,
     }
+
+
+def _stats_delta(before: Mapping[str, Any], after: Mapping[str, Any]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    keys = set(before) | set(after)
+    for k in keys:
+        try:
+            d = int(after.get(k, 0) or 0) - int(before.get(k, 0) or 0)
+        except (TypeError, ValueError):
+            continue
+        if d:
+            out[str(k)] = d
+    return dict(sorted(out.items()))
+
+
+def _proof_counters_dict(bridge: Any) -> dict[str, Any] | None:
+    pc = getattr(bridge, "proof_counters", None)
+    if pc is None:
+        return None
+    fn = getattr(pc, "to_dict", None)
+    if callable(fn):
+        try:
+            return dict(fn())
+        except Exception:
+            return None
+    return None
+
+
+def _run_one(task: dict[str, Any]) -> dict[str, Any]:
+    """Run one game; always return a row (errors recorded, never raised)."""
+    row = _new_row(task)
     t0 = time.monotonic()
     me = opp = None
     env = None
+    me_stats_before: dict[str, Any] = {}
+    opp_stats_before: dict[str, Any] = {}
+    me_submitted = 0
+    opp_submitted = 0
+    tower_hp_snapshots = row["tower_hp_snapshots"]
+    elixir_snapshots = row["elixir_snapshots"]
+    crowns_at_3600: list[int] | None = None
+    crowns_at_3600_any_tied: bool | None = None
     try:
         seat = int(task["seat"])
         opp_seat = 1 - seat
@@ -179,10 +293,23 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
         with contextlib.redirect_stdout(io.StringIO()):
             me.reset()
             opp.reset()
+            me_stats_before = dict(getattr(me, "stats", {}) or {})
+            opp_stats_before = dict(getattr(opp, "stats", {}) or {})
             min_opp_hp: int | None = None
             tie_0_0_at_3600 = False
             for _ in range(max_steps):
                 st = env.battle_state
+                tick = int(st.tick)
+                for target_tick, snap_key in SNAPSHOT_TICKS:
+                    if tower_hp_snapshots[snap_key] is None and tick >= target_tick:
+                        tower_hp_snapshots[snap_key] = {
+                            "tick": tick,
+                            **_snapshot_tower_hp(st),
+                        }
+                        elixir_snapshots[snap_key] = {
+                            "tick": tick,
+                            **_snapshot_elixir(st),
+                        }
                 opp_hp = _tower_hp_sum_local(st, opp_seat)
                 # Princess towers are indices 1 and 2 (index 0 = King tower).
                 princess = getattr(st.players[opp_seat], "tower_hp", None)
@@ -191,19 +318,29 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
                     min_opp_hp = opp_princess if min_opp_hp is None else min(min_opp_hp, opp_princess)
                 else:
                     min_opp_hp = opp_hp if min_opp_hp is None else min(min_opp_hp, opp_hp)
+                # Last sampled state with tick < 3600: crowns of both teams in
+                # engine team order [team0, team1]; tie_at_3600 remains 0-0,
+                # any-tie covers 1-1/2-2 entering OT too.
+                if tick < 3600:
+                    crowns = [int(p.crowns) for p in (getattr(st, "players", None) or [])[:2]]
+                    if len(crowns) == 2:
+                        crowns_at_3600 = crowns
+                        crowns_at_3600_any_tied = bool(crowns[0] == crowns[1])
+                        tie_0_0_at_3600 = (crowns == [0, 0])
                 if st.game_over:
                     break
                 fr_me = state_to_frame(env, st, seat)
                 fr_opp = state_to_frame(env, st, opp_seat)
-                # Live `tie_at_3600` = crowns [0,0] on the last frame before OT,
-                # not `ticks == 3600` (which misses games ending before/after).
-                if st.tick < 3600:
-                    tie_0_0_at_3600 = (list(fr_me.crowns) == [0, 0])
                 p_me = me.step(fr_me)
                 p_opp = opp.step(fr_opp)
+                # Eval keeps sent(True): calibrated stochastic refusal/commit
+                # cascade is deferred (see hogfix/HOGFIX_REPORT.md).  Logging
+                # below still records bridge/play counters for audit.
                 if p_me is not None:
+                    me_submitted += 1
                     me.sent(True, p_me)
                 if p_opp is not None:
+                    opp_submitted += 1
                     opp.sent(True, p_opp)
                 a_me = _enc_local(env, p_me, seat)
                 a_opp = _enc_local(env, p_opp, opp_seat)
@@ -213,16 +350,41 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
                 })
             st = env.battle_state
             ticks = int(st.tick)
+            if tower_hp_snapshots["final"] is None:
+                tower_hp_snapshots["final"] = {
+                    "tick": ticks,
+                    **_snapshot_tower_hp(st),
+                }
+                elixir_snapshots["final"] = {
+                    "tick": ticks,
+                    **_snapshot_elixir(st),
+                }
             row["win"] = 1 if (st.game_over and int(st.winner) == seat) else 0
             row["ticks"] = ticks
             row["overtime"] = ticks >= 3600
             row["overtime_strict"] = ticks > 3600
             row["tie_at_3600"] = tie_0_0_at_3600
+            row["crowns_at_3600"] = crowns_at_3600
+            row["crowns_at_3600_any_tied"] = crowns_at_3600_any_tied
+            row["early_king_win"] = bool(row["win"] == 1 and ticks < 3600)
             row["game_over"] = bool(st.game_over)
             row["min_opp_tower_hp"] = min_opp_hp
     except Exception as exc:
         row["error"] = f"{type(exc).__name__}: {exc}"
     finally:
+        if me is not None:
+            row["bridge_stats"]["me"] = _stats_delta(
+                me_stats_before, dict(getattr(me, "stats", {}) or {})
+            )
+            row["proof_counters"] = {
+                "me": _proof_counters_dict(me),
+                "opp": _proof_counters_dict(opp) if opp is not None else None,
+            }
+        if opp is not None:
+            row["bridge_stats"]["opp"] = _stats_delta(
+                opp_stats_before, dict(getattr(opp, "stats", {}) or {})
+            )
+        row["plays_submitted"] = {"me": int(me_submitted), "opp": int(opp_submitted)}
         for b in (me, opp):
             if b is not None:
                 try:
@@ -302,6 +464,31 @@ def _is_tie_at_3600(r: Mapping[str, Any]) -> bool:
     return int(r.get("ticks", 0) or 0) == 3600
 
 
+def _is_tie_any_at_3600(r: Mapping[str, Any]) -> bool:
+    v = r.get("crowns_at_3600_any_tied")
+    if v is not None:
+        return bool(v)
+    return _is_tie_at_3600(r)
+
+
+def _is_true_overtime(r: Mapping[str, Any]) -> bool:
+    v = r.get("crowns_at_3600_any_tied")
+    if v is not None:
+        return bool(
+            v
+            and int(r.get("ticks", 0) or 0) > 3600
+            and not bool(r.get("early_king_win"))
+        )
+    return bool(_is_tie_at_3600(r) and int(r.get("ticks", 0) or 0) > 3600)
+
+
+def _is_early_king_win(r: Mapping[str, Any]) -> bool:
+    v = r.get("early_king_win")
+    if v is not None:
+        return bool(v)
+    return bool(int(r.get("win", 0) or 0) == 1 and int(r.get("ticks", 0) or 0) < 3600)
+
+
 def _opp_gate_distribution(
     rows: Sequence[Mapping[str, Any]],
     specs: Sequence[Mapping[str, Any]],
@@ -335,6 +522,9 @@ def _agg(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     ot = sum(1 for r in done if r["overtime"])
     ot_strict = sum(1 for r in done if _is_overtime_strict(r))
     tie_3600 = sum(1 for r in done if _is_tie_at_3600(r))
+    tie_any = sum(1 for r in done if _is_tie_any_at_3600(r))
+    true_ot = sum(1 for r in done if _is_true_overtime(r))
+    early_king = sum(1 for r in done if _is_early_king_win(r))
     ci = _wilson(w, n)
     ot_ci = _wilson(ot, n)
     ot_strict_ci = _wilson(ot_strict, n)
@@ -347,6 +537,13 @@ def _agg(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "overtime_strict_pct": round(100.0 * ot_strict / n, 1) if n else 0.0,
         "overtime_strict_wilson90": ot_strict_ci,
         "tie_at_3600_count": tie_3600,
+        "tie_at_3600_pct": round(100.0 * tie_3600 / n, 1) if n else 0.0,
+        "tie_any_at_3600_count": tie_any,
+        "tie_any_at_3600_pct": round(100.0 * tie_any / n, 1) if n else 0.0,
+        "true_overtime_n": true_ot,
+        "true_overtime_pct": round(100.0 * true_ot / n, 1) if n else 0.0,
+        "early_king_win_count": early_king,
+        "early_king_win_pct": round(100.0 * early_king / n, 1) if n else 0.0,
     }
 
 
@@ -493,7 +690,14 @@ def summarize(
                     "overtime_strict_wins": sim_ot_strict_wins,
                     "overtime_strict_win_pct": round(sim_ot_strict_win_pct, 1),
                     "overtime_strict_win_wilson90": sim_ot_strict_win_ci,
-                    "tie_at_3600_count": pooled_sim["tie_at_3600_count"]},
+                    "tie_at_3600_count": pooled_sim["tie_at_3600_count"],
+                    "tie_at_3600_pct": pooled_sim["tie_at_3600_pct"],
+                    "tie_any_at_3600_count": pooled_sim["tie_any_at_3600_count"],
+                    "tie_any_at_3600_pct": pooled_sim["tie_any_at_3600_pct"],
+                    "true_overtime_n": pooled_sim["true_overtime_n"],
+                    "true_overtime_pct": pooled_sim["true_overtime_pct"],
+                    "early_king_win_count": pooled_sim["early_king_win_count"],
+                    "early_king_win_pct": pooled_sim["early_king_win_pct"]},
             "live": {"n": lot_den, "overtime_n": lot_n,
                      "overtime_pct": round(lot_pct, 1), "wilson90": lot_ci_pool,
                      "overtime_wins": LIVE_OT_WINS,
@@ -513,6 +717,13 @@ def summarize(
             "win_wilson90": sim_ot_strict_win_ci,
         },
         "tie_at_3600_count": pooled_sim["tie_at_3600_count"],
+        "tie_at_3600_pct": pooled_sim["tie_at_3600_pct"],
+        "tie_any_at_3600_count": pooled_sim["tie_any_at_3600_count"],
+        "tie_any_at_3600_pct": pooled_sim["tie_any_at_3600_pct"],
+        "true_overtime_count": pooled_sim["true_overtime_n"],
+        "true_overtime_pct": pooled_sim["true_overtime_pct"],
+        "early_king_win_count": pooled_sim["early_king_win_count"],
+        "early_king_win_pct": pooled_sim["early_king_win_pct"],
         "opp_gate_distribution": opp_gate_dist,
         "disaster_stratum": {
             "archetypes": sorted(DISASTER_ARCHETYPES),
@@ -546,7 +757,7 @@ def render_report(summary: Mapping[str, Any]) -> str:
         else f"`hog26.live_pool.build_live_specs(n={cfg['n']}, seed_base={cfg['seed_base']})`"
     )
     pool_sha = cfg.get("pool_sha256") or "unknown"
-    gym_mode = str(cfg.get("gym", "stock"))
+    gym_mode = str(cfg.get("gym", DEFAULT_GYM))
     hero_coding = str(cfg.get("hero_coding", "off"))
     snowstorm = str(cfg.get("snowstorm", "off"))
     delay_mode = str(
@@ -566,7 +777,8 @@ def render_report(summary: Mapping[str, Any]) -> str:
         else "SyncedFirstLightBridge"
     )
     env_desc = (
-        f"`build_accurate_env_v2` (gym={gym_mode}, L16 matched, randomize_shuffle=True, "
+        f"`build_accurate_env_v2` (gym={gym_mode}, live L15 profile "
+        f"[king 7032, princess 4424, cards L15], randomize_shuffle=True, "
         f"delay_mode={delay_mode}, decision_ms=500)"
         if gym_mode == "accurate"
         else f"`make_league4_env` (gym={gym_mode}, client=16.635, delay_mode={delay_mode}, decision_ms=500)"
@@ -640,16 +852,30 @@ def render_report(summary: Mapping[str, Any]) -> str:
     ot_strict_win_pct = os_.get("overtime_strict_win_pct", 0.0)
     tie_3600_count = summary.get("tie_at_3600_count", os_.get("tie_at_3600_count", 0))
     tie_3600_pct = round(100.0 * tie_3600_count / os_["n"], 1) if os_["n"] else 0.0
-    L.append(f"- **Overtime share** (ticks >= 3600): sim **{os_['overtime_n']}/{os_['n']}** = "
+    tie_any_count = summary.get("tie_any_at_3600_count", os_.get("tie_any_at_3600_count", tie_3600_count))
+    tie_any_pct = round(100.0 * tie_any_count / os_["n"], 1) if os_["n"] else 0.0
+    true_ot_count = summary.get("true_overtime_count", os_.get("true_overtime_n", 0))
+    true_ot_pct = round(100.0 * true_ot_count / os_["n"], 1) if os_["n"] else 0.0
+    early_count = summary.get("early_king_win_count", os_.get("early_king_win_count", 0))
+    early_pct = round(100.0 * early_count / os_["n"], 1) if os_["n"] else 0.0
+    L.append(f"- **Legacy overtime proxy** (`ticks >= 3600`; includes regulation-boundary games "
+             f"whose `game_over` frame lags past 3600): sim **{os_['overtime_n']}/{os_['n']}** = "
              f"{os_['overtime_pct']:.1f}% {_fmt(os_['wilson90'])} vs live "
              f"**{ol['overtime_n']}/{ol['n']}** = {ol['overtime_pct']:.1f}% {_fmt(ol['wilson90'])}; "
              f"delta {ot['delta_pp']:+.1f} pp; CI90 overlap: "
              f"{'yes' if ot['ci90_overlap'] else 'no'}.")
-    L.append(f"- **Overtime strict** (`overtime_strict`, ticks > 3600): sim **{ot_strict_n}/{os_['n']}** = "
+    L.append(f"- **Overtime strict proxy** (`overtime_strict`, ticks > 3600): sim **{ot_strict_n}/{os_['n']}** = "
              f"{ot_strict_pct:.1f}% {_fmt(ot_strict_ci)}; "
              f"strict OT WR: **{ot_strict_wins}/{ot_strict_n}** = {ot_strict_win_pct:.1f}%.")
-    L.append(f"- **Regulation boundary ties** (`tie_at_3600_count`, ticks == 3600): "
-             f"**{tie_3600_count}/{os_['n']}** = {tie_3600_pct:.1f}%.")
+    L.append(f"- **0-0 tie at 3600** (`tie_at_3600_count`, crowns `[0,0]` at last sampled state "
+             f"tick < 3600): **{tie_3600_count}/{os_['n']}** = {tie_3600_pct:.1f}%.")
+    L.append(f"- **Any-crowns tie at 3600 / entered OT tied** (`tie_any_at_3600_count`, crowns "
+             f"equal incl. 1-1/2-2 at last sampled state tick < 3600): "
+             f"**{tie_any_count}/{os_['n']}** = {tie_any_pct:.1f}%.")
+    L.append(f"- **True overtime** (`true_overtime_count`, any-crowns tie at 3600 and ticks > 3600, "
+             f"excluding early king wins): **{true_ot_count}/{os_['n']}** = {true_ot_pct:.1f}%.")
+    L.append(f"- **Early king win** (`early_king_win_count`, win with ticks < 3600): "
+             f"**{early_count}/{os_['n']}** = {early_pct:.1f}%.")
     L.append(f"- **Overtime win rate** (ticks >= 3600): sim **{os_['overtime_wins']}/{os_['overtime_n']}** = "
               f"{os_['overtime_win_pct']:.1f}% {_fmt(os_['overtime_win_wilson90'])} vs live "
               f"**{ol['overtime_wins']}/{ol['overtime_n']}** = {ol['overtime_win_pct']:.1f}% "
@@ -734,7 +960,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     tasks = [
         {
             **_build_task(spec, arm, ckpt),
-            "gym": str(getattr(args, "gym", "stock")),
+            "gym": str(getattr(args, "gym", DEFAULT_GYM)),
             "hero_coding": str(getattr(args, "hero_coding", "off")),
             "snowstorm": str(getattr(args, "snowstorm", "off")),
         }
@@ -804,7 +1030,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         resumed_count = len(existing)
         resume = bool(args.resume)
         prior_bench = None
-    gym_mode = str(getattr(args, "gym", "stock"))
+    gym_mode = str(getattr(args, "gym", DEFAULT_GYM))
     delay_mode = (
         "symmetric_deploy40_cycle38_engine2"
         if gym_mode == "accurate"
@@ -825,6 +1051,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         "pool_sha256": pool_sha,
         "gym": gym_mode,
         "delay_mode": delay_mode,
+        "level_profile": "live_l15" if gym_mode == "accurate" else "stock_l11",
         "hero_coding": str(getattr(args, "hero_coding", "off")),
         "snowstorm": str(getattr(args, "snowstorm", "off")),
     }
@@ -836,7 +1063,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     return (3 if stopped else 0), summary
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="hog26.live_pool_eval")
     ap.add_argument("--ckpt", default=lp.R3_BASE_CKPT)
     ap.add_argument("--cand", default=None)
@@ -846,14 +1073,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--pool", default=None,
                     help="optional JSON spec list (e.g. artifacts/live_pool_v2/pool_v2.json)")
-    ap.add_argument("--gym", choices=("stock", "accurate"), default="stock",
-                    help="env mode: stock (legacy delay=20 L11) or accurate (accurate_gym_v2 L16 matched)")
+    ap.add_argument("--gym", choices=("stock", "accurate"), default=DEFAULT_GYM,
+                    help="env mode: accurate (default; 40-tick deploy=38 shadow+2 engine, "
+                         "live L15 profile) or stock (legacy delay=20 L11)")
     ap.add_argument("--hero-coding", choices=("off", "on"), default="off")
     ap.add_argument("--snowstorm", choices=("off", "on"), default="off")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--workers-benchmark", default=None,
                     help="optional JSON list of --limit 2 worker timing records")
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = build_arg_parser()
     args = ap.parse_args(argv)
     code, _summary = run(args)
     return code

@@ -455,44 +455,159 @@ CARD_ALIASES: dict[str, str] = {
 # Level-11 canonical tower HP (FirstLight tensorizer training scale;
 # royalesim STAT_BASE_LEVEL provenance: princess 3052 / king 4824 at L11).
 TOWER_L11_HP = {"king": 4824.0, "princess_left": 3052.0, "princess_right": 3052.0}
-# Common-ladder ratio L11/L16 = 256/409 from royalesim rarities table.
+# Live calibrated ladder multipliers: L11 = 256%, live own cards/towers are L15 = 372%
+# (measured live own tower max_hp [king 7032, princess 4424, princess 4424] and card
+# max_hp: Hog 2466, Musketeer 1049, IceGolemite 1785, Skeletons 119, Cannon 1197,
+# IceSpirits 312).  The old fixed 256/409 L16 ratio under-scaled live L15 forms by
+# 372/409 and mismatched L11 sim frames; fallback uses the live L15 ratio.
+HP_L11_OVER_L15 = 256.0 / 372.0
+# Kept for backwards-compatible references; no longer the default fallback.
 HP_L11_OVER_L16 = 256.0 / 409.0
 _l11_hp_table: dict[str, float] | None = None
+_l11_hp_table_version: str | None = None
+
+# Live form aliases for forms absent as exact keys in the 16.635 card table.
+L11_FORM_ALIASES: dict[str, str] = {
+    "TombstoneHeroSkeleton": "Skeleton",
+    "BerserkerHero_BearForm": "Berserker_hero",
+}
 
 
 def l11_hp_table() -> dict[str, float]:
-    """Level-11 HP per unit/card/evo form from royalesim's 15.535 table.
+    """Level-11 HP per unit/card/evo/hero form from royalesim's 16.635 table.
 
-    Stats are unified level-1 bases; L11 = floor(base * 256 / 100) on the
-    Common object ladder (royalesim STAT_BASE_LEVEL).  Keyed by form name.
+    Uses ``royalesim.EMBEDDED_CARDS_160635007_20261103_JSON`` (the live/engine
+    16.635 table), NOT the stale 15.535 ``EMBEDDED_CARDS_JSON``.  Includes
+    nested ``tables`` carried on hero_forms/evolutions (hero variants such as
+    DarkPrinceHero_Walking, MusketeerTurret, TombstoneHero_Monster_Active,
+    GoblinHero, SkeletonTrooper, etc.) and canonical camelCase hero aliases
+    (IceGolemite_hero -> IceGolemiteHero).  L11 = floor(base * 256 / 100).
     """
-    global _l11_hp_table
+    global _l11_hp_table, _l11_hp_table_version
     if _l11_hp_table is not None:
         return _l11_hp_table
     table: dict[str, float] = {}
+    version = ""
     try:
         import royalesim
 
-        data = json.loads(royalesim.EMBEDDED_CARDS_JSON)
-        for name, unit in (data.get("units") or {}).items():
-            hp = unit.get("hitpoints")
-            if hp:
-                table[str(name)] = float(int(hp) * 256 // 100)
-        for card in data.get("cards") or []:
-            hp = card.get("hitpoints")
-            if hp and card.get("name") not in table:
-                table[str(card["name"])] = float(int(hp) * 256 // 100)
-        for evo in data.get("evolutions") or []:
-            hp = evo.get("hitpoints")
-            if hp:
-                table[str(evo["name"])] = float(int(hp) * 256 // 100)
-                sc = evo.get("summon_character")
-                if sc and sc not in table:
-                    table[str(sc)] = float(int(hp) * 256 // 100)
+        raw = getattr(royalesim, "EMBEDDED_CARDS_160635007_20261103_JSON", None)
+        if not raw:
+            raise AttributeError(
+                "royalesim missing EMBEDDED_CARDS_160635007_20261103_JSON (16.635 table)"
+            )
+        data = json.loads(raw)
+        version = str(data.get("version") or "")
+
+        def _l11(hp: Any) -> float:
+            return float(int(hp) * 256 // 100)
+
+        def add_units(units: Any) -> None:
+            if not isinstance(units, dict):
+                return
+            for name, unit in units.items():
+                if not isinstance(unit, dict):
+                    continue
+                hp = unit.get("hitpoints")
+                if hp:
+                    table.setdefault(str(name), _l11(hp))
+
+        def add_cards(cards: Any) -> None:
+            if not isinstance(cards, list):
+                return
+            for card in cards:
+                if not isinstance(card, dict):
+                    continue
+                hp = card.get("hitpoints")
+                if not hp:
+                    continue
+                nm = card.get("name")
+                if nm:
+                    table.setdefault(str(nm), _l11(hp))
+                sc = card.get("summon_character")
+                if sc:
+                    table.setdefault(str(sc), _l11(hp))
+                sc2 = card.get("second_summon")
+                if sc2:
+                    table.setdefault(str(sc2), _l11(hp))
+
+        def add_evos(evos: Any) -> None:
+            if not isinstance(evos, list):
+                return
+            for evo in evos:
+                if not isinstance(evo, dict):
+                    continue
+                hp = evo.get("hitpoints")
+                name = str(evo.get("name") or "")
+                base = str(evo.get("form_of") or "")
+                if hp:
+                    val = _l11(hp)
+                    keys = [name, f"{base}_EV1" if base else "", evo.get("summon_character")]
+                    for k in keys:
+                        if k:
+                            table.setdefault(str(k), val)
+                nested = evo.get("tables") or {}
+                if isinstance(nested, dict):
+                    add_units(nested.get("units"))
+                    add_cards(nested.get("cards"))
+                    add_evos(nested.get("evolutions"))
+                    add_heroes(nested.get("hero_forms"))
+
+        def add_heroes(heroes: Any) -> None:
+            if not isinstance(heroes, list):
+                return
+            for hero in heroes:
+                if not isinstance(hero, dict):
+                    continue
+                hp = hero.get("hitpoints")
+                name = str(hero.get("name") or "")
+                base = str(hero.get("form_of") or "")
+                if hp:
+                    val = _l11(hp)
+                    keys = {
+                        name,
+                        name.replace("_hero", "Hero") if "_hero" in name else "",
+                        base + "Hero" if base else "",
+                        base + "_hero" if base else "",
+                        base + "Hero_Base" if base else "",
+                    }
+                    for k in keys:
+                        if k:
+                            table.setdefault(k, val)
+                nested = hero.get("tables") or {}
+                if isinstance(nested, dict):
+                    add_units(nested.get("units"))
+                    add_cards(nested.get("cards"))
+                    add_evos(nested.get("evolutions"))
+                    add_heroes(nested.get("hero_forms"))
+
+        add_units(data.get("units"))
+        add_cards(data.get("cards"))
+        add_evos(data.get("evolutions"))
+        add_heroes(data.get("hero_forms"))
     except Exception:
         table = {}
+        version = ""
     _l11_hp_table = table
+    _l11_hp_table_version = version
     return table
+
+
+def l11_hp_for_form(form_name: str | None) -> float | None:
+    """Return the 16.635 Level-11 HP reference for a live/engine form name."""
+    if not form_name:
+        return None
+    table = l11_hp_table()
+    name = str(form_name)
+    for cand in (
+        name,
+        L11_FORM_ALIASES.get(name),
+        FORM_ALIASES.get(name),
+        L11_FORM_ALIASES.get(FORM_ALIASES.get(name, "")),
+    ):
+        if cand and cand in table:
+            return table[cand]
+    return None
 
 _catalog_cache: dict[str, dict[str, Any]] = {}
 _ckpt_meta_cache: dict[tuple[str, int, int], Path | None] = {}
@@ -2100,16 +2215,20 @@ class FirstLightBridge:
         return None
 
     def _hp_scale(self, form_name: str | None, live_max_hp: float) -> float:
-        """Scale live (L16-era) HP onto FirstLight's Level-11 absolute scale."""
+        """Scale live (L15-era) HP onto FirstLight's Level-11 absolute scale.
+
+        ``l11_hp_for_form`` resolves base/evo/hero/nested 16.635 forms; unknown
+        auxiliary forms fall back to the calibrated live L11/L15 ratio
+        ``256/372`` (not the stale L16 256/409 ratio).
+        """
         if not live_max_hp or live_max_hp <= 0:
-            return HP_L11_OVER_L16
+            return HP_L11_OVER_L15
         key = (str(form_name or ""), round(float(live_max_hp)))
         hit = self._hp_scale_cache.get(key)
         if hit is not None:
             return hit
-        table = l11_hp_table()
-        ref = table.get(str(form_name or "")) or table.get(FORM_ALIASES.get(str(form_name or ""), ""))
-        scale = (ref / float(live_max_hp)) if ref else HP_L11_OVER_L16
+        ref = l11_hp_for_form(form_name)
+        scale = (ref / float(live_max_hp)) if ref else HP_L11_OVER_L15
         scale = max(0.05, min(4.0, scale))
         self._hp_scale_cache[key] = scale
         return scale
@@ -3130,7 +3249,7 @@ class FirstLightBridge:
             batch = self._first_seen.get(u.uid, int(frame.tick))
             _scale = self._hp_scale(str(u.name) if u.name else None, float(u.max_hp or 0))
             if _bottle:  # e.g. RageBarbarianBottle: hp=-1 sentinel upstream
-                _nominal = l11_hp_table().get(str(u.name), 600.0)
+                _nominal = l11_hp_for_form(str(u.name)) or 600.0
                 self.stats["bottle_nominal_hp"] += 1
                 _hp_val: float | None = _nominal
                 _max_val: float | None = _nominal
