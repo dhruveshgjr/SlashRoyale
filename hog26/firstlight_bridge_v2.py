@@ -117,6 +117,7 @@ class HeroCodingV2Mixin:
         self._v2_external_ability_spend: float = 0.0
         self._v2_last_tick: int = 0
         self._v2_last_frame_evo_ready: dict[str, bool] = {}
+        self._v2_episode_team: int | None = None
         self.ability_emits: list[dict[str, Any]] = []
 
     def reset_v2_episode_state(self) -> None:
@@ -138,6 +139,21 @@ class HeroCodingV2Mixin:
         self.reset_v2_episode_state()
         return super().reset(*args, **kwargs)  # type: ignore[misc]
 
+    def _ensure_episode_meta(self, frame: Any, team: int) -> None:
+        # Record which absolute seat this bridge is acting for *before* the
+        # parent computes deck tags; InProcessBridge is constructed without a
+        # fixed team, so self.team may be None and deck-order guessing fails
+        # for mirror decks / differently configured seats.
+        self._v2_episode_team = int(team)
+        return super()._ensure_episode_meta(frame, team)  # type: ignore[misc]
+
+    def _normalize_evo_rows(self, rows: Any) -> set[str]:
+        # Engine-index evo rows (royalesim) are not wire card ids; the parent
+        # resolver yields "#93"-style placeholders for them. Drop those unknown
+        # names so they never shadow the configured equipped-evo fallback.
+        names = super()._normalize_evo_rows(rows)  # type: ignore[misc]
+        return {n for n in names if n and not str(n).startswith("#")}
+
     # -- Bug #1 fix: exact equipped-hero role tags (never _hero_card_names) --
     def _form_tags_for(
         self,
@@ -150,9 +166,17 @@ class HeroCodingV2Mixin:
         live = Names.live()
         names = [hc.normalize_card_name(live.name_of(int(cid))) for cid in deck]
         is_own = False
+        acting_team = getattr(self, "_v2_episode_team", None)
+        if acting_team is None:
+            acting_team = getattr(self, "team", None)
+        player_team = getattr(player, "team", None)
         try:
-            if getattr(self, "_decks", None) is not None:
-                is_own = tuple(deck) == tuple(self._decks[int(getattr(self, "team", 0) or 0)])
+            if player_team is not None and acting_team is not None:
+                # Real frames carry the player's absolute seat (0/1).
+                is_own = int(player_team) == int(acting_team)
+            elif getattr(self, "_decks", None) is not None:
+                idx = int(acting_team) if acting_team is not None else 0
+                is_own = tuple(deck) == tuple(self._decks[idx])
         except Exception:
             is_own = False
 

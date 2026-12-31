@@ -209,6 +209,15 @@ class AccurateGymV2Env:
         ty = getattr(arena, "tiles_y", None)
         if tx is not None and ty is not None:
             return int(tx) * int(ty)
+        # Real ClashParallelEnv exposes its grid on the action parser
+        # (nx * ny), not an `arena` object. Without this fallback
+        # _tiles_per_slot is None and integer ability actions (>= n_tile_actions)
+        # are misclassified as card plays and wrongly held in the shadow queue.
+        parser = getattr(env, "action_parser", None)
+        pnx = getattr(parser, "nx", None)
+        pny = getattr(parser, "ny", None)
+        if pnx is not None and pny is not None:
+            return int(pnx) * int(pny)
         return None
 
     def __getattr__(self, name: str) -> Any:
