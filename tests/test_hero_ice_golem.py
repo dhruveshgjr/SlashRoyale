@@ -56,15 +56,38 @@ def test_ice_golem_elixir_hp_age_and_cooldown_guards() -> None:
     t.set_in_battle(True)
     assert t.decide(_surround(7, elixir=6.9), 0)[0] is False
     assert t.decide(_surround(7, hp=0.24, tick=110), 0)[0] is False
-    # Fresh tapper so spawn uid=1 starts at tick=115 with age_ms=200 (4 ticks < 12)
+    # Fresh tapper so spawn uid=1 starts at tick=115 with age_ms=200 (4 ticks < 20)
     t_age = HeroAbilityTapper(mode="tactical", hero="ice_golem", min_elixir=7.0,
                               runner=lambda _c: None, log=lambda _m: None)
     t_age.set_in_battle(True)
     assert t_age.decide(_surround(7, age_ms=200, tick=115), 0)[0] is False
-    fired, req = t.decide(_surround(7, elixir=7.0, hp=0.25, age_ms=1000, tick=120), 0)
+    fired, req = t.decide(_surround(7, elixir=7.0, hp=0.35, age_ms=1000, tick=120), 0)
     assert fired is True and req is not None
     # Single-use & 17s (340 tick) cooldown
     assert t.decide(_surround(7, tick=120 + ICE_GOLEM_COOLDOWN_TICKS - 1), 0)[0] is False
+
+
+def test_ice_golem_pending_card_spend_blocks_trigger() -> None:
+    t = HeroAbilityTapper(mode="tactical", hero="ice_golem", runner=lambda _c: None, log=lambda _m: None)
+    t.set_in_battle(True)
+    # 4-elixir card submitted 10 ticks ago: visible 5.0, effective 1.0 < 2.5.
+    t.note_card_play(190, 4.0)
+    assert t.decide(_surround(6, tick=200, elixir=5.0), 0)[0] is False
+    # Pending window (45 ticks) expired -> effective back to visible 5.0.
+    fired, req = t.decide(_surround(6, tick=250, elixir=5.0), 0)
+    assert fired is True and req is not None
+
+
+def test_ice_golem_min_alive_ticks_blocks_early_cast_death() -> None:
+    t = HeroAbilityTapper(mode="tactical", hero="ice_golem", runner=lambda _c: None, log=lambda _m: None)
+    t.set_in_battle(True)
+    # age_ms=300 -> first seen 6 ticks ago (< 20): blocks early-death tap.
+    assert t.decide(_surround(6, tick=200, age_ms=300, elixir=7.0), 0)[0] is False
+    # Fresh tapper, age_ms=1000 -> 20 ticks alive: allowed.
+    t2 = HeroAbilityTapper(mode="tactical", hero="ice_golem", runner=lambda _c: None, log=lambda _m: None)
+    t2.set_in_battle(True)
+    fired, req = t2.decide(_surround(6, tick=200, age_ms=1000, elixir=7.0), 0)
+    assert fired is True and req is not None
 
 
 def test_ice_golem_virtual_elixir_uses_2_cost() -> None:

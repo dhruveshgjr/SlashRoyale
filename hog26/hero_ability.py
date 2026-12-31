@@ -105,8 +105,9 @@ ABILITY_ELIXIR_COST = 3.0                   # Trusty Turret / Hero Musketeer cos
 ICE_GOLEM_ABILITY_COST = 2.0                # Snowstorm / Hero Ice Golem cost
 ICE_GOLEM_COOLDOWN_TICKS = 17_000 // TICK_MS  # 17 s cooldown after ability ends
 ICE_GOLEM_RADIUS_TILES = 4.0                # verified moving blizzard aura radius
-ICE_GOLEM_MIN_ALIVE_TICKS = 12              # ~0.6 s deployed (1.0 s cast delay)
-ICE_GOLEM_MIN_HP_FRAC = 0.25                # must survive the 1.0 s cast delay
+ICE_GOLEM_MIN_ALIVE_TICKS = 20              # ~1.0 s deployed; avoid cast-death taps
+ICE_GOLEM_MIN_HP_FRAC = 0.35                # must survive the 1.0 s cast delay
+ICE_GOLEM_MIN_EFFECTIVE = ICE_GOLEM_ABILITY_COST + 0.5  # pending-adjusted floor
 ICE_GOLEM_MIN_ENEMIES = 4                   # trigger on 4+ surrounding troops
 ICE_GOLEM_MIN_ELIXIR = 5.0                  # leaves 3.0+ elixir after 2-elixir cost
 # League-1 fix: the old floor was the bare 3.0 cost, so a tactical dump at
@@ -909,8 +910,8 @@ class HeroAbilityTapper:
 
         Fires when at least ``self.ig_min_enemies`` living enemy troops (air or
         ground) are inside the 4.0-tile blizzard radius, we hold enough elixir
-        (leaving 5.0+ at default 7.0), and the Hero has enough HP to survive the
-        1.0-second activation delay.
+        (visible >= 5.0 by default; pending card spend leaves effective >= 2.5),
+        and the Hero has enough HP/alive time to survive the 1.0-second cast.
         """
         if not self.in_battle or getattr(frame, "game_over", False):
             return False, None
@@ -920,6 +921,15 @@ class HeroAbilityTapper:
         milli = getattr(player, "elixir_milli", None) if player is not None else None
         elixir = float(milli or 0) / 1000.0
         if elixir < self._ice_golem_elixir_floor():
+            return False, None
+        # Subtract card plays submitted in the last ~45 ticks: the client
+        # debits them ~30-40 ticks late.  Evidence: r3_ig10 game 2 tick 1391
+        # fired with visible 6.3 while a 4-elixir Fireball was pending
+        # (effective 2.3) and did not activate.  Confirmed live activations
+        # succeeded down to effective 2.9, so block below 2.5 (cost 2 + 0.5)
+        # while keeping the visible-elixir floor at 5.0.
+        effective = elixir - self.pending_card_cost(tick)
+        if effective < ICE_GOLEM_MIN_EFFECTIVE:
             return False, None
         # Snowstorm is single-use per Ice Golem deployment since 2026-08-04;
         # only a short anti-double-tap debounce is global (per-uid fired is the
