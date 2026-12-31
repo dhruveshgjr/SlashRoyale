@@ -94,12 +94,12 @@ def test_bug2_and_bug3_fix_snowstorm_cost_single_use_and_real_play() -> None:
     # Snowstorm ON auto-upgrades stage3_hero_coding to ON.
     assert b.stage3_hero_coding == "on"
 
-    # First sight records spawn tick = 100; IceGolemite needs min_alive_ticks=12.
+    # First sight records spawn tick = 100; IceGolemite needs min_alive_ticks=20.
     obs0 = b._build_observation(_frame(100, 2500), 0)
     assert obs0["action_mask"]["ability_sources"] == []
 
-    # At tick 112 with 2.0 elixir -> MUST offer IceGolemiteHero_Ability at cost 2.0 (NOT 3.0!).
-    obs1 = b._build_observation(_frame(112, 2000), 0)
+    # At tick 120 with 2.0 elixir -> MUST offer IceGolemiteHero_Ability at cost 2.0 (NOT 3.0!).
+    obs1 = b._build_observation(_frame(120, 2000), 0)
     st = obs1["players"][0]["ability_runtime_states"][0]
     assert st["ability_id"] == "IceGolemiteHero_Ability"
     assert st["elixir_cost"] == 2.0
@@ -115,12 +115,12 @@ def test_bug2_and_bug3_fix_snowstorm_cost_single_use_and_real_play() -> None:
     assert obs1["action_mask"]["kinds"]["activate_ability"] is True
     assert obs1["action_mask"]["ability_sources"] == [707]
 
-    # Emit ability at tick 112 => returns real AbilityPlay with .button and populates ability_emits.
-    play = b._actions_to_play(_frame(112, 2000), 0, [{"kind": "activate_ability"}])
+    # Emit ability at tick 120 => returns real AbilityPlay with .button and populates ability_emits.
+    play = b._actions_to_play(_frame(120, 2000), 0, [{"kind": "activate_ability"}])
     assert isinstance(play, Play)
     assert play.button == 0
     assert play.card == "IceGolemite"
-    assert play.tick == 112
+    assert play.tick == 120
     assert len(b.ability_emits) == 1
     assert b.ability_emits[0]["ability_id"] == "IceGolemiteHero_Ability"
     assert b.proof_counters.total_ability_presses == 1
@@ -142,7 +142,7 @@ def test_bug2_and_bug3_fix_snowstorm_cost_single_use_and_real_play() -> None:
     b._entity_ids[88] = 808
     b._build_observation(_frame(1200, 5000, uid=88), 0)
     assert b._v2_last_ability_tick is None
-    obs_new = b._build_observation(_frame(1212, 5000, uid=88), 0)
+    obs_new = b._build_observation(_frame(1220, 5000, uid=88), 0)
     assert obs_new["action_mask"]["ability_sources"] == [808]
 
 
@@ -159,16 +159,16 @@ def test_plain_ice_golemite_not_matched_as_hero_source() -> None:
 
     # STATUS_HERO bit (16) safely qualifies even if runtime name omits suffix.
     b._build_observation(_frame(200, 10000, unit_name="IceGolemite", extra={"status_flags": 16}), 0)
-    obs_flag = b._build_observation(_frame(212, 10000, unit_name="IceGolemite", extra={"status_flags": 16}), 0)
+    obs_flag = b._build_observation(_frame(220, 10000, unit_name="IceGolemite", extra={"status_flags": 16}), 0)
     assert obs_flag["action_mask"]["ability_sources"] == [707]
 
 
 def test_dropped_ability_does_not_burn_charge_or_increment_counters() -> None:
     b = _TestBridgeV2(stage3_hero_coding="on", snowstorm="on")
     b._build_observation(_frame(100, 1000), 0)
-    b._build_observation(_frame(112, 1000), 0)
+    b._build_observation(_frame(120, 1000), 0)
     # Insufficient elixir (1.0 < 2.0): dropped cleanly.
-    p = b._actions_to_play(_frame(112, 1000), 0, [{"kind": "activate_ability"}])
+    p = b._actions_to_play(_frame(120, 1000), 0, [{"kind": "activate_ability"}])
     assert p is None
     assert b._v2_last_ability_tick is None
     assert b.proof_counters.ability_presses_by_card == {}
@@ -179,10 +179,10 @@ def test_dropped_ability_does_not_burn_charge_or_increment_counters() -> None:
 def test_sent_false_rolls_back_ability_press_and_single_use() -> None:
     b = _TestBridgeV2(stage3_hero_coding="on", snowstorm="on")
     b._build_observation(_frame(100, 5000), 0)
-    b._build_observation(_frame(112, 5000), 0)
-    p = b._actions_to_play(_frame(112, 5000), 0, [{"kind": "activate_ability"}])
+    b._build_observation(_frame(120, 5000), 0)
+    p = b._actions_to_play(_frame(120, 5000), 0, [{"kind": "activate_ability"}])
     assert p is not None and p.button == 0
-    assert b._v2_last_ability_tick == 112
+    assert b._v2_last_ability_tick == 120
     assert b.proof_counters.ability_presses_by_card == {"IceGolemite": 1}
 
     # Refused tap rolls back single-use charge AND proof counters.
@@ -192,8 +192,8 @@ def test_sent_false_rolls_back_ability_press_and_single_use() -> None:
     assert b.proof_counters.ability_elixir_debited == 0.0
 
     # Retrying succeeds cleanly on the same hero uid.
-    p2 = b._actions_to_play(_frame(120, 5000), 0, [{"kind": "activate_ability"}])
-    assert p2 is not None and p2.button == 0 and p2.tick == 120
+    p2 = b._actions_to_play(_frame(125, 5000), 0, [{"kind": "activate_ability"}])
+    assert p2 is not None and p2.button == 0 and p2.tick == 125
     assert b.proof_counters.total_ability_presses == 1
     assert b.proof_counters.ability_elixir_debited == 2.0
 
@@ -240,11 +240,11 @@ def test_record_ability_spend_records_external_tap() -> None:
 def test_v2_reset_clears_episode_state_and_proof_counters() -> None:
     b = _TestBridgeV2(stage3_hero_coding="on", snowstorm="on")
     b._build_observation(_frame(100, 5000, uid=77), 0)
-    b._build_observation(_frame(112, 5000, uid=77), 0)
-    play = b._actions_to_play(_frame(112, 5000, uid=77), 0, [{"kind": "activate_ability"}])
+    b._build_observation(_frame(120, 5000, uid=77), 0)
+    play = b._actions_to_play(_frame(120, 5000, uid=77), 0, [{"kind": "activate_ability"}])
     assert play is not None
     assert b._v2_hero_uid == 77
-    assert b._v2_last_ability_tick == 112
+    assert b._v2_last_ability_tick == 120
     assert len(b.ability_emits) == 1
     assert b.proof_counters.total_ability_presses == 1
 
@@ -268,10 +268,10 @@ def test_v2_dying_hero_then_new_uid_restores_single_use_charge() -> None:
 
     # Deploy uid=1, spend single-use charge.
     b._build_observation(_frame(100, 5000, uid=1), 0)
-    b._build_observation(_frame(112, 5000, uid=1), 0)
-    p1 = b._actions_to_play(_frame(112, 5000, uid=1), 0, [{"kind": "activate_ability"}])
+    b._build_observation(_frame(120, 5000, uid=1), 0)
+    p1 = b._actions_to_play(_frame(120, 5000, uid=1), 0, [{"kind": "activate_ability"}])
     assert p1 is not None
-    assert b._v2_last_ability_tick == 112
+    assert b._v2_last_ability_tick == 120
 
     # uid=1 dies (hp=0 / absent): clears hero uid and last ability tick.
     empty_frame = SimpleNamespace(
@@ -286,10 +286,10 @@ def test_v2_dying_hero_then_new_uid_restores_single_use_charge() -> None:
 
     # Deploy uid=2 later -> single-use charge is restored cleanly.
     b._build_observation(_frame(200, 5000, uid=2), 0)
-    obs_ready = b._build_observation(_frame(212, 5000, uid=2), 0)
+    obs_ready = b._build_observation(_frame(220, 5000, uid=2), 0)
     assert obs_ready["action_mask"]["ability_sources"] == [202]
-    p2 = b._actions_to_play(_frame(212, 5000, uid=2), 0, [{"kind": "activate_ability"}])
-    assert p2 is not None and p2.tick == 212
+    p2 = b._actions_to_play(_frame(220, 5000, uid=2), 0, [{"kind": "activate_ability"}])
+    assert p2 is not None and p2.tick == 220
     assert b.proof_counters.total_ability_presses == 2
 
 

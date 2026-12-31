@@ -96,9 +96,25 @@ class HeroAbilitySpec:
         return self.cooldown_ms // TICK_MS
 
 
-# Verified against royalesim 0.1.73 cards-160635007-20261103.json and 2026 live CR:
-# Hero abilities are single-use per deployment (max_charges=1, cooldown_ms=None).
-# IceGolemiteHero_Ability has no pushback and pure -30% slow (no 3rd-blast freeze).
+# Verified against royalesim 0.1.73 cards-160635007-20261103.json (16.635 card
+# data) and 2026 live CR.
+#
+# Field mapping from the engine's hero `ability` block:
+#   card_name    <- hero_form.form_of for `*_hero` forms, or card.name for a
+#                   standalone Champion card with an `ability` block
+#   ability_id   <- ability.name
+#   elixir_cost  <- ability.mana_cost
+#   cooldown_ms  <- ability.cooldown_ms (null encoded as 0 for single-use)
+#   max_charges  <- ability.max_charges
+#   single_use   <- max_charges == 1 and cooldown_ms is null
+#   radius_tiles <- primary combat area-of-effect radius_milli / 1000; 0.0 when
+#                   the ability has no radial AOE (self-buff/targeted/line/unit
+#                   spawn). Alternate/secondary radii are noted in comments.
+#   min_alive_ticks / min_hp_frac are *tactical* survival guards (not engine
+#   fields), conservative so the bot does not commit during a vulnerable cast.
+#
+# IceGolemiteHero_Ability has no pushback and pure -30% slow (no 3rd-blast
+# freeze). Live tactical guard requires 20 ticks alive and >= 35% HP.
 HERO_ABILITY_SPECS: dict[str, HeroAbilitySpec] = {
     "IceGolemite": HeroAbilitySpec(
         card_name="IceGolemite",
@@ -107,9 +123,10 @@ HERO_ABILITY_SPECS: dict[str, HeroAbilitySpec] = {
         cooldown_ms=0,
         single_use=True,
         max_charges=1,
+        # IceGolemiteHero_Damage_AEO & IceGolemiteHero_Slow_AEO radius_milli=4000.
         radius_tiles=4.0,
-        min_alive_ticks=12,
-        min_hp_frac=0.25,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
     ),
     "Musketeer": HeroAbilitySpec(
         card_name="Musketeer",
@@ -118,6 +135,7 @@ HERO_ABILITY_SPECS: dict[str, HeroAbilitySpec] = {
         cooldown_ms=0,
         single_use=True,
         max_charges=1,
+        # spawn_ahead relative_y=5 tiles; no radial AOE radius.
         radius_tiles=0.0,
         min_alive_ticks=20,
         min_hp_frac=0.45,
@@ -134,6 +152,288 @@ HERO_ABILITY_SPECS: dict[str, HeroAbilitySpec] = {
         min_alive_ticks=12,
         min_hp_frac=0.25,
     ),
+    # --- Hero-form cards (*_hero) ---
+    "Berserker": HeroAbilitySpec(
+        card_name="Berserker",
+        ability_id="BerserkerHeroAbility",
+        elixir_cost=3.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # action_group self buff/BearForm; no radial AOE.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "Balloon": HeroAbilitySpec(
+        card_name="Balloon",
+        ability_id="BalloonHero_Ability",
+        elixir_cost=2.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # throw.landing.radius_milli=2000 damage AOE (throw.radius_milli=6500 is search range).
+        radius_tiles=2.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "Valkyrie": HeroAbilitySpec(
+        card_name="Valkyrie",
+        ability_id="ValkyrieHero_Ability",
+        elixir_cost=3.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # spin_chain.area (ValkyrieHero_AEO) radius_milli=2500 damage AOE
+        # (spin_chain.radius_milli=5500 is chain acquisition range).
+        radius_tiles=2.5,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "MiniPekka": HeroAbilitySpec(
+        card_name="MiniPekka",
+        ability_id="MiniPekkHeroAbility",
+        elixir_cost=1.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # level_up self buff/heal; no radial AOE.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "Knight": HeroAbilitySpec(
+        card_name="Knight",
+        ability_id="Knight_hero_Ability",
+        elixir_cost=2.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # action_group taunt step (Knight_hero_TauntAEO) radius_milli=6500; also self shield.
+        radius_tiles=6.5,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "MegaMinion": HeroAbilitySpec(
+        card_name="MegaMinion",
+        ability_id="MegaMinion_Teleport_Ability",
+        elixir_cost=2.0,
+        cooldown_ms=1000,
+        single_use=False,
+        max_charges=1,
+        # warp single-target strike (instant_range_milli=1600); no radial AOE.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "Giant": HeroAbilitySpec(
+        card_name="Giant",
+        ability_id="GiantHero_Ability",
+        elixir_cost=2.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # slap radius_milli=2500 (landing_radius_milli=1000).
+        radius_tiles=2.5,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "EliteArcher": HeroAbilitySpec(
+        card_name="EliteArcher",
+        ability_id="EliteArcherHero_Ability",
+        elixir_cost=2.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # decoy_warp power middle/side projectile radius_milli=1000.
+        radius_tiles=1.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "Bowler": HeroAbilitySpec(
+        card_name="Bowler",
+        ability_id="BowlerHeroAbility",
+        elixir_cost=2.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # siege near/far projectiles radius_milli=2000 AOE (near_range_milli=3000,
+        # range_milli=11500, normal_start_radius_milli=800).
+        radius_tiles=2.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "Goblins": HeroAbilitySpec(
+        card_name="Goblins",
+        ability_id="GoblinHero_Ability",
+        elixir_cost=1.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # flag_spawns at fixed dx/dy offsets; no radial AOE.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "BarbLog": HeroAbilitySpec(
+        card_name="BarbLog",
+        ability_id="BarbLogHeroAbility",
+        elixir_cost=1.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # reroll.roll projectile_radius_milli=1300 (roll projectile_radius_y_milli=600).
+        radius_tiles=1.3,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "DarkPrince": HeroAbilitySpec(
+        card_name="DarkPrince",
+        ability_id="DarkPrinceHero_Ability",
+        elixir_cost=3.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # dismount/form swap; no radial AOE radius declared.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "Tombstone": HeroAbilitySpec(
+        card_name="Tombstone",
+        ability_id="Tombstone_hero_Ability",
+        elixir_cost=5.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # tomb_monster unit activation; no radial AOE radius declared.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "IceWizard": HeroAbilitySpec(
+        card_name="IceWizard",
+        ability_id="IceWizardHero_ability",
+        elixir_cost=2.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # ice_cube freeze.radius_milli=2500 (bridge.radius_milli=2500).
+        radius_tiles=2.5,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "ElectroWizard": HeroAbilitySpec(
+        card_name="ElectroWizard",
+        ability_id="ElectroWizardHero_Ability",
+        elixir_cost=2.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # surge targeted multi-hit (multiple_targets=2); no radial AOE radius.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    # --- Standalone Champion card abilities (cards[] with ability block) ---
+    "MightyMiner": HeroAbilitySpec(
+        card_name="MightyMiner",
+        ability_id="MightyMinerLaneSwitch",
+        elixir_cost=1.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # lane_switch unit spawn; no radial AOE radius declared.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "SkeletonKing": HeroAbilitySpec(
+        card_name="SkeletonKing",
+        ability_id="SkeletonKing",
+        elixir_cost=2.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # soul_summon radius_milli=3500 (min_radius_milli=2500).
+        radius_tiles=3.5,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "ArcherQueen": HeroAbilitySpec(
+        card_name="ArcherQueen",
+        ability_id="ArcherQueenRapid",
+        elixir_cost=1.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # self_buff time_ms=3500; no radial AOE.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "Monk": HeroAbilitySpec(
+        card_name="Monk",
+        ability_id="Deflect",
+        elixir_cost=1.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # deflect radius_milli=1500, active_ms=4000.
+        radius_tiles=1.5,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "LittlePrince": HeroAbilitySpec(
+        card_name="LittlePrince",
+        ability_id="ChampGuardianAbility",
+        elixir_cost=3.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # guard target_radius_milli=4000 (push_radius_milli=2500, behind_milli=2000).
+        radius_tiles=4.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "Goblinstein": HeroAbilitySpec(
+        card_name="Goblinstein",
+        ability_id="goblinstein_ability",
+        elixir_cost=2.0,
+        cooldown_ms=0,
+        single_use=True,
+        max_charges=1,
+        # tether line (width_milli=2000, duration_ms=3500); no radial AOE radius.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+    "BossBandit": HeroAbilitySpec(
+        card_name="BossBandit",
+        ability_id="BossBandit_ability",
+        elixir_cost=1.0,
+        cooldown_ms=3000,
+        single_use=False,
+        max_charges=2,
+        # warp_back; no radial AOE radius.
+        radius_tiles=0.0,
+        min_alive_ticks=20,
+        min_hp_frac=0.35,
+    ),
+}
+
+# Explicit gaps: abilities present in the 16.635 card data that cannot be
+# represented accurately with the current HeroAbilitySpec fields. Keeping these
+# visible (instead of silently omitting them) prevents the bot/live encoder
+# from treating a conditional/unsupported ability as generically "ready".
+UNSUPPORTED_HERO_ABILITIES: dict[str, str] = {
+    # cards[GoldenKnight].ability = GoldenKnightChain: mana_cost=1,
+    # max_charges=1, cast_ms=0, radius_milli=5000, and
+    # held_until_dashing=[ABILITY_COOLDOWN_PAUSED, ABILITY_PENDING,
+    # UNIT_CUSTOM_TAG_1]. Availability depends on the dash state, which the
+    # static cost/cooldown/radius spec cannot express (a spec would falsely
+    # report ready on a standing Golden Knight).
+    "GoldenKnight": "held_until_dashing activation condition not representable by current spec fields",
 }
 
 

@@ -1710,6 +1710,8 @@ class FirstLightBridge:
         self._mask_cards: dict[str, Any] = {}
         self._mask_failed = False
         self.stats: Counter = Counter()
+        self.stats["alias_resolutions"] = 0
+        self.alias_counts: Counter = Counter()
         self._error_log_count = 0
         # Persistent across reset()/sessions: reconnect-buffer replays must
         # stay recognizable after a tick-reset (Sprint-2 #2).  reset()
@@ -2020,6 +2022,7 @@ class FirstLightBridge:
         self._next_proj_id = 1
         self._prev_opp_hand: list[str] | None = None
         self._dropped_names: Counter = Counter()
+        self.alias_counts: Counter = Counter()
         self._dropped_uids: set[Any] = set()
         self._visual_dummy_uids: set[Any] = set()
         self._anti_leak_guard.reset()
@@ -2097,6 +2100,27 @@ class FirstLightBridge:
         name = self._live_name(int(cid)) if cid is not None and int(cid) >= 0 else None
         return name or (str(u.name) if getattr(u, "name", None) else None)
 
+    def _note_alias_resolution(self, raw_name: Any, target: str | None = None) -> None:
+        """Record a unit/card/name resolved through an alias table.
+
+        Visibility only: never changes which id is returned.  ``stats`` is
+        cumulative across battles; ``alias_counts`` is per-battle (reset()).
+        """
+        try:
+            stats = getattr(self, "stats", None)
+            if stats is None:
+                stats = Counter()
+                self.stats = stats
+            stats["alias_resolutions"] = int(stats.get("alias_resolutions", 0)) + 1
+            counts = getattr(self, "alias_counts", None)
+            if counts is None:
+                counts = Counter()
+                self.alias_counts = counts
+            key = str(raw_name) if raw_name not in (None, "") else "?"
+            counts[key] += 1
+        except Exception:
+            pass
+
     def _fl_card_id(self, name: str | None) -> int | None:
         if not name or name == "?":
             return None
@@ -2118,9 +2142,10 @@ class FirstLightBridge:
         if cid is not None:
             return cid
         if name in CARD_ALIASES:
-            name = CARD_ALIASES[name]
-            cid = _lookup(name)
+            alias_name = CARD_ALIASES[name]
+            cid = _lookup(alias_name)
             if cid is not None:
+                self._note_alias_resolution(name, alias_name)
                 return cid
         # Name may be a spawned form (e.g. BarrelGoblin): resolve via the
         # form->card reverse index / explicit form alias instead of dropping.
@@ -2133,6 +2158,7 @@ class FirstLightBridge:
         if target:
             cid = self._fl_card_id_direct(target)
             if cid is not None:
+                self._note_alias_resolution(form_name, target)
                 return cid
         owners = self._form_to_cards.get(form_name)
         if not owners:
@@ -2143,33 +2169,43 @@ class FirstLightBridge:
             for stem in [alias, *_variant_stems(alias)]:
                 owners = self._form_to_cards.get(stem)
                 if owners:
+                    if alias:
+                        self._note_alias_resolution(form_name, alias)
                     break
         if owners:
             return owners[0]
         # UC Phase-1: programmatic Evo/Hero/subform stems (MegaKnight_EV1 ->
         # MegaKnight, BalloonHero_Bomb -> Balloon, Goblin -> Goblins, ...).
         for stem in _variant_stems(form_name):
-            cid = self._fl_card_id_direct(stem)
+            cid = self._fl_card_id_direct(stem, _alias_raw=form_name)
             if cid is not None:
                 return cid
             owners = self._form_to_cards.get(stem) or self._form_to_cards.get(
                 FORM_ALIASES.get(stem, "")
             )
             if owners:
+                if (stem not in self._form_to_cards
+                        and FORM_ALIASES.get(stem)):
+                    self._note_alias_resolution(form_name, FORM_ALIASES.get(stem))
                 return owners[0]
         return None
 
-    def _fl_card_id_direct(self, name: str) -> int | None:
+    def _fl_card_id_direct(self, name: str, *, _alias_raw: str | None = None) -> int | None:
         from royaleviser.model import Names
 
+        alias_name = CARD_ALIASES.get(name)
         try:
-            raw = Names.live().id_of(CARD_ALIASES.get(name, name))
+            raw = Names.live().id_of(alias_name if alias_name is not None else name)
         except Exception:
             raw = None
         if raw is None:
             return None
         cid = int(raw)
-        return cid if cid in self.specs else None
+        if cid not in self.specs:
+            return None
+        if alias_name is not None:
+            self._note_alias_resolution(_alias_raw or name, alias_name)
+        return cid
 
     def _form_candidates(self, fl_id: int, unit_name: str | None, *, hero: bool, evo: bool) -> list[str]:
         spec = self.specs.get(fl_id) or {}
@@ -2209,8 +2245,11 @@ class FirstLightBridge:
     def _global_id(self, fl_id: int, unit_name: str | None, *, hero: bool, evo: bool) -> int | None:
         if fl_id not in self.specs:
             return None
+        alias_cand = FORM_ALIASES.get(unit_name or "")
         for cand in self._form_candidates(fl_id, unit_name, hero=hero, evo=evo):
             if cand in self.forms:
+                if alias_cand and cand == alias_cand and cand != unit_name:
+                    self._note_alias_resolution(unit_name, alias_cand)
                 return self.forms[cand]
         return None
 
@@ -2507,6 +2546,8 @@ class FirstLightBridge:
         fl: int | None = None
         if unit_name in ENTITY_CARD_ALIASES:
             fl = self._fl_card_id(ENTITY_CARD_ALIASES[unit_name])
+            if fl is not None:
+                self._note_alias_resolution(unit_name, ENTITY_CARD_ALIASES[unit_name])
         if fl is None and card_name:
             fl = self._fl_card_id(card_name)
         if fl is None:
@@ -3677,6 +3718,7 @@ class FirstLightBridge:
                 print(f"firstlight[{self.spec}]: battle end inspector {self._inspector.summary()} "
                       f"dropped_entities={len(self._dropped_uids)} "
                       f"unknown_cards={dict(self._dropped_names)} "
+                      f"alias_counts={dict(getattr(self, 'alias_counts', {}) or {})} "
                       f"stats={diff}", flush=True)
             return None
         if self.team is None:
