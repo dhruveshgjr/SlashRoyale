@@ -570,7 +570,7 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
         profile = load_ability_profile(getattr(args, "ability_profile", None))
         active_serial = getattr(args, "serial", None) or getattr(device, "serial", None)
         ability_hero = str(getattr(args, "ability_hero", "auto") or "auto")
-        ig_min_enemies = int(getattr(args, "ability_ig_min_enemies", 6))
+        ig_min_enemies = int(getattr(args, "ability_ig_min_enemies", 4))
         req_min_el = getattr(args, "ability_min_elixir", None)
         if req_min_el is None:
             _eq_heroes = tuple(getattr(bridge, "stage3_equipped_hero", ()) or ())
@@ -584,7 +584,7 @@ def _run_with_reconnect(args: argparse.Namespace) -> int:
                     )
                 )
             )
-            req_min_el = 7.0 if _is_ig else 8.0
+            req_min_el = 5.0 if _is_ig else 8.0
         ability_tapper = HeroAbilityTapper(
             profile, serial=active_serial, mode=effective_mode,
             adb_port=active_adb_port(),
@@ -805,7 +805,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="Hero ability calibration profile (default: %(default)s)")
     parser.add_argument("--ability-hero", choices=("auto", "musketeer", "ice_golem"), default="auto",
                         help="which Hero ability to evaluate/tap (default: auto)")
-    parser.add_argument("--ability-ig-min-enemies", type=int, default=6,
+    parser.add_argument("--ability-ig-min-enemies", type=int, default=4,
                         help="Hero Ice Golem Snowstorm: minimum enemy troops inside 4.0-tile radius (default: 6)")
     parser.add_argument("--ability-min-elixir", type=float, default=None,
                         help="minimum elixir required before firing Hero ability "

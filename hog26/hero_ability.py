@@ -107,8 +107,8 @@ ICE_GOLEM_COOLDOWN_TICKS = 17_000 // TICK_MS  # 17 s cooldown after ability ends
 ICE_GOLEM_RADIUS_TILES = 4.0                # verified moving blizzard aura radius
 ICE_GOLEM_MIN_ALIVE_TICKS = 12              # ~0.6 s deployed (1.0 s cast delay)
 ICE_GOLEM_MIN_HP_FRAC = 0.25                # must survive the 1.0 s cast delay
-ICE_GOLEM_MIN_ENEMIES = 6                   # trigger on 6+ surrounding troops
-ICE_GOLEM_MIN_ELIXIR = 7.0                  # leaves 5.0+ elixir after 2-elixir cost
+ICE_GOLEM_MIN_ENEMIES = 4                   # trigger on 4+ surrounding troops
+ICE_GOLEM_MIN_ELIXIR = 5.0                  # leaves 3.0+ elixir after 2-elixir cost
 # League-1 fix: the old floor was the bare 3.0 cost, so a tactical dump at
 # elixir 3.1-4.7 stole the exact elixir the brain needed for the next defence
 # (10-20 tick "not enough elixir" / "client refused" races).  A tactical tap
@@ -921,8 +921,11 @@ class HeroAbilityTapper:
         elixir = float(milli or 0) / 1000.0
         if elixir < self._ice_golem_elixir_floor():
             return False, None
+        # Snowstorm is single-use per Ice Golem deployment since 2026-08-04;
+        # only a short anti-double-tap debounce is global (per-uid fired is the
+        # real single-use guard), so a fresh deployment can fire again quickly.
         if (self._last_trigger_tick is not None
-                and tick - self._last_trigger_tick < ICE_GOLEM_COOLDOWN_TICKS):
+                and tick - self._last_trigger_tick < TAP_DEBOUNCE_TICKS):
             return False, None
 
         golems = _alive_hero_ice_golems(frame, team)
