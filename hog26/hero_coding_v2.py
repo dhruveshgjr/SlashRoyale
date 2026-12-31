@@ -667,7 +667,12 @@ def encode_observation_forms(
         for c in hand_names
     )
     ability_states: list[dict[str, Any]] = []
-    if snowstorm == "on" and equipped_hero:
+    # Hero ability synthesis is enabled when Stage-3 hero coding is effectively
+    # on: hero_coding="on" for generic heroes, or snowstorm="on" (which also
+    # enables IceGolemite's Snowstorm). build_ability_runtime_state still
+    # enforces IceGolemite's snowstorm=="on" requirement and returns None for
+    # unknown/unsupported heroes. Defaults (both off) preserve old output.
+    if (hero_coding == "on" or snowstorm == "on") and equipped_hero:
         primary_hero = normalize_card_name(equipped_hero[0])
         st = build_ability_runtime_state(
             hero_card=primary_hero,

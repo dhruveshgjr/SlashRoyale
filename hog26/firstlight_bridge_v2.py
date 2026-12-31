@@ -117,6 +117,7 @@ class HeroCodingV2Mixin:
         self._v2_external_ability_spend: float = 0.0
         self._v2_last_tick: int = 0
         self._v2_last_frame_evo_ready: dict[str, bool] = {}
+        self._v2_episode_team: int | None = None
         self.ability_emits: list[dict[str, Any]] = []
 
     def reset_v2_episode_state(self) -> None:
@@ -138,6 +139,21 @@ class HeroCodingV2Mixin:
         self.reset_v2_episode_state()
         return super().reset(*args, **kwargs)  # type: ignore[misc]
 
+    def _ensure_episode_meta(self, frame: Any, team: int) -> None:
+        # Record which absolute seat this bridge is acting for *before* the
+        # parent computes deck tags; InProcessBridge is constructed without a
+        # fixed team, so self.team may be None and deck-order guessing fails
+        # for mirror decks / differently configured seats.
+        self._v2_episode_team = int(team)
+        return super()._ensure_episode_meta(frame, team)  # type: ignore[misc]
+
+    def _normalize_evo_rows(self, rows: Any) -> set[str]:
+        # Engine-index evo rows (royalesim) are not wire card ids; the parent
+        # resolver yields "#93"-style placeholders for them. Drop those unknown
+        # names so they never shadow the configured equipped-evo fallback.
+        names = super()._normalize_evo_rows(rows)  # type: ignore[misc]
+        return {n for n in names if n and not str(n).startswith("#")}
+
     # -- Bug #1 fix: exact equipped-hero role tags (never _hero_card_names) --
     def _form_tags_for(
         self,
@@ -150,9 +166,17 @@ class HeroCodingV2Mixin:
         live = Names.live()
         names = [hc.normalize_card_name(live.name_of(int(cid))) for cid in deck]
         is_own = False
+        acting_team = getattr(self, "_v2_episode_team", None)
+        if acting_team is None:
+            acting_team = getattr(self, "team", None)
+        player_team = getattr(player, "team", None)
         try:
-            if getattr(self, "_decks", None) is not None:
-                is_own = tuple(deck) == tuple(self._decks[int(getattr(self, "team", 0) or 0)])
+            if player_team is not None and acting_team is not None:
+                # Real frames carry the player's absolute seat (0/1).
+                is_own = int(player_team) == int(acting_team)
+            elif getattr(self, "_decks", None) is not None:
+                idx = int(acting_team) if acting_team is not None else 0
+                is_own = tuple(deck) == tuple(self._decks[idx])
         except Exception:
             is_own = False
 
@@ -171,8 +195,10 @@ class HeroCodingV2Mixin:
 
         hero_names: tuple[str, ...] = ()
         if self.stage3_hero_coding == "on" and is_own:
-            # ONLY the single equipped hero slot (never Musketeer + IceGolemite).
-            hero_names = self.stage3_equipped_hero
+            # ONLY equipped hero slots whose ability contract exists in the
+            # pinned V4 catalog (IceWizard/ElectroWizard are catalog-unsupported
+            # and must stay non-hero roles or episode start fails).
+            hero_names = self._v4_supported_equipped_heroes()
 
         # Respect FL specs for whether each card has an evo form.
         evo_cycles: dict[str, int] = dict(hc.HOG26_EVO_CYCLES)
@@ -241,7 +267,7 @@ class HeroCodingV2Mixin:
         return hc.compute_hand_form_code(
             norm,
             equipped_evo=self.stage3_equipped_evo,
-            equipped_hero=self.stage3_equipped_hero,
+            equipped_hero=self._v4_supported_equipped_heroes(),
             own_play_count=play_count,
             evo_cycle_map=evo_cycles,
             hero_coding=self.stage3_hero_coding,
@@ -252,21 +278,67 @@ class HeroCodingV2Mixin:
     def _primary_equipped_hero(self) -> str | None:
         if not self.stage3_equipped_hero:
             return None
+        supported = self._v4_supported_equipped_heroes()
+        if supported:
+            return supported[0]
         return hc.normalize_card_name(self.stage3_equipped_hero[0])
+
+    def _v4_ability_contract_ok(self, hero_card: str | None) -> bool:
+        """True when the FirstLight V4 ability catalog can represent this hero.
+
+        The V4 checkpoint's ability vocabulary is fixed at 25 entries (24
+        abilities + pad). Some 16.635 engine hero cards (currently IceWizard and
+        ElectroWizard) have no ability contract in the pinned FirstLight
+        catalog; tagging them as hero roles makes episode start fail with
+        "an enabled hero card needs exactly one ability contract". Such cards
+        are treated as non-hero roles in V4 observation coding (same as the old
+        ``hero_coding='off'`` behavior) so games still run, with the ability
+        explicitly reported as catalog-unsupported rather than silently lost.
+        """
+        if not hero_card:
+            return False
+        hero = hc.normalize_card_name(hero_card)
+        if hero in hc.UNSUPPORTED_HERO_ABILITIES:
+            return False
+        specs = getattr(self, "specs", None)
+        if not isinstance(specs, Mapping) or not specs:
+            return True
+        try:
+            cid = self._fl_card_id(hero)  # type: ignore[attr-defined]
+        except Exception:
+            cid = None
+        if cid is None:
+            return True
+        spec = specs.get(int(cid)) or specs.get(str(int(cid)))
+        if not isinstance(spec, Mapping):
+            return True
+        if "ability_ids" not in spec:
+            # Lightweight/test parent bridges may omit the key entirely.
+            return True
+        aids = spec.get("ability_ids") or ()
+        return len(aids) == 1
+
+    def _v4_supported_equipped_heroes(self) -> tuple[str, ...]:
+        return tuple(
+            h for h in self.stage3_equipped_hero if self._v4_ability_contract_ok(h)
+        )
 
     def _ability_enabled_for(self, hero_card: str | None) -> bool:
         """True when ability synthesis is enabled for this equipped hero card.
 
         ``snowstorm`` is an IceGolemite-specific feature flag; it must not gate
         other heroes that have a verified ``HERO_ABILITY_SPECS`` entry. Unknown
-        cards and ``UNSUPPORTED_HERO_ABILITIES`` (e.g. GoldenKnight) are never
-        enabled.
+        cards, ``UNSUPPORTED_HERO_ABILITIES`` (e.g. GoldenKnight), and heroes
+        missing from the pinned V4 ability catalog (IceWizard, ElectroWizard)
+        are never enabled.
         """
         if not hero_card:
             return False
         hero = hc.normalize_card_name(hero_card)
         spec = hc.ability_spec_for_card(hero)
         if spec is None:
+            return False
+        if not self._v4_ability_contract_ok(hero):
             return False
         if spec.card_name == "IceGolemite":
             return self.snowstorm == "on" and self.stage3_hero_coding == "on"
@@ -471,7 +543,10 @@ class HeroCodingV2Mixin:
             card_name = hc.normalize_card_name(getattr(play, "card", None) or getattr(play, "card_name", ""))
             if card_name:
                 form_code = 0
-                if self.stage3_hero_coding == "on" and card_name in self.stage3_equipped_hero:
+                if (
+                    self.stage3_hero_coding == "on"
+                    and card_name in self._v4_supported_equipped_heroes()
+                ):
                     form_code = 2
                 elif self._v2_last_frame_evo_ready.get(card_name):
                     form_code = 1

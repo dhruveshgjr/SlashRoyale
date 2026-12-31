@@ -195,10 +195,24 @@ def state_to_frame(env, state, team: int):
 
 
 def encode_play(env, play, team: int) -> int:
+    """Encode a Play/AbilityPlay to an integer env action.
+
+    Native Hero ability buttons (``AbilityPlay.button``) map to
+    ``action_parser.n_tile_actions + button``.  If a button play is produced
+    but the env was built without ``TileActionParser(ability_buttons=True)``
+    that is a configuration bug, so fail loudly instead of silently encoding
+    the (0, 0) dummy coordinates as a tile deploy.
+    """
     if play is None:
         return 0
     button = getattr(play, "button", None)
-    if button is not None and bool(getattr(env.action_parser, "ability_buttons", False)):
+    if button is not None:
+        if not bool(getattr(env.action_parser, "ability_buttons", False)):
+            raise ValueError(
+                "ability play has button=%r but env.action_parser.ability_buttons "
+                "is False; build the env with TileActionParser(ability_buttons=True)"
+                % (button,)
+            )
         return int(env.action_parser.n_tile_actions) + int(button)
     gx, gy = int(play.x) // 1000, int(play.y) // 1000
     if int(team) == 1:  # parser tiles are in the acting seat's own frame
@@ -3551,7 +3565,7 @@ def episodes_from_lanes(lanes: list[dict]) -> list[dict]:
     """Convert _lockstep_games lane dicts into episode dicts for PPO update."""
     episodes = []
     for l in lanes:
-        episodes.append({
+        ep = {
             "trajectory": l["captures"],
             "rewards": l["rewards"],
             "term": l["term"],
@@ -3571,8 +3585,77 @@ def episodes_from_lanes(lanes: list[dict]) -> list[dict]:
             "max_steps": l.get("max_steps"),
             "seat": l["seat"],
             "decision_ms": int(l.get("decision_ms", 250)),
-        })
+        }
+        if l.get("bridge_v2"):
+            # v2 lanes keep card plays in ``plays`` and ability presses in
+            # separate counters; carry them through for trainer telemetry.
+            ep["bridge_v2"] = True
+            ep["ability_plays"] = dict(l.get("ability_plays", {}))
+            ep["agent_ability_plays"] = dict(l.get("agent_ability_plays", {}))
+            ep["opp_ability_plays"] = dict(l.get("opp_ability_plays", {}))
+        episodes.append(ep)
     return episodes
+
+
+def _normalize_seat_forms(spec: dict, index: int):
+    """Validate/coerce bridge_v2 ``seat_forms`` for one spec.
+
+    Required shape: ``[(evolved_seq_seat0, heroes_seq_seat0),
+    (evolved_seq_seat1, heroes_seq_seat1)]`` (seat order is always absolute
+    blue=0/red=1, not agent/opponent order). Raises a clear ValueError instead
+    of guessing forms when absent or malformed.
+    """
+    forms = spec.get("seat_forms", None)
+    if forms is None:
+        raise ValueError(
+            f"_lockstep_games(bridge_v2=True): spec[{index}] is missing required "
+            "'seat_forms'; provide [(evolved_seat0, heroes_seat0), "
+            "(evolved_seat1, heroes_seat1)] (empty tuples allowed)"
+        )
+    if isinstance(forms, (str, bytes)):
+        raise ValueError(
+            f"_lockstep_games(bridge_v2=True): spec[{index}]['seat_forms'] must be a "
+            "2-item sequence of (evolved, heroes) pairs, not a string"
+        )
+    try:
+        if len(forms) != 2:
+            raise ValueError
+    except Exception:
+        raise ValueError(
+            f"_lockstep_games(bridge_v2=True): spec[{index}]['seat_forms'] must have "
+            f"exactly 2 seat entries, got {forms!r}"
+        ) from None
+    out = []
+    for seat_idx in (0, 1):
+        pair = forms[seat_idx]
+        if isinstance(pair, (str, bytes)):
+            raise ValueError(
+                f"_lockstep_games(bridge_v2=True): spec[{index}]['seat_forms'][{seat_idx}] "
+                f"must be an (evolved, heroes) pair, got {pair!r}"
+            )
+        try:
+            if len(pair) != 2:
+                raise ValueError
+        except Exception:
+            raise ValueError(
+                f"_lockstep_games(bridge_v2=True): spec[{index}]['seat_forms'][{seat_idx}] "
+                f"must be an (evolved, heroes) pair, got {pair!r}"
+            ) from None
+        evolved, heroes = pair
+        if isinstance(evolved, (str, bytes)) or isinstance(heroes, (str, bytes)):
+            raise ValueError(
+                f"_lockstep_games(bridge_v2=True): spec[{index}]['seat_forms'][{seat_idx}] "
+                "evolved/heroes must be sequences of card names, not bare strings"
+            )
+        out.append((tuple(evolved or ()), tuple(heroes or ())))
+    return out
+
+
+def _ability_play_key(play) -> str:
+    card = getattr(play, "card", None)
+    if card:
+        return str(card)
+    return f"button_{int(getattr(play, 'button', 0) or 0)}"
 
 
 def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, capture: bool,
@@ -3581,14 +3664,32 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
                     max_sim_seconds: float | None = None, anchor_model=None,
                     anchor_shared: bool = False, cache_encoded: bool = False,
                     profile: dict | None = None, trunk_dtype: str | None = None,
-                    opp_bf16: bool = False, opp_gate_bias: float = 1.5):
+                    opp_bf16: bool = False, opp_gate_bias: float = 1.5,
+                    bridge_v2: bool = False):
     """Lockstep batched games (smoke4 loop generalized). specs: dicts with
     policy_key (into opp_models), deck_pair [seat0_deck, seat1_deck], seat
     (agent seat), seed, optional ``env_factory``, plus arbitrary tags copied
-    to the returned lanes."""
+    to the returned lanes.
+
+    ``bridge_v2=False`` (default) preserves the historical InProcessBridge
+    path exactly.  With ``bridge_v2=True`` each spec must also carry
+    ``seat_forms=[(evolved_seat0, heroes_seat0),
+    (evolved_seat1, heroes_seat1)]``; the agent bridge uses ``seat_forms[seat]``
+    and each opponent bridge uses ``seat_forms[op_seat]``, both with
+    ``stage3_hero_coding="on"`` and ``snowstorm="on"`` so hero/evo coding and
+    native ability button actions work for both seats.  In v2 lanes, ``plays``
+    and ``oplays`` count card plays only; ``agent_ability_plays`` and
+    ``opp_ability_plays`` count AbilityPlay presses by hero card name and
+    ``ability_plays`` is their combined Counter.  ``plays``/``oplays`` keep
+    counting every play (including abilities) when ``bridge_v2=False``.
+    """
     from royalegym import make_env
 
     from hog26.arena import EVO_CARDS_26
+
+    make_bridge_v2 = None
+    if bridge_v2:
+        from hog26.firstlight_bridge_v2 import make_inprocess_bridge_v2 as make_bridge_v2
 
     agent_policy = BatchedPolicy(agent_model, device=device, mode=agent_mode,
                                  gate_bias=agent_gate_bias, capture=capture,
@@ -3612,6 +3713,7 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
             lane_max_steps = int(max_steps)
         else:
             lane_max_steps = max_steps_for_cadence(lane_dms)
+        seat_forms = _normalize_seat_forms(spec, li) if bridge_v2 else None
         if "env_factory" in spec:
             env = spec["env_factory"](lane_dms)
         else:
@@ -3622,9 +3724,32 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
         env.reset(seed=int(spec["seed"]))
         seat = int(spec["seat"])
         op_seat = 1 - seat
-        ab = InProcessBridge(agent_model, mode=agent_mode, capture=capture, device=device)
-        ob = InProcessBridge(opp_models[spec["policy_key"]], mode="argmax",
-                             gate_bias=opp_gate_bias, device=device)
+        if bridge_v2:
+            agent_evo, agent_hero = seat_forms[seat]
+            opp_evo, opp_hero = seat_forms[op_seat]
+            if (agent_hero or opp_hero) and not bool(
+                    getattr(getattr(env, "action_parser", None), "ability_buttons", False)):
+                env.close()
+                raise ValueError(
+                    f"_lockstep_games(bridge_v2=True): spec[{li}] has hero forms "
+                    f"{agent_hero!r}/{opp_hero!r} but env action_parser.ability_buttons "
+                    "is False; build the env with TileActionParser(ability_buttons=True) "
+                    "(league4_sim/accurate_gym_v2 do this automatically when a hero is present)"
+                )
+            ab = make_bridge_v2(
+                agent_model, stage3_hero_coding="on", snowstorm="on",
+                equipped_evo=agent_evo, equipped_hero=agent_hero,
+                mode=agent_mode, capture=capture, device=device,
+            )
+            ob = make_bridge_v2(
+                opp_models[spec["policy_key"]], stage3_hero_coding="on", snowstorm="on",
+                equipped_evo=opp_evo, equipped_hero=opp_hero,
+                mode="argmax", gate_bias=opp_gate_bias, device=device,
+            )
+        else:
+            ab = InProcessBridge(agent_model, mode=agent_mode, capture=capture, device=device)
+            ob = InProcessBridge(opp_models[spec["policy_key"]], mode="argmax",
+                                 gate_bias=opp_gate_bias, device=device)
         af = state_to_frame(env, env.battle_state, seat)
         of = state_to_frame(env, env.battle_state, op_seat)
         _pt0 = time.perf_counter() if profile is not None else 0.0
@@ -3639,16 +3764,26 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
         bridge_start(ob, of, op_seat, oobs)
         agent_policy.register(li, ab)
         groups[spec["policy_key"]].register(li, ob)
-        lanes.append({**spec, "li": li, "env": env, "ab": ab, "ob": ob,
-                      "decision_ms": lane_dms, "max_steps": lane_max_steps,
-                      "agent_name": ("blue", "red")[seat],
-                      "opp_name": ("blue", "red")[op_seat], "op_seat": op_seat,
-                      "rewards": [], "captures": [], "plays": Counter(),
-                      "oplays": Counter(), "prev_diff": tower_diff(env.battle_state, seat),
-                      "alive": True, "term": False, "trunc": False, "interrupted": False,
-                      "end_reason": None, "final_obs": None, "final_batch": None,
-                      "final_state": None, "final_first": False, "bootstrap_value": None,
-                      "steps": 0, "won": -1, "crowns": [0, 0]})
+        lane = {**spec, "li": li, "env": env, "ab": ab, "ob": ob,
+                "decision_ms": lane_dms, "max_steps": lane_max_steps,
+                "agent_name": ("blue", "red")[seat],
+                "opp_name": ("blue", "red")[op_seat], "op_seat": op_seat,
+                "rewards": [], "captures": [], "plays": Counter(),
+                "oplays": Counter(), "prev_diff": tower_diff(env.battle_state, seat),
+                "alive": True, "term": False, "trunc": False, "interrupted": False,
+                "end_reason": None, "final_obs": None, "final_batch": None,
+                "final_state": None, "final_first": False, "bootstrap_value": None,
+                "steps": 0, "won": -1, "crowns": [0, 0]}
+        if bridge_v2:
+            lane.update({
+                "bridge_v2": True,
+                "ability_plays": Counter(),
+                "agent_ability_plays": Counter(),
+                "opp_ability_plays": Counter(),
+                "agent_ability_state_ticks": 0,
+                "opp_ability_state_ticks": 0,
+            })
+        lanes.append(lane)
     try:
         while any(l["alive"] for l in lanes):
             agent_items, opp_items_by_group = [], {}
@@ -3660,6 +3795,11 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
                 of = state_to_frame(lane["env"], lane["env"].battle_state, lane["op_seat"])
                 aobs = bridge_prepare_obs(lane["ab"], af, lane["seat"])
                 oobs = bridge_prepare_obs(lane["ob"], of, lane["op_seat"])
+                if lane.get("bridge_v2"):
+                    if aobs is not None and aobs["players"][lane["seat"]].get("ability_state"):
+                        lane["agent_ability_state_ticks"] += 1
+                    if oobs is not None and oobs["players"][lane["op_seat"]].get("ability_state"):
+                        lane["opp_ability_state_ticks"] += 1
                 if profile is not None:
                     profile["bridge_obs_s"] += time.perf_counter() - _pt0
                 if lane["ab"]._queued:
@@ -3686,7 +3826,15 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
                     ap, cap = ares.get(li2, (None, None))
                 a_act = encode_play(lane["env"], ap, lane["seat"])
                 if ap is not None:
-                    lane["plays"][str(ap.card)] += 1
+                    if lane.get("bridge_v2"):
+                        if getattr(ap, "button", None) is not None:
+                            key = _ability_play_key(ap)
+                            lane["ability_plays"][key] += 1
+                            lane["agent_ability_plays"][key] += 1
+                        else:
+                            lane["plays"][str(ap.card)] += 1
+                    else:
+                        lane["plays"][str(ap.card)] += 1
                     lane["ab"].sent(True, ap)
                 if "_queued_opp" in lane:
                     op_play = lane.pop("_queued_opp")
@@ -3695,7 +3843,15 @@ def _lockstep_games(agent_model, *, agent_mode: str, agent_gate_bias: float, cap
                     op_play = op_entry[0] if op_entry is not None else None
                 o_act = encode_play(lane["env"], op_play, lane["op_seat"]) if op_play is not None else 0
                 if op_play is not None:
-                    lane["oplays"][str(op_play.card)] += 1
+                    if lane.get("bridge_v2"):
+                        if getattr(op_play, "button", None) is not None:
+                            key = _ability_play_key(op_play)
+                            lane["ability_plays"][key] += 1
+                            lane["opp_ability_plays"][key] += 1
+                        else:
+                            lane["oplays"][str(op_play.card)] += 1
+                    else:
+                        lane["oplays"][str(op_play.card)] += 1
                     lane["ob"].sent(True, op_play)
                 _jobs.append((lane, a_act, o_act, cap))
             # Serial lane stepping (benchmarked ThreadPoolExecutor variant was

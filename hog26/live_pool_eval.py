@@ -92,12 +92,20 @@ def _build_task(
         "bridge_defense_ticks": 0,
         "sample": False,
         "hero_coding": "off",
+        "snowstorm": "off",
         "enable_hero_abilities": False,
+        "abilities": "off",
+        "bridge": "subprocess",
+        "device": "cpu",
         "seed": int(spec["seed"]),
         "seat": int(spec["seat"]),
         "deck": list(spec["deck"]),
         "evolved": list(spec.get("evolved", ())),
         "heroes": list(spec.get("heroes", ())),
+        "me_evolved": list(HOG26_HERO_IG.evolved),
+        "me_heroes": list(HOG26_HERO_IG.heroes),
+        "opp_evolved": list(spec.get("evolved", ())),
+        "opp_heroes": list(spec.get("heroes", ())),
         "deck_name": deck_name(spec["deck"]),
         "opp_archetype": str(spec["opp_archetype"]),
         "decision_ms": int(spec["decision_ms"]),
@@ -189,6 +197,13 @@ def _new_row(task: Mapping[str, Any]) -> dict[str, Any]:
         "plays_submitted": {"me": 0, "opp": 0},
         "bridge_stats": {"me": {}, "opp": {}},
         "proof_counters": None,
+        # Per-seat hero ability activity (emissions, proof presses, elixir).
+        "me_ability_emits": 0,
+        "opp_ability_emits": 0,
+        "me_ability_presses": 0,
+        "opp_ability_presses": 0,
+        "me_ability_elixir_debited": 0.0,
+        "opp_ability_elixir_debited": 0.0,
         "seconds": 0.0,
         "error": None,
     }
@@ -220,6 +235,99 @@ def _proof_counters_dict(bridge: Any) -> dict[str, Any] | None:
     return None
 
 
+# Per-process model cache for --bridge inprocess (ProcessPoolExecutor workers
+# re-import the module, so each worker lazily loads each checkpoint once).
+_MODEL_CACHE: dict[tuple[str, str], Any] = {}
+
+
+def _load_inprocess_model(device: str, ckpt_path: str) -> Any:
+    import torch
+
+    import hog26.finetune_everlight as fe
+
+    key = (str(device), str(Path(ckpt_path).resolve()))
+    cached = _MODEL_CACHE.get(key)
+    if cached is not None:
+        return cached
+    payload = torch.load(key[1], map_location="cpu", weights_only=False)
+    if isinstance(payload, dict) and "model_state_dict" in payload:
+        state_dict = payload["model_state_dict"]
+    else:
+        state_dict = payload
+    model = fe.load_model(str(device), state_dict)
+    model.eval()
+    _MODEL_CACHE[key] = model
+    return model
+
+
+def _bridge_ability_emits(bridge: Any, play: Any) -> int:
+    """Count ability emissions for one bridge step without double counting."""
+    emits = getattr(bridge, "ability_emits", None)
+    if isinstance(emits, (list, tuple)) and emits:
+        return len(emits)
+    if play is not None and getattr(play, "button", None) is not None:
+        return 1
+    return 0
+
+
+def _ability_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Aggregate both-seat hero ability activity across rows."""
+    me_emits = opp_emits = 0
+    me_presses = opp_presses = 0
+    me_elixir = opp_elixir = 0.0
+    by_card: Counter[str] = Counter()
+    games_me = games_opp = games_any = 0
+    for r in rows:
+        r_me_emit = int(r.get("me_ability_emits", 0) or 0)
+        r_opp_emit = int(r.get("opp_ability_emits", 0) or 0)
+        pc = r.get("proof_counters") or {}
+        me_pc = pc.get("me") or {}
+        opp_pc = pc.get("opp") or {}
+        r_me_press = int(
+            r.get("me_ability_presses", me_pc.get("total_ability_presses", 0)) or 0
+        )
+        r_opp_press = int(
+            r.get("opp_ability_presses", opp_pc.get("total_ability_presses", 0)) or 0
+        )
+        r_me_elixir = float(
+            r.get("me_ability_elixir_debited", me_pc.get("ability_elixir_debited", 0.0)) or 0.0
+        )
+        r_opp_elixir = float(
+            r.get("opp_ability_elixir_debited", opp_pc.get("ability_elixir_debited", 0.0)) or 0.0
+        )
+        me_emits += r_me_emit
+        opp_emits += r_opp_emit
+        me_presses += r_me_press
+        opp_presses += r_opp_press
+        me_elixir += r_me_elixir
+        opp_elixir += r_opp_elixir
+        for card, count in (me_pc.get("ability_presses_by_card") or {}).items():
+            by_card[str(card)] += int(count or 0)
+        for card, count in (opp_pc.get("ability_presses_by_card") or {}).items():
+            by_card[str(card)] += int(count or 0)
+        if r_me_emit or r_me_press:
+            games_me += 1
+        if r_opp_emit or r_opp_press:
+            games_opp += 1
+        if r_me_emit or r_me_press or r_opp_emit or r_opp_press:
+            games_any += 1
+    return {
+        "me_ability_emits": int(me_emits),
+        "opp_ability_emits": int(opp_emits),
+        "total_ability_emits": int(me_emits + opp_emits),
+        "me_ability_presses": int(me_presses),
+        "opp_ability_presses": int(opp_presses),
+        "total_ability_presses": int(me_presses + opp_presses),
+        "me_ability_elixir_debited": round(me_elixir, 3),
+        "opp_ability_elixir_debited": round(opp_elixir, 3),
+        "total_ability_elixir_debited": round(me_elixir + opp_elixir, 3),
+        "ability_presses_by_card": dict(sorted(by_card.items())),
+        "games_with_me_ability": int(games_me),
+        "games_with_opp_ability": int(games_opp),
+        "games_with_any_ability": int(games_any),
+    }
+
+
 def _run_one(task: dict[str, Any]) -> dict[str, Any]:
     """Run one game; always return a row (errors recorded, never raised)."""
     row = _new_row(task)
@@ -230,6 +338,8 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
     opp_stats_before: dict[str, Any] = {}
     me_submitted = 0
     opp_submitted = 0
+    me_ability_emits = 0
+    opp_ability_emits = 0
     tower_hp_snapshots = row["tower_hp_snapshots"]
     elixir_snapshots = row["elixir_snapshots"]
     crowns_at_3600: list[int] | None = None
@@ -245,25 +355,96 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
         blue = HOG26_HERO_IG if seat == 0 else opp_spec
         red = opp_spec if seat == 0 else HOG26_HERO_IG
         decision_ms = int(task["decision_ms"])
-        max_steps = int(math.ceil(315_000 / decision_ms))
+        max_steps = int(task.get("max_steps") or math.ceil(315_000 / decision_ms))
         gym = str(task.get("gym", "stock"))
+        abilities = str(task.get("abilities", "off"))
+        bridge_mode = str(task.get("bridge", "subprocess"))
+        abilities_on = abilities == "both"
         hero_coding = str(task.get("hero_coding", "off"))
         snowstorm = str(task.get("snowstorm", "off"))
+        # --abilities both drives both V2 bridges with coding+snowstorm on.
+        # --hero-coding/--snowstorm alone preserve the historical one-sided V2
+        # path (V2 for me, plain FirstLightBridge for opp).
+        if abilities_on:
+            hero_coding = "on"
+            snowstorm = "on"
+        stage3_hero_coding = hero_coding
+        stage3_snowstorm = snowstorm
+        me_evolved = tuple(task.get("me_evolved", HOG26_HERO_IG.evolved))
+        me_heroes = tuple(task.get("me_heroes", HOG26_HERO_IG.heroes))
+        opp_evolved = tuple(
+            task.get("opp_evolved", task.get("evolved", ()))
+        )
+        opp_heroes = tuple(task.get("opp_heroes", task.get("heroes", ())))
         if gym == "accurate":
             from hog26.accurate_gym_v2 import build_accurate_env_v2
             env = build_accurate_env_v2(
                 blue, red, client=DEFAULT_CLIENT,
                 decision_ms=decision_ms,
                 randomize_shuffle=True,
-                ability_buttons=None,
+                ability_buttons=(True if abilities_on else None),
             )
         else:
+            env_kwargs: dict[str, Any] = {}
+            if abilities_on:
+                env_kwargs["ability_buttons"] = True
             env = make_league4_env(
                 blue, red, client=DEFAULT_CLIENT,
                 command_delay_ticks=20, decision_ms=decision_ms,
+                **env_kwargs,
             )
         env.reset(seed=int(task["seed"]))
-        if hero_coding == "on" or snowstorm == "on":
+        if bridge_mode == "inprocess":
+            from hog26.firstlight_bridge_v2 import make_inprocess_bridge_v2
+            device = str(task.get("device", "cpu"))
+            me_model = _load_inprocess_model(device, str(task["me_ckpt"]))
+            opp_model = _load_inprocess_model(device, str(task["opp_ckpt"]))
+            me = make_inprocess_bridge_v2(
+                me_model,
+                stage3_hero_coding=stage3_hero_coding,
+                snowstorm=stage3_snowstorm,
+                equipped_evo=me_evolved,
+                equipped_hero=me_heroes,
+                team=seat, mode="argmax",
+                gate_bias=float(task["gate_bias"]),
+                device=device,
+            )
+            opp = make_inprocess_bridge_v2(
+                opp_model,
+                stage3_hero_coding=stage3_hero_coding,
+                snowstorm=stage3_snowstorm,
+                equipped_evo=opp_evolved,
+                equipped_hero=opp_heroes,
+                team=opp_seat, mode="argmax",
+                gate_bias=float(task["opp_gate"]),
+                device=device,
+            )
+        elif abilities_on:
+            from hog26.firstlight_bridge_v2 import (
+                FirstLightBridgeV2,
+                SyncedFirstLightBridgeV2,
+            )
+            me = SyncedFirstLightBridgeV2(
+                str(task["me_ckpt"]), team=seat,
+                gate_bias=float(task["gate_bias"]),
+                ot_gate_bias=task.get("ot_gate_bias"),
+                sample=False, anti_leak_ticks=int(task["anti_leak_ticks"]),
+                bridge_defense_ticks=int(task["bridge_defense_ticks"]),
+                stage3_hero_coding=stage3_hero_coding,
+                snowstorm=stage3_snowstorm,
+                equipped_evo=me_evolved, equipped_hero=me_heroes,
+                synced=True,
+            )
+            opp = FirstLightBridgeV2(
+                str(task["opp_ckpt"]), team=opp_seat,
+                gate_bias=float(task["opp_gate"]),
+                anti_leak_ticks=int(task["anti_leak_ticks"]),
+                bridge_defense_ticks=int(task["bridge_defense_ticks"]),
+                stage3_hero_coding=stage3_hero_coding,
+                snowstorm=stage3_snowstorm,
+                equipped_evo=opp_evolved, equipped_hero=opp_heroes,
+            )
+        elif hero_coding == "on" or snowstorm == "on":
             from hog26.firstlight_bridge_v2 import SyncedFirstLightBridgeV2
             me = SyncedFirstLightBridgeV2(
                 str(task["me_ckpt"]), team=seat,
@@ -271,8 +452,16 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
                 ot_gate_bias=task.get("ot_gate_bias"),
                 sample=False, anti_leak_ticks=int(task["anti_leak_ticks"]),
                 bridge_defense_ticks=int(task["bridge_defense_ticks"]),
-                stage3_hero_coding=hero_coding, snowstorm=snowstorm,
+                stage3_hero_coding=stage3_hero_coding,
+                snowstorm=stage3_snowstorm,
+                equipped_evo=me_evolved, equipped_hero=me_heroes,
                 synced=True,
+            )
+            opp = FirstLightBridge(
+                str(task["opp_ckpt"]), team=opp_seat,
+                gate_bias=float(task["opp_gate"]),
+                anti_leak_ticks=int(task["anti_leak_ticks"]),
+                bridge_defense_ticks=int(task["bridge_defense_ticks"]),
             )
         else:
             me = SyncedFirstLightBridge(
@@ -284,12 +473,12 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
                 hero_coding="off", enable_hero_abilities=False,
                 synced=True,
             )
-        opp = FirstLightBridge(
-            str(task["opp_ckpt"]), team=opp_seat,
-            gate_bias=float(task["opp_gate"]),
-            anti_leak_ticks=int(task["anti_leak_ticks"]),
-            bridge_defense_ticks=int(task["bridge_defense_ticks"]),
-        )
+            opp = FirstLightBridge(
+                str(task["opp_ckpt"]), team=opp_seat,
+                gate_bias=float(task["opp_gate"]),
+                anti_leak_ticks=int(task["anti_leak_ticks"]),
+                bridge_defense_ticks=int(task["bridge_defense_ticks"]),
+            )
         with contextlib.redirect_stdout(io.StringIO()):
             me.reset()
             opp.reset()
@@ -332,7 +521,9 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
                 fr_me = state_to_frame(env, st, seat)
                 fr_opp = state_to_frame(env, st, opp_seat)
                 p_me = me.step(fr_me)
+                me_ability_emits += _bridge_ability_emits(me, p_me)
                 p_opp = opp.step(fr_opp)
+                opp_ability_emits += _bridge_ability_emits(opp, p_opp)
                 # Eval keeps sent(True): calibrated stochastic refusal/commit
                 # cascade is deferred (see hogfix/HOGFIX_REPORT.md).  Logging
                 # below still records bridge/play counters for audit.
@@ -372,18 +563,27 @@ def _run_one(task: dict[str, Any]) -> dict[str, Any]:
     except Exception as exc:
         row["error"] = f"{type(exc).__name__}: {exc}"
     finally:
+        me_pc = _proof_counters_dict(me) if me is not None else None
+        opp_pc = _proof_counters_dict(opp) if opp is not None else None
         if me is not None:
             row["bridge_stats"]["me"] = _stats_delta(
                 me_stats_before, dict(getattr(me, "stats", {}) or {})
             )
-            row["proof_counters"] = {
-                "me": _proof_counters_dict(me),
-                "opp": _proof_counters_dict(opp) if opp is not None else None,
-            }
         if opp is not None:
             row["bridge_stats"]["opp"] = _stats_delta(
                 opp_stats_before, dict(getattr(opp, "stats", {}) or {})
             )
+        row["proof_counters"] = {"me": me_pc, "opp": opp_pc}
+        me_presses = int((me_pc or {}).get("total_ability_presses", 0) or 0)
+        opp_presses = int((opp_pc or {}).get("total_ability_presses", 0) or 0)
+        me_elixir = float((me_pc or {}).get("ability_elixir_debited", 0.0) or 0.0)
+        opp_elixir = float((opp_pc or {}).get("ability_elixir_debited", 0.0) or 0.0)
+        row["me_ability_emits"] = int(max(me_ability_emits, me_presses))
+        row["opp_ability_emits"] = int(max(opp_ability_emits, opp_presses))
+        row["me_ability_presses"] = me_presses
+        row["opp_ability_presses"] = opp_presses
+        row["me_ability_elixir_debited"] = round(me_elixir, 3)
+        row["opp_ability_elixir_debited"] = round(opp_elixir, 3)
         row["plays_submitted"] = {"me": int(me_submitted), "opp": int(opp_submitted)}
         for b in (me, opp):
             if b is not None:
@@ -725,6 +925,7 @@ def summarize(
         "early_king_win_count": pooled_sim["early_king_win_count"],
         "early_king_win_pct": pooled_sim["early_king_win_pct"],
         "opp_gate_distribution": opp_gate_dist,
+        "abilities": _ability_summary(rows),
         "disaster_stratum": {
             "archetypes": sorted(DISASTER_ARCHETYPES),
             "live": {"n": dis_live_n, "wins": dis_live_w,
@@ -760,6 +961,8 @@ def render_report(summary: Mapping[str, Any]) -> str:
     gym_mode = str(cfg.get("gym", DEFAULT_GYM))
     hero_coding = str(cfg.get("hero_coding", "off"))
     snowstorm = str(cfg.get("snowstorm", "off"))
+    abilities_mode = str(cfg.get("abilities", "off"))
+    bridge_mode = str(cfg.get("bridge", "subprocess"))
     delay_mode = str(
         cfg.get("delay_mode")
         or (
@@ -771,11 +974,18 @@ def render_report(summary: Mapping[str, Any]) -> str:
     opp_gate_str = _format_opp_gate_dist(
         summary.get("opp_gate_distribution") or cfg.get("opp_gate_distribution")
     )
-    bridge_cls = (
-        "SyncedFirstLightBridgeV2"
-        if (hero_coding == "on" or snowstorm == "on")
-        else "SyncedFirstLightBridge"
-    )
+    if bridge_mode == "inprocess":
+        me_bridge_cls = "InProcessBridgeV2"
+        opp_bridge_cls = "InProcessBridgeV2"
+    else:
+        me_bridge_cls = (
+            "SyncedFirstLightBridgeV2"
+            if (abilities_mode == "both" or hero_coding == "on" or snowstorm == "on")
+            else "SyncedFirstLightBridge"
+        )
+        opp_bridge_cls = (
+            "FirstLightBridgeV2" if abilities_mode == "both" else "FirstLightBridge"
+        )
     env_desc = (
         f"`build_accurate_env_v2` (gym={gym_mode}, live L15 profile "
         f"[king 7032, princess 4424, cards L15], randomize_shuffle=True, "
@@ -801,11 +1011,22 @@ def render_report(summary: Mapping[str, Any]) -> str:
              "(wall / completed new games); start_failures / errors: "
              f"**{c['start_failures']}**; resumed rows skipped: **{c['resumed']}**; "
              f"completed: **{c['completed']}/{c['expected']}**.")
-    L.append(f"- Bridge: `{bridge_cls}` (ours, gate_bias=0.50, ot_gate_bias=None, "
+    commit_desc = "commit_sync=False" if bridge_mode == "inprocess" else "commit_sync=True"
+    L.append(f"- Bridge: `{me_bridge_cls}` (ours, gate_bias=0.50, ot_gate_bias=None, "
              f"sample=False, anti_leak_ticks=40, bridge_defense_ticks=0, "
              f"hero_coding={hero_coding}, snowstorm={snowstorm}, "
-             f"commit_sync=True) vs `FirstLightBridge` (opp_gate={opp_gate_str}). "
+             f"abilities={abilities_mode}, bridge={bridge_mode}, "
+             f"{commit_desc}) vs `{opp_bridge_cls}` (opp_gate={opp_gate_str}). "
              f"{env_desc}.")
+    ab = summary.get("abilities") or {}
+    L.append(f"- Ability activity: emits me={ab.get('me_ability_emits', 0)} "
+             f"opp={ab.get('opp_ability_emits', 0)}; proof presses "
+             f"me={ab.get('me_ability_presses', 0)} "
+             f"opp={ab.get('opp_ability_presses', 0)}; elixir debited "
+             f"me={ab.get('me_ability_elixir_debited', 0.0)} "
+             f"opp={ab.get('opp_ability_elixir_debited', 0.0)} "
+             f"(total={ab.get('total_ability_elixir_debited', 0.0)}); "
+             f"games with any ability={ab.get('games_with_any_ability', 0)}.")
     if cfg.get("workers_benchmark"):
         b = cfg["workers_benchmark"]
         L.append(f"- Workers benchmark (`--limit 2`, same 2 specs): " +
@@ -957,13 +1178,31 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         (str(r.get("arm")), int(r["seed"]))
         for r in existing if not r.get("error")
     }
-    tasks = [
-        {
-            **_build_task(spec, arm, ckpt),
+    abilities_mode = str(getattr(args, "abilities", "off"))
+    bridge_mode = str(getattr(args, "bridge", "subprocess"))
+    device = str(getattr(args, "device", "cpu"))
+    effective_hero_coding = (
+        "on" if abilities_mode == "both" else str(getattr(args, "hero_coding", "off"))
+    )
+    effective_snowstorm = (
+        "on" if abilities_mode == "both" else str(getattr(args, "snowstorm", "off"))
+    )
+
+    def _make_run_task(spec: Mapping[str, Any], arm: str, ckpt: str) -> dict[str, Any]:
+        task = _build_task(spec, arm, ckpt)
+        task.update({
             "gym": str(getattr(args, "gym", DEFAULT_GYM)),
-            "hero_coding": str(getattr(args, "hero_coding", "off")),
-            "snowstorm": str(getattr(args, "snowstorm", "off")),
-        }
+            "hero_coding": effective_hero_coding,
+            "snowstorm": effective_snowstorm,
+            "abilities": abilities_mode,
+            "bridge": bridge_mode,
+            "device": device,
+            "enable_hero_abilities": abilities_mode == "both",
+        })
+        return task
+
+    tasks = [
+        _make_run_task(spec, arm, ckpt)
         for arm, ckpt in arms for spec in specs
         if (arm, int(spec["seed"])) not in done_keys
     ]
@@ -1052,8 +1291,11 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         "gym": gym_mode,
         "delay_mode": delay_mode,
         "level_profile": "live_l15" if gym_mode == "accurate" else "stock_l11",
-        "hero_coding": str(getattr(args, "hero_coding", "off")),
-        "snowstorm": str(getattr(args, "snowstorm", "off")),
+        "hero_coding": effective_hero_coding,
+        "snowstorm": effective_snowstorm,
+        "abilities": abilities_mode,
+        "bridge": bridge_mode,
+        "device": device,
     }
     summary = summarize(rows, specs, meta)
     (out_dir / "eval.json").write_text(
@@ -1078,6 +1320,14 @@ def build_arg_parser() -> argparse.ArgumentParser:
                          "live L15 profile) or stock (legacy delay=20 L11)")
     ap.add_argument("--hero-coding", choices=("off", "on"), default="off")
     ap.add_argument("--snowstorm", choices=("off", "on"), default="off")
+    ap.add_argument("--abilities", choices=("off", "both"), default="off",
+                    help="enable V2 hero/evo/ability coding + ability actions for "
+                         "BOTH seats (default off preserves legacy eval)")
+    ap.add_argument("--bridge", choices=("subprocess", "inprocess"), default="subprocess",
+                    help="bridge backend: subprocess (default; FirstLight debug server) "
+                         "or inprocess (make_inprocess_bridge_v2, no subprocess)")
+    ap.add_argument("--device", default="cpu",
+                    help="device for --bridge inprocess model loading (default cpu)")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--workers-benchmark", default=None,
