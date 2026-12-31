@@ -1,0 +1,234 @@
+{
+  "schema": "r3-lock.v1",
+  "created_utc": "2027-01-01T00:00:00Z",
+  "decision": "User chose r3 as the locked measurement baseline ('we are choosing r3 thats it').",
+  "checkpoint": {
+    "label": "Everlight_blue_league_r3",
+    "path": "artifacts/Everlight_blue_league_r3/best_blue.pt",
+    "sha256": "55a2c60f60ca3b426331beadf015d674eb1f2cd48012d11c92ab402aaccd3e30",
+    "sha256_cmd": "shasum -a 256 artifacts/Everlight_blue_league_r3/best_blue.pt"
+  },
+  "deck": {
+    "name": "2.6 Hog Cycle (Hero Ice Golemite)",
+    "cards": [
+      "Cannon",
+      "IceGolemite",
+      "Skeletons",
+      "Fireball",
+      "HogRider",
+      "Musketeer",
+      "IceSpirits",
+      "Log"
+    ],
+    "avg_elixir": 2.625
+  },
+  "phone": {
+    "serial": "d35df4cb4692",
+    "adb_port": 5039,
+    "note": "Same phone/account/login for the whole block; any serial or account change aborts the block."
+  },
+  "frozen_inputs": [
+    {
+      "kind": "git_commit",
+      "path": "refs/FirstLight_CR_yes_delay",
+      "expected": "d29716d57ee32a9d39ff92bf513aea1b0f3f1d23"
+    },
+    {
+      "kind": "sha256",
+      "path": "artifacts/requeue_profile.json",
+      "expected": "65c6997b690a62a591f06d0fe6134a960565d153404734d2e62b284c61e91b29"
+    },
+    {
+      "kind": "sha256",
+      "path": "artifacts/ability_profile.json",
+      "expected": "517d8aeb698fc3622cde33db6ae8b391dd8f477bb8c7e1b8f8302dae94a7e020"
+    }
+  ],
+  "live_config": {
+    "source": "artifacts/matches/r3_ig10_v2_live/run_config.json; identical key set in r3_ig10_live and r3_ig10_b2_live run_config.json and in the play_live log headers of artifacts/path_a/r9_ice_golem_10/r3_ig10_*.log",
+    "flags": {
+      "mode": "sampled",
+      "bot": "firstlight:artifacts/Everlight_blue_league_r3/best_blue.pt",
+      "fl_gate_bias": 0.5,
+      "fl_ot_gate_bias": null,
+      "fl_sample": false,
+      "anti_leak_ticks": 40,
+      "bridge_defense_ticks": 0,
+      "counter_efficiency": false,
+      "fl_commit_sync": true,
+      "fl_hero_coding": "off",
+      "fl_bridge_v2": false,
+      "hero_abilities": true,
+      "ability_mode": "tactical",
+      "ability_hero": "ice_golem",
+      "ability_min_elixir": 5.0,
+      "ability_ig_min_enemies": 4,
+      "ability_profile": "artifacts/ability_profile.json",
+      "auto_reconnect": true,
+      "auto_requeue": true,
+      "requeue_profile": "artifacts/requeue_profile.json",
+      "requeue_delay": 3.0
+    },
+    "cli": "--mode sampled --bot firstlight:artifacts/Everlight_blue_league_r3/best_blue.pt --fl-gate-bias 0.5 --anti-leak-ticks 40 --bridge-defense-ticks 0 --fl-commit-sync --fl-hero-coding off --hero-abilities --ability-mode tactical --ability-hero ice_golem --ability-min-elixir 5.0 --ability-ig-min-enemies 4 --ability-profile artifacts/ability_profile.json --auto-reconnect --auto-requeue --requeue-profile artifacts/requeue_profile.json --requeue-delay 3.0 --record-matches <dir> --max-games <n>",
+    "sessions": [
+      "r3_ig10_live",
+      "r3_ig10_b2_live",
+      "r3_ig10_v2_live"
+    ],
+    "legacy_launcher": {
+      "path": "artifacts/path_a/r7_musketeer_ability/play_r3_ability.sh",
+      "sha256": "4cc71be99eee275c5801c6a987262807cf950203c115b3c72d319bdee2e12ce5",
+      "note": "Still encodes the older Musketeer tactical layer (--ability-hero musketeer --ability-min-elixir 8.0); core r3 climb flags match, but it is NOT the locked IceGolem ability config. Do not switch ability hero mid-block."
+    },
+    "ability_layer_note": "The Hero Ice Golem Snowstorm tap is a separate rule-based tactical layer in hog26/hero_ability.py, not part of the r3 policy checkpoint. It does not modify model weights; it spends 2 elixir in-battle only when the IceGolemite hero is present, >=4 enemies are within 4.0 tiles, and elixir >=5.0 (single-use per hero deployment). Live outcomes therefore measure r3 policy + tactical layer together; historical r3 stats below were recorded before this layer existed."
+  },
+  "baseline_stats": {
+    "historical_r3_no_ability": {
+      "games": 141,
+      "wins": 66,
+      "losses": 75,
+      "draws": 0,
+      "win_rate_pct": 46.81,
+      "wilson90_pct": [40.02, 53.72],
+      "sessions": [
+        "blue_league_r3_canary10",
+        "blue_league_r3_canary10_part2",
+        "blue_league_r3_live30",
+        "task20E_climb_b1",
+        "task20E_climb_b2",
+        "task20E_climb_b3",
+        "task20E_climb_b4",
+        "task20E_climb_b5",
+        "task20E_climb_b6",
+        "task20E_climb_b7",
+        "task20E_climb_b8",
+        "task20E_climb_b9",
+        "task20E_climb_b10",
+        "task20E_climb_b11"
+      ],
+      "source": "artifacts/path_a/r5_calibration/LIVE_TRACKER.md (r3 baseline 141 games) and hog26/live_pool.py LIVE_SESSIONS; recomputable from artifacts/matches/<session>/index.jsonl",
+      "note": "Pre-ability r3, 2026-12-23..25, not League 5; descriptive baseline only (LIVE_TRACKER prints Wilson90 rounded to 1dp as [40.0, 53.7])."
+    },
+    "current_r3_ice_golem_tactical": {
+      "raw": {
+        "games": 30,
+        "wins": 14,
+        "losses": 16,
+        "draws": 0,
+        "win_rate_pct": 46.67,
+        "wilson90_pct": [32.59, 61.29]
+      },
+      "clean_excluding_partial": {
+        "games": 29,
+        "wins": 14,
+        "losses": 15,
+        "draws": 0,
+        "win_rate_pct": 48.28,
+        "wilson90_pct": [33.82, 63.02]
+      },
+      "sessions": [
+        {
+          "name": "r3_ig10_live",
+          "games": 10,
+          "wins": 6,
+          "losses": 4,
+          "draws": 0,
+          "win_rate_pct": 60.0,
+          "wilson90_pct": [35.16, 80.58],
+          "source": "artifacts/matches/r3_ig10_live/index.jsonl"
+        },
+        {
+          "name": "r3_ig10_b2_live",
+          "games": 10,
+          "wins": 5,
+          "losses": 5,
+          "draws": 0,
+          "win_rate_pct": 50.0,
+          "wilson90_pct": [26.93, 73.07],
+          "source": "artifacts/matches/r3_ig10_b2_live/index.jsonl"
+        },
+        {
+          "name": "r3_ig10_v2_live",
+          "games": 10,
+          "wins": 3,
+          "losses": 7,
+          "draws": 0,
+          "win_rate_pct": 30.0,
+          "wilson90_pct": [12.69, 55.83],
+          "source": "artifacts/matches/r3_ig10_v2_live/index.jsonl"
+        }
+      ],
+      "excluded_partial_games": [
+        {
+          "session": "r3_ig10_live",
+          "id": "M20261231T181650_12759_0001",
+          "outcome": "loss",
+          "first_frame_tick": 2491,
+          "reason": "First run attached mid-battle: log shows 'battle at tick 2491' and the first recorded frame is tick 2491 (not 0..18); partial/contaminated opening. Excluded from the clean sample."
+        }
+      ],
+      "source": "artifacts/matches/r3_ig10_live, r3_ig10_b2_live, r3_ig10_v2_live (index.jsonl + match frame headers); logs artifacts/path_a/r9_ice_golem_10/r3_ig10_{live,b2_live,v2_live}.log; earlier arm1 run artifacts/path_a/r9_ice_golem_10/ig10_live.log is NOT part of the r3 baseline",
+      "note": "Current r3+IceGolem tactical sample is 30g raw 14-16 = 46.7%, clean 29g 14-15 = 48.3%: far below the 55% gate and far too small to be evidence."
+    }
+  },
+  "evaluation_rules": {
+    "promotion_threshold_win_rate_pct": 55.0,
+    "threshold_definition": "Promote only with live WR >= 55.0% computed as wins / all games (draws stay in the denominator) on a pre-registered sufficient sample with locked config; 10-game (or 30-game) samples are context only, never evidence.",
+    "immutability": {
+      "do_not_change_mid_block": [
+        "checkpoint path/SHA256",
+        "phone serial/account",
+        "deck (2.6 Hog Cycle cards)",
+        "live flags (all live_config.flags)",
+        "Hero ability config/hero/profile (tactical layer)",
+        "bridge tree, requeue_profile.json, ability_profile.json"
+      ],
+      "abort_block_on": [
+        "any checkpoint SHA mismatch",
+        "phone serial or account change",
+        "deck change",
+        "any live flag/ability config change",
+        "run_config mismatch vs locked flags",
+        "partial block or missing readings"
+      ],
+      "no_moving_goalposts": "No post-hoc threshold change, no dropping/re-pairing games or blocks, no extension-only-if-winning; any deviation starts a new pre-registered lock.",
+      "partial_games": "Games whose first recorded frame tick is >120 are partial/attached mid-battle and are excluded from clean baseline samples (and listed explicitly)."
+    },
+    "sample_design": {
+      "interleaved_blocks_recommended": true,
+      "block_size_games": 10,
+      "paired_arm_note": "Compare challenger vs locked r3 baseline using adjacent back-to-back blocks in the same ~window (alternating blocks, e.g. 10 games each), or evaluate a single arm against the locked baseline only with the larger sample; prior sessions are never pooled into the promotion sample.",
+      "min_live_games": 200,
+      "recommended_live_games": 300,
+      "reason": "At p~0.48-0.50 and n=30, Wilson90 is ~[32.6, 61.3] (plus/minus ~14pp), so 10-game or 30-game samples cannot separate 47% from 55%."
+    },
+    "required_metrics": {
+      "primary": [
+        "W-L-D and WR = wins/all games (draws in denominator) with Wilson90 z=1.6448536269514722",
+        "Block-level consistency: per-block WR and paired block differences (no early-peak promotion)",
+        "Same locked config audit per block from run_config.json"
+      ],
+      "per_archetype": "W-L-D, WR, Wilson90 per opponent archetype using hog26/live_pool.py::classify_archetype on the opponent's 8-card deck (cells are descriptive, not a controlled comparison).",
+      "early_damage": "Princess-tower damage taken (and dealt) by tick < 1000 (~50 s), from players[team].tower_hp vs tower_max_hp at frames < 1000; report median/mean damage taken by tick 1000 and share of games taking >=500 HP.",
+      "finish_rate": "Conversion/finish rate = win rate among games that reached opponent princess tower < 1000 HP (min opponent tower_hp[1:] over all frames < 1000); also report reached<1000 share and regulation finish share (ticks < 3600) vs overtime share (ticks >= 3600).",
+      "secondary": [
+        "seat split (0/1)",
+        "0-0-at-3600 tie rate",
+        "never-reached-<1000 share of losses",
+        "OT vs regulation WR"
+      ]
+    },
+    "minimum_reporting_format": "Report every primary and required secondary metric with numerator/denominator and Wilson90; mark any metric excluded from the pre-registered decision."
+  },
+  "verifier": {
+    "script": "scripts/verify_r3_lock.py",
+    "usage": "python3 scripts/verify_r3_lock.py",
+    "exit_codes": {
+      "0": "lock verified (SHA + locked config + recomputed baseline stats match)",
+      "1": "checkpoint SHA256 mismatch",
+      "2": "locked config / frozen input / lock consistency mismatch",
+      "3": "missing required input file",
+      "4": "recomputed baseline stats do not match lock"
+    }
+  }
+}

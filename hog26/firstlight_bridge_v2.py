@@ -249,15 +249,38 @@ class HeroCodingV2Mixin:
         )
 
     # -- Bug #2 & #3 fix: exact per-hero cost/cooldown & elapsed ticks -------
+    def _primary_equipped_hero(self) -> str | None:
+        if not self.stage3_equipped_hero:
+            return None
+        return hc.normalize_card_name(self.stage3_equipped_hero[0])
+
+    def _ability_enabled_for(self, hero_card: str | None) -> bool:
+        """True when ability synthesis is enabled for this equipped hero card.
+
+        ``snowstorm`` is an IceGolemite-specific feature flag; it must not gate
+        other heroes that have a verified ``HERO_ABILITY_SPECS`` entry. Unknown
+        cards and ``UNSUPPORTED_HERO_ABILITIES`` (e.g. GoldenKnight) are never
+        enabled.
+        """
+        if not hero_card:
+            return False
+        hero = hc.normalize_card_name(hero_card)
+        spec = hc.ability_spec_for_card(hero)
+        if spec is None:
+            return False
+        if spec.card_name == "IceGolemite":
+            return self.snowstorm == "on" and self.stage3_hero_coding == "on"
+        return self.stage3_hero_coding == "on"
+
     def _build_observation(self, frame: Any, team: int) -> dict[str, Any]:
         obs = super()._build_observation(frame, team)  # type: ignore[misc]
         tick = int(getattr(frame, "tick", 0))
         self._v2_last_tick = tick
 
-        if self.snowstorm != "on" or not self.stage3_equipped_hero:
+        primary_hero = self._primary_equipped_hero()
+        if primary_hero is None or not self._ability_enabled_for(primary_hero):
             return obs
 
-        primary_hero = self.stage3_equipped_hero[0]
         own = frame.players[team]
         candidates = [
             u for u in (getattr(frame, "units", ()) or ())
@@ -345,9 +368,11 @@ class HeroCodingV2Mixin:
         tick: int,
         act: Mapping[str, Any],
     ) -> AbilityPlay | None:
-        if not self.stage3_equipped_hero or self._v2_hero_uid is None:
+        hero = self._primary_equipped_hero()
+        if hero is None or self._v2_hero_uid is None:
             return None
-        hero = self.stage3_equipped_hero[0]
+        if not self._ability_enabled_for(hero):
+            return None
         spec = hc.ability_spec_for_card(hero)
         if spec is None:
             return None
@@ -425,7 +450,9 @@ class HeroCodingV2Mixin:
         card_actions: list[dict[str, Any]] = []
         for act in actions or ():
             if isinstance(act, Mapping) and str(act.get("kind")) == "activate_ability":
-                if ability_play is None and self.snowstorm == "on":
+                if ability_play is None and self._ability_enabled_for(
+                    self._primary_equipped_hero()
+                ):
                     ability_play = self._try_make_ability_play_v2(frame, team, tick, act)
                 continue
             card_actions.append(act)

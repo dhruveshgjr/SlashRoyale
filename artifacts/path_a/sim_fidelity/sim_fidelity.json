@@ -1,0 +1,6419 @@
+{
+  "meta": {
+    "generated_utc": "2026-12-31T21:22:47.193378+00:00",
+    "worktree_root": "/Users/dhruveshgujar/Desktop/Slash_royale",
+    "coverage_source": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/path_a/card_coverage/coverage.json",
+    "coverage_regenerated": false,
+    "engine_embedded_attr": "royalesim.EMBEDDED_CARDS_160635007_20261103_JSON",
+    "engine_counts": {
+      "cards": 145,
+      "units": 321,
+      "hero_forms": 18,
+      "evolutions": 45,
+      "name_universe": 3446
+    },
+    "names_live_available": true,
+    "bridge_table_sizes": {
+      "FORM_ALIASES": 99,
+      "CARD_ALIASES": 23,
+      "ENTITY_CARD_ALIASES": 2
+    },
+    "normalization": {
+      "cards": "present in embedded 16.635 cards and/or Names.live(); bridge resolution native / alias (CARD_ALIASES) / unresolved.",
+      "forms": "present in embedded 16.635 name universe and/or Names.live(); bridge resolution native_exact / alias (FORM_ALIASES|ENTITY_CARD_ALIASES) / variant_stem (_variant_stems) / unresolved.",
+      "hero_abilities": "observed hero forms mapped to base card via live_pool_v2 tables, then HERO_ABILITY_SPECS or UNSUPPORTED_HERO_ABILITIES; engine ability blocks cross-checked field-by-field."
+    }
+  },
+  "summary": {
+    "games": 180,
+    "distinct_opponent_cards": 122,
+    "distinct_opponent_hero_forms": 31,
+    "distinct_opponent_evo_forms": 40,
+    "cards": {
+      "native": 121,
+      "native_other": 0,
+      "alias": 1,
+      "variant_stem": 0,
+      "unresolved": 0,
+      "engine_present": 122,
+      "engine_absent": 0,
+      "alias_table_entry_observed": 1
+    },
+    "hero_forms": {
+      "native": 27,
+      "native_other": 0,
+      "alias": 3,
+      "variant_stem": 1,
+      "unresolved": 0,
+      "engine_present": 29,
+      "engine_absent": 2,
+      "alias_table_entry_observed": 7
+    },
+    "evo_forms": {
+      "native": 38,
+      "native_other": 0,
+      "alias": 2,
+      "variant_stem": 0,
+      "unresolved": 0,
+      "engine_present": 40,
+      "engine_absent": 0,
+      "alias_table_entry_observed": 4
+    },
+    "hero_abilities": {
+      "observed_hero_cards": 26,
+      "with_spec": 25,
+      "unsupported": 1,
+      "missing": 0,
+      "engine_ability_count": 26,
+      "spec_count": 25,
+      "unsupported_declared_count": 1
+    },
+    "alias_resolutions_used": {
+      "CARD_ALIASES": [
+        {
+          "card": "MinionGiant",
+          "games": 6,
+          "occurrences": 6,
+          "resolution": "alias",
+          "target": "LavaHound",
+          "alias_table": "CARD_ALIASES",
+          "alias_source": "MinionGiant",
+          "name": "MinionGiant",
+          "engine_presence": {
+            "in_embedded_cards": true,
+            "in_embedded_data": true,
+            "in_names_live": true,
+            "present": true
+          },
+          "resolvable": true,
+          "resolution_mechanism": "CARD_ALIASES",
+          "resolution_explicit": true,
+          "alias_used": true,
+          "alias_table_entry_observed": true,
+          "live_table_entry": {
+            "table": "CARD_ALIASES",
+            "target": "LavaHound"
+          },
+          "visual_dummy": false
+        }
+      ],
+      "FORM_ALIASES": [
+        {
+          "form": "IceWizardHeroFloatingCube",
+          "kind": "hero",
+          "games": 27,
+          "occurrences": 27,
+          "resolution": "alias",
+          "target": "IceWizard",
+          "alias_table": "FORM_ALIASES",
+          "name": "IceWizardHeroFloatingCube",
+          "engine_presence": {
+            "in_embedded_cards": false,
+            "in_embedded_data": true,
+            "in_names_live": false,
+            "present": true
+          },
+          "resolvable": true,
+          "resolution_mechanism": "FORM_ALIASES",
+          "resolution_explicit": true,
+          "alias_used": true,
+          "alias_table_entry_observed": true,
+          "live_table_entry": {
+            "table": "FORM_ALIASES",
+            "target": "IceWizard"
+          },
+          "visual_dummy": false
+        },
+        {
+          "form": "IceWizardHero_IceCube",
+          "kind": "hero",
+          "games": 23,
+          "occurrences": 23,
+          "resolution": "alias",
+          "target": "Cannon",
+          "alias_table": "FORM_ALIASES",
+          "name": "IceWizardHero_IceCube",
+          "engine_presence": {
+            "in_embedded_cards": false,
+            "in_embedded_data": true,
+            "in_names_live": false,
+            "present": true
+          },
+          "resolvable": true,
+          "resolution_mechanism": "FORM_ALIASES",
+          "resolution_explicit": true,
+          "alias_used": true,
+          "alias_table_entry_observed": true,
+          "live_table_entry": {
+            "table": "FORM_ALIASES",
+            "target": "Cannon"
+          },
+          "visual_dummy": false
+        },
+        {
+          "form": "ElectroWizardHero",
+          "kind": "hero",
+          "games": 20,
+          "occurrences": 20,
+          "resolution": "alias",
+          "target": "ElectroWizard",
+          "alias_table": "FORM_ALIASES",
+          "name": "ElectroWizardHero",
+          "engine_presence": {
+            "in_embedded_cards": false,
+            "in_embedded_data": true,
+            "in_names_live": false,
+            "present": true
+          },
+          "resolvable": true,
+          "resolution_mechanism": "FORM_ALIASES",
+          "resolution_explicit": true,
+          "alias_used": true,
+          "alias_table_entry_observed": true,
+          "live_table_entry": {
+            "table": "FORM_ALIASES",
+            "target": "ElectroWizard"
+          },
+          "visual_dummy": false
+        },
+        {
+          "form": "ElectroGiant_EV1",
+          "kind": "evolved",
+          "games": 6,
+          "occurrences": 6,
+          "resolution": "alias",
+          "target": "ElectroGiant",
+          "alias_table": "FORM_ALIASES",
+          "name": "ElectroGiant_EV1",
+          "engine_presence": {
+            "in_embedded_cards": false,
+            "in_embedded_data": true,
+            "in_names_live": false,
+            "present": true
+          },
+          "resolvable": true,
+          "resolution_mechanism": "FORM_ALIASES",
+          "resolution_explicit": true,
+          "alias_used": true,
+          "alias_table_entry_observed": true,
+          "live_table_entry": {
+            "table": "FORM_ALIASES",
+            "target": "ElectroGiant"
+          },
+          "visual_dummy": false
+        },
+        {
+          "form": "Giant_EV1",
+          "kind": "evolved",
+          "games": 4,
+          "occurrences": 4,
+          "resolution": "alias",
+          "target": "Giant",
+          "alias_table": "FORM_ALIASES",
+          "name": "Giant_EV1",
+          "engine_presence": {
+            "in_embedded_cards": false,
+            "in_embedded_data": true,
+            "in_names_live": false,
+            "present": true
+          },
+          "resolvable": true,
+          "resolution_mechanism": "FORM_ALIASES",
+          "resolution_explicit": true,
+          "alias_used": true,
+          "alias_table_entry_observed": true,
+          "live_table_entry": {
+            "table": "FORM_ALIASES",
+            "target": "Giant"
+          },
+          "visual_dummy": false
+        }
+      ],
+      "variant_stem": [
+        {
+          "form": "IceWizardHero",
+          "kind": "hero",
+          "games": 27,
+          "occurrences": 27,
+          "resolution": "variant_stem",
+          "target": "IceWizard",
+          "alias_table_entry": null,
+          "name": "IceWizardHero",
+          "engine_presence": {
+            "in_embedded_cards": false,
+            "in_embedded_data": true,
+            "in_names_live": false,
+            "present": true
+          },
+          "resolvable": true,
+          "resolution_mechanism": "_variant_stems",
+          "resolution_explicit": true,
+          "alias_used": true,
+          "alias_table_entry_observed": false,
+          "live_table_entry": null,
+          "visual_dummy": false
+        }
+      ]
+    },
+    "alias_entries_observed": {
+      "CARD_ALIASES": {
+        "MinionGiant": "LavaHound"
+      },
+      "FORM_ALIASES": {
+        "ElectroGiant_EV1": "ElectroGiant",
+        "ElectroWizardHero": "ElectroWizard",
+        "Furnace_EV1": "FirespiritHut",
+        "Giant_EV1": "Giant",
+        "IceWizardHeroFloatingCube": "IceWizard",
+        "IceWizardHero_IceCube": "Cannon",
+        "TombstoneHeroSkeleton": "Skeleton",
+        "TombstoneHero_Monster_Active": "Tombstone",
+        "TombstoneHero_Monster_Passive": "Tombstone",
+        "WizardHero_air": "Wizard",
+        "electro_dragon_ev1": "ElectroDragon"
+      },
+      "ENTITY_CARD_ALIASES": {}
+    },
+    "gaps_total": 15,
+    "gaps_by_severity": {
+      "high": 1,
+      "info": 2,
+      "low": 8,
+      "medium": 4
+    }
+  },
+  "checks": {
+    "all_observed_cards_forms_resolvable": {
+      "status": "PASS",
+      "passed": true,
+      "details": {
+        "cards": [],
+        "hero_forms": [],
+        "evo_forms": [],
+        "evo_base_cards": []
+      }
+    },
+    "all_observed_hero_abilities_specified_or_unsupported": {
+      "status": "PASS",
+      "passed": true,
+      "details": {
+        "observed_hero_cards_missing": [],
+        "engine_missing_from_specs_and_unsupported": [],
+        "crosscheck_ok": true
+      }
+    },
+    "no_silent_unresolved": {
+      "status": "PASS",
+      "passed": true,
+      "details": {
+        "unresolved": {
+          "cards": [],
+          "hero_forms": [],
+          "evo_forms": [],
+          "evo_base_cards": []
+        },
+        "non_native_without_explicit_mechanism": [],
+        "observed_ability_missing": [],
+        "engine_ability_missing": []
+      }
+    }
+  },
+  "overall_status": "PASS",
+  "flags": {
+    "live_pool_eval": {
+      "source": "/Users/dhruveshgujar/Desktop/Slash_royale/hog26/live_pool_eval.py",
+      "_build_task_defaults": {
+        "hero_coding": "off",
+        "enable_hero_abilities": false
+      },
+      "argparse_defaults": {
+        "--ckpt": {
+          "default": "lp.R3_BASE_CKPT",
+          "choices": null
+        },
+        "--cand": {
+          "default": null,
+          "choices": null
+        },
+        "--n": {
+          "default": 300,
+          "choices": null
+        },
+        "--seed-base": {
+          "default": 60000,
+          "choices": null
+        },
+        "--workers": {
+          "default": 8,
+          "choices": null
+        },
+        "--pool": {
+          "default": null,
+          "choices": null
+        },
+        "--gym": {
+          "default": "DEFAULT_GYM",
+          "choices": [
+            "stock",
+            "accurate"
+          ]
+        },
+        "--hero-coding": {
+          "default": "off",
+          "choices": [
+            "off",
+            "on"
+          ]
+        },
+        "--snowstorm": {
+          "default": "off",
+          "choices": [
+            "off",
+            "on"
+          ]
+        },
+        "--limit": {
+          "default": null,
+          "choices": null
+        },
+        "--workers-benchmark": {
+          "default": null,
+          "choices": null
+        }
+      },
+      "hero_coding_default": "off",
+      "snowstorm_default": "off",
+      "cli_hero_coding_default": "off",
+      "cli_snowstorm_default": "off",
+      "opponent_bridge": {
+        "func": "FirstLightBridge",
+        "keywords": {
+          "team": "opp_seat",
+          "gate_bias": "float(task['opp_gate'])",
+          "anti_leak_ticks": "int(task['anti_leak_ticks'])",
+          "bridge_defense_ticks": "int(task['bridge_defense_ticks'])"
+        },
+        "keyword_names": [
+          "team",
+          "gate_bias",
+          "anti_leak_ticks",
+          "bridge_defense_ticks"
+        ],
+        "lineno": 287
+      },
+      "opponent_bridge_enable_hero_abilities": false,
+      "opponent_bridge_sets_enable_hero_abilities": false,
+      "opponent_bridge_hero_abilities_gap": true,
+      "our_me_bridge_calls": [
+        {
+          "func": "SyncedFirstLightBridgeV2",
+          "keywords": {
+            "team": "seat",
+            "gate_bias": "float(task['gate_bias'])",
+            "ot_gate_bias": "task.get('ot_gate_bias')",
+            "sample": false,
+            "anti_leak_ticks": "int(task['anti_leak_ticks'])",
+            "bridge_defense_ticks": "int(task['bridge_defense_ticks'])",
+            "stage3_hero_coding": "hero_coding",
+            "snowstorm": "snowstorm",
+            "synced": true
+          },
+          "keyword_names": [
+            "team",
+            "gate_bias",
+            "ot_gate_bias",
+            "sample",
+            "anti_leak_ticks",
+            "bridge_defense_ticks",
+            "stage3_hero_coding",
+            "snowstorm",
+            "synced"
+          ],
+          "lineno": 268
+        },
+        {
+          "func": "SyncedFirstLightBridge",
+          "keywords": {
+            "team": "seat",
+            "gate_bias": "float(task['gate_bias'])",
+            "ot_gate_bias": "task.get('ot_gate_bias')",
+            "sample": false,
+            "anti_leak_ticks": "int(task['anti_leak_ticks'])",
+            "bridge_defense_ticks": "int(task['bridge_defense_ticks'])",
+            "hero_coding": "off",
+            "enable_hero_abilities": false,
+            "synced": true
+          },
+          "keyword_names": [
+            "team",
+            "gate_bias",
+            "ot_gate_bias",
+            "sample",
+            "anti_leak_ticks",
+            "bridge_defense_ticks",
+            "hero_coding",
+            "enable_hero_abilities",
+            "synced"
+          ],
+          "lineno": 278
+        }
+      ],
+      "our_legacy_bridge_fallback": {
+        "func": "SyncedFirstLightBridge",
+        "keywords": {
+          "team": "seat",
+          "gate_bias": "float(task['gate_bias'])",
+          "ot_gate_bias": "task.get('ot_gate_bias')",
+          "sample": false,
+          "anti_leak_ticks": "int(task['anti_leak_ticks'])",
+          "bridge_defense_ticks": "int(task['bridge_defense_ticks'])",
+          "hero_coding": "off",
+          "enable_hero_abilities": false,
+          "synced": true
+        },
+        "keyword_names": [
+          "team",
+          "gate_bias",
+          "ot_gate_bias",
+          "sample",
+          "anti_leak_ticks",
+          "bridge_defense_ticks",
+          "hero_coding",
+          "enable_hero_abilities",
+          "synced"
+        ],
+        "lineno": 278
+      },
+      "our_legacy_bridge_enable_hero_abilities": false
+    },
+    "firstlight_bridge_v2": {
+      "source": "/Users/dhruveshgujar/Desktop/Slash_royale/hog26/firstlight_bridge_v2.py",
+      "stage3_hero_coding_default": "off",
+      "snowstorm_default": "off",
+      "synced_stage3_hero_coding_default": "off",
+      "synced_snowstorm_default": "off",
+      "inprocess_stage3_hero_coding_default": "off",
+      "inprocess_snowstorm_default": "off",
+      "mixin_defaults": {
+        "stage3_hero_coding": "off",
+        "snowstorm": "off",
+        "equipped_evo": "hc.HOG26_HERO_IG_EVOLVED",
+        "equipped_hero": "hc.HOG26_HERO_IG_HEROES"
+      },
+      "init_defaults": {
+        "stage3_hero_coding": "off",
+        "snowstorm": "off",
+        "equipped_evo": "hc.HOG26_HERO_IG_EVOLVED",
+        "equipped_hero": "hc.HOG26_HERO_IG_HEROES"
+      },
+      "parent_kwargs_forced": {
+        "hero_coding": [
+          "off"
+        ],
+        "enable_hero_abilities": [
+          false
+        ]
+      }
+    },
+    "firstlight_bridge": {
+      "source": "/Users/dhruveshgujar/Desktop/Slash_royale/hog26/firstlight_bridge.py",
+      "init_defaults": {
+        "team": null,
+        "device": "cpu",
+        "gate_bias": null,
+        "ot_gate_bias": null,
+        "sample": null,
+        "enable_hero_abilities": false,
+        "anti_leak_ticks": 40,
+        "bridge_defense_ticks": "BRIDGE_DEFENSE_COOLDOWN_TICKS",
+        "counter_efficiency": false,
+        "commit_sync": false,
+        "hero_coding": false,
+        "equipped_evo": null
+      },
+      "hero_coding_default": false,
+      "hero_coding_default_normalized": "off",
+      "enable_hero_abilities_default": false
+    }
+  },
+  "engine_ability_crosscheck": {
+    "engine_ability_count": 26,
+    "engine_ability_names": [
+      "ArcherQueen",
+      "Balloon",
+      "BarbLog",
+      "Berserker",
+      "BossBandit",
+      "Bowler",
+      "DarkPrince",
+      "ElectroWizard",
+      "EliteArcher",
+      "Giant",
+      "Goblins",
+      "Goblinstein",
+      "GoldenKnight",
+      "IceGolemite",
+      "IceWizard",
+      "Knight",
+      "LittlePrince",
+      "MegaMinion",
+      "MightyMiner",
+      "MiniPekka",
+      "Monk",
+      "Musketeer",
+      "SkeletonKing",
+      "Tombstone",
+      "Valkyrie",
+      "Wizard"
+    ],
+    "spec_count": 25,
+    "unsupported_count": 1,
+    "unsupported_with_reason": [
+      "GoldenKnight"
+    ],
+    "unsupported_reasons": {
+      "GoldenKnight": "held_until_dashing activation condition not representable by current spec fields"
+    },
+    "missing_from_specs_and_unsupported": [],
+    "unknown_not_in_engine": [],
+    "overlap_spec_and_unsupported": [],
+    "unsupported_missing_reason": [],
+    "field_mismatches": [],
+    "ok": true
+  },
+  "blocking_ability_cards": {
+    "spec": [
+      "IceWizard",
+      "BarbLog",
+      "ElectroWizard",
+      "Knight",
+      "MiniPekka",
+      "Tombstone",
+      "Bowler",
+      "Valkyrie",
+      "Balloon",
+      "DarkPrince",
+      "Wizard",
+      "Musketeer",
+      "MegaMinion",
+      "Giant",
+      "Goblins",
+      "ArcherQueen",
+      "EliteArcher",
+      "MightyMiner",
+      "IceGolemite",
+      "Berserker",
+      "LittlePrince",
+      "SkeletonKing",
+      "Monk",
+      "BossBandit",
+      "Goblinstein"
+    ],
+    "unsupported": [
+      "GoldenKnight"
+    ],
+    "missing": []
+  },
+  "observed_hero_cards": [
+    {
+      "card": "IceWizard",
+      "games": 107,
+      "forms": [
+        "IceWizardHero",
+        "IceWizardHeroFloatingCube",
+        "IceWizardHero_IceCube"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "IceWizardHero_ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "BarbLog",
+      "games": 46,
+      "forms": [
+        "BarbLogBarbarianHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "BarbLogHeroAbility",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "ElectroWizard",
+      "games": 45,
+      "forms": [
+        "ElectroWizardHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "ElectroWizardHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Knight",
+      "games": 44,
+      "forms": [
+        "KnightHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "Knight_hero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "MiniPekka",
+      "games": 37,
+      "forms": [
+        "MiniPekkaHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "MiniPekkHeroAbility",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Tombstone",
+      "games": 34,
+      "forms": [
+        "TombstoneHero",
+        "TombstoneHeroSkeleton",
+        "TombstoneHero_Monster_Passive",
+        "TombstoneHero_broken_visual_dummy",
+        "TombstoneHero_visual_dummy",
+        "TombstoneHero_Monster_Active"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "Tombstone_hero_Ability",
+      "elixir_cost": 5.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Bowler",
+      "games": 30,
+      "forms": [
+        "BowlerHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "BowlerHeroAbility",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Valkyrie",
+      "games": 29,
+      "forms": [
+        "ValkyrieHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "ValkyrieHero_Ability",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Balloon",
+      "games": 28,
+      "forms": [
+        "BalloonHero",
+        "BalloonHero_Bomb"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "BalloonHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "DarkPrince",
+      "games": 25,
+      "forms": [
+        "DarkPrinceHero",
+        "DarkPrinceHero_Mount",
+        "DarkPrinceHero_Walking"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "DarkPrinceHero_Ability",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Wizard",
+      "games": 22,
+      "forms": [
+        "WizardHero",
+        "WizardHero_air"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "WizardHeroAbility",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Musketeer",
+      "games": 17,
+      "forms": [
+        "MusketeerHero",
+        "Musketeer_hero_DummyBuilding"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "Musketeer_hero_Ability",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "MegaMinion",
+      "games": 16,
+      "forms": [
+        "MegaMinionHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "MegaMinion_Teleport_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Giant",
+      "games": 15,
+      "forms": [
+        "GiantHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "GiantHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Goblins",
+      "games": 12,
+      "forms": [
+        "GoblinHero",
+        "GoblinHero_Flag_Building"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "GoblinHero_Ability",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "ArcherQueen",
+      "games": 9,
+      "forms": [],
+      "sources": [
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "ArcherQueenRapid",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "EliteArcher",
+      "games": 8,
+      "forms": [
+        "EliteArcherHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "EliteArcherHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "MightyMiner",
+      "games": 8,
+      "forms": [],
+      "sources": [
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "MightyMinerLaneSwitch",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "IceGolemite",
+      "games": 7,
+      "forms": [
+        "IceGolemiteHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "IceGolemiteHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Berserker",
+      "games": 6,
+      "forms": [
+        "BerserkerHero"
+      ],
+      "sources": [
+        "hero_form",
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "BerserkerHeroAbility",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "LittlePrince",
+      "games": 6,
+      "forms": [],
+      "sources": [
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "ChampGuardianAbility",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "SkeletonKing",
+      "games": 6,
+      "forms": [],
+      "sources": [
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "SkeletonKing",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "GoldenKnight",
+      "games": 5,
+      "forms": [],
+      "sources": [
+        "opponent_deck_card"
+      ],
+      "status": "unsupported",
+      "ability_id": null,
+      "elixir_cost": null,
+      "unsupported_reason": "held_until_dashing activation condition not representable by current spec fields"
+    },
+    {
+      "card": "Monk",
+      "games": 4,
+      "forms": [],
+      "sources": [
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "Deflect",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "BossBandit",
+      "games": 3,
+      "forms": [],
+      "sources": [
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "BossBandit_ability",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "card": "Goblinstein",
+      "games": 2,
+      "forms": [],
+      "sources": [
+        "opponent_deck_card"
+      ],
+      "status": "spec",
+      "ability_id": "goblinstein_ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    }
+  ],
+  "hero_form_to_card": [
+    {
+      "form": "IceWizardHero",
+      "games": 27,
+      "base_hero_form": "IceWizardHero",
+      "card": "IceWizard",
+      "normalized_card": "IceWizard",
+      "status": "spec",
+      "ability_id": "IceWizardHero_ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "IceWizardHeroFloatingCube",
+      "games": 27,
+      "base_hero_form": "IceWizardHero",
+      "card": "IceWizard",
+      "normalized_card": "IceWizard",
+      "status": "spec",
+      "ability_id": "IceWizardHero_ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "IceWizardHero_IceCube",
+      "games": 23,
+      "base_hero_form": "IceWizardHero",
+      "card": "IceWizard",
+      "normalized_card": "IceWizard",
+      "status": "spec",
+      "ability_id": "IceWizardHero_ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "ElectroWizardHero",
+      "games": 20,
+      "base_hero_form": "ElectroWizardHero",
+      "card": "ElectroWizard",
+      "normalized_card": "ElectroWizard",
+      "status": "spec",
+      "ability_id": "ElectroWizardHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "MiniPekkaHero",
+      "games": 16,
+      "base_hero_form": "MiniPekkaHero",
+      "card": "MiniPekka",
+      "normalized_card": "MiniPekka",
+      "status": "spec",
+      "ability_id": "MiniPekkHeroAbility",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "ValkyrieHero",
+      "games": 14,
+      "base_hero_form": "ValkyrieHero",
+      "card": "Valkyrie",
+      "normalized_card": "Valkyrie",
+      "status": "spec",
+      "ability_id": "ValkyrieHero_Ability",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "BowlerHero",
+      "games": 11,
+      "base_hero_form": "BowlerHero",
+      "card": "Bowler",
+      "normalized_card": "Bowler",
+      "status": "spec",
+      "ability_id": "BowlerHeroAbility",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "KnightHero",
+      "games": 11,
+      "base_hero_form": "KnightHero",
+      "card": "Knight",
+      "normalized_card": "Knight",
+      "status": "spec",
+      "ability_id": "Knight_hero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "BalloonHero",
+      "games": 9,
+      "base_hero_form": "BalloonHero",
+      "card": "Balloon",
+      "normalized_card": "Balloon",
+      "status": "spec",
+      "ability_id": "BalloonHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "BalloonHero_Bomb",
+      "games": 9,
+      "base_hero_form": "BalloonHero",
+      "card": "Balloon",
+      "normalized_card": "Balloon",
+      "status": "spec",
+      "ability_id": "BalloonHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "MegaMinionHero",
+      "games": 8,
+      "base_hero_form": "MegaMinionHero",
+      "card": "MegaMinion",
+      "normalized_card": "MegaMinion",
+      "status": "spec",
+      "ability_id": "MegaMinion_Teleport_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "DarkPrinceHero",
+      "games": 6,
+      "base_hero_form": "DarkPrinceHero",
+      "card": "DarkPrince",
+      "normalized_card": "DarkPrince",
+      "status": "spec",
+      "ability_id": "DarkPrinceHero_Ability",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "TombstoneHero",
+      "games": 5,
+      "base_hero_form": "TombstoneHero",
+      "card": "Tombstone",
+      "normalized_card": "Tombstone",
+      "status": "spec",
+      "ability_id": "Tombstone_hero_Ability",
+      "elixir_cost": 5.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "TombstoneHeroSkeleton",
+      "games": 5,
+      "base_hero_form": "TombstoneHero",
+      "card": "Tombstone",
+      "normalized_card": "Tombstone",
+      "status": "spec",
+      "ability_id": "Tombstone_hero_Ability",
+      "elixir_cost": 5.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "TombstoneHero_Monster_Passive",
+      "games": 5,
+      "base_hero_form": "TombstoneHero",
+      "card": "Tombstone",
+      "normalized_card": "Tombstone",
+      "status": "spec",
+      "ability_id": "Tombstone_hero_Ability",
+      "elixir_cost": 5.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "TombstoneHero_broken_visual_dummy",
+      "games": 5,
+      "base_hero_form": "TombstoneHero",
+      "card": "Tombstone",
+      "normalized_card": "Tombstone",
+      "status": "spec",
+      "ability_id": "Tombstone_hero_Ability",
+      "elixir_cost": 5.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "TombstoneHero_visual_dummy",
+      "games": 5,
+      "base_hero_form": "TombstoneHero",
+      "card": "Tombstone",
+      "normalized_card": "Tombstone",
+      "status": "spec",
+      "ability_id": "Tombstone_hero_Ability",
+      "elixir_cost": 5.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "WizardHero",
+      "games": 5,
+      "base_hero_form": "WizardHero",
+      "card": "Wizard",
+      "normalized_card": "Wizard",
+      "status": "spec",
+      "ability_id": "WizardHeroAbility",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "DarkPrinceHero_Mount",
+      "games": 4,
+      "base_hero_form": "DarkPrinceHero",
+      "card": "DarkPrince",
+      "normalized_card": "DarkPrince",
+      "status": "spec",
+      "ability_id": "DarkPrinceHero_Ability",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "DarkPrinceHero_Walking",
+      "games": 4,
+      "base_hero_form": "DarkPrinceHero",
+      "card": "DarkPrince",
+      "normalized_card": "DarkPrince",
+      "status": "spec",
+      "ability_id": "DarkPrinceHero_Ability",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "GiantHero",
+      "games": 4,
+      "base_hero_form": "GiantHero",
+      "card": "Giant",
+      "normalized_card": "Giant",
+      "status": "spec",
+      "ability_id": "GiantHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "MusketeerHero",
+      "games": 4,
+      "base_hero_form": "MusketeerHero",
+      "card": "Musketeer",
+      "normalized_card": "Musketeer",
+      "status": "spec",
+      "ability_id": "Musketeer_hero_Ability",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "WizardHero_air",
+      "games": 4,
+      "base_hero_form": "WizardHero",
+      "card": "Wizard",
+      "normalized_card": "Wizard",
+      "status": "spec",
+      "ability_id": "WizardHeroAbility",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "BarbLogBarbarianHero",
+      "games": 3,
+      "base_hero_form": "BarbLogBarbarianHero",
+      "card": "BarbLog",
+      "normalized_card": "BarbLog",
+      "status": "spec",
+      "ability_id": "BarbLogHeroAbility",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "GoblinHero",
+      "games": 3,
+      "base_hero_form": "GoblinHero",
+      "card": "Goblins",
+      "normalized_card": "Goblins",
+      "status": "spec",
+      "ability_id": "GoblinHero_Ability",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "GoblinHero_Flag_Building",
+      "games": 3,
+      "base_hero_form": "GoblinHero",
+      "card": "Goblins",
+      "normalized_card": "Goblins",
+      "status": "spec",
+      "ability_id": "GoblinHero_Ability",
+      "elixir_cost": 1.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "Musketeer_hero_DummyBuilding",
+      "games": 3,
+      "base_hero_form": "MusketeerHero",
+      "card": "Musketeer",
+      "normalized_card": "Musketeer",
+      "status": "spec",
+      "ability_id": "Musketeer_hero_Ability",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "EliteArcherHero",
+      "games": 2,
+      "base_hero_form": "EliteArcherHero",
+      "card": "EliteArcher",
+      "normalized_card": "EliteArcher",
+      "status": "spec",
+      "ability_id": "EliteArcherHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "BerserkerHero",
+      "games": 1,
+      "base_hero_form": "BerserkerHero",
+      "card": "Berserker",
+      "normalized_card": "Berserker",
+      "status": "spec",
+      "ability_id": "BerserkerHeroAbility",
+      "elixir_cost": 3.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "IceGolemiteHero",
+      "games": 1,
+      "base_hero_form": "IceGolemiteHero",
+      "card": "IceGolemite",
+      "normalized_card": "IceGolemite",
+      "status": "spec",
+      "ability_id": "IceGolemiteHero_Ability",
+      "elixir_cost": 2.0,
+      "unsupported_reason": null
+    },
+    {
+      "form": "TombstoneHero_Monster_Active",
+      "games": 1,
+      "base_hero_form": "TombstoneHero",
+      "card": "Tombstone",
+      "normalized_card": "Tombstone",
+      "status": "spec",
+      "ability_id": "Tombstone_hero_Ability",
+      "elixir_cost": 5.0,
+      "unsupported_reason": null
+    }
+  ],
+  "cards": [
+    {
+      "card": "BarbLog",
+      "games": 43,
+      "occurrences": 43,
+      "resolution": "native",
+      "target": "BarbLog",
+      "alias_table_entry": null,
+      "name": "BarbLog",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Arrows",
+      "games": 42,
+      "occurrences": 42,
+      "resolution": "native",
+      "target": "Arrows",
+      "alias_table_entry": null,
+      "name": "Arrows",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Skeletons",
+      "games": 37,
+      "occurrences": 37,
+      "resolution": "native",
+      "target": "Skeletons",
+      "alias_table_entry": null,
+      "name": "Skeletons",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Knight",
+      "games": 33,
+      "occurrences": 33,
+      "resolution": "native",
+      "target": "Knight",
+      "alias_table_entry": null,
+      "name": "Knight",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Zap",
+      "games": 31,
+      "occurrences": 31,
+      "resolution": "native",
+      "target": "Zap",
+      "alias_table_entry": null,
+      "name": "Zap",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "IceWizard",
+      "games": 30,
+      "occurrences": 30,
+      "resolution": "native",
+      "target": "IceWizard",
+      "alias_table_entry": null,
+      "name": "IceWizard",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Log",
+      "games": 30,
+      "occurrences": 30,
+      "resolution": "native",
+      "target": "Log",
+      "alias_table_entry": null,
+      "name": "Log",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Tornado",
+      "games": 29,
+      "occurrences": 29,
+      "resolution": "native",
+      "target": "Tornado",
+      "alias_table_entry": null,
+      "name": "Tornado",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Fireball",
+      "games": 27,
+      "occurrences": 27,
+      "resolution": "native",
+      "target": "Fireball",
+      "alias_table_entry": null,
+      "name": "Fireball",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Poison",
+      "games": 26,
+      "occurrences": 26,
+      "resolution": "native",
+      "target": "Poison",
+      "alias_table_entry": null,
+      "name": "Poison",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "ElectroWizard",
+      "games": 25,
+      "occurrences": 25,
+      "resolution": "native",
+      "target": "ElectroWizard",
+      "alias_table_entry": null,
+      "name": "ElectroWizard",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "FirespiritHut",
+      "games": 24,
+      "occurrences": 24,
+      "resolution": "native",
+      "target": "FirespiritHut",
+      "alias_table_entry": null,
+      "name": "FirespiritHut",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "ElectroSpirit",
+      "games": 23,
+      "occurrences": 23,
+      "resolution": "native",
+      "target": "ElectroSpirit",
+      "alias_table_entry": null,
+      "name": "ElectroSpirit",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "AngryBarbarians",
+      "games": 22,
+      "occurrences": 22,
+      "resolution": "native",
+      "target": "AngryBarbarians",
+      "alias_table_entry": null,
+      "name": "AngryBarbarians",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Lightning",
+      "games": 22,
+      "occurrences": 22,
+      "resolution": "native",
+      "target": "Lightning",
+      "alias_table_entry": null,
+      "name": "Lightning",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "RageBarbarian",
+      "games": 22,
+      "occurrences": 22,
+      "resolution": "native",
+      "target": "RageBarbarian",
+      "alias_table_entry": null,
+      "name": "RageBarbarian",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "BattleRam",
+      "games": 21,
+      "occurrences": 21,
+      "resolution": "native",
+      "target": "BattleRam",
+      "alias_table_entry": null,
+      "name": "BattleRam",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Heal",
+      "games": 21,
+      "occurrences": 21,
+      "resolution": "native",
+      "target": "Heal",
+      "alias_table_entry": null,
+      "name": "Heal",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "HogRider",
+      "games": 21,
+      "occurrences": 21,
+      "resolution": "native",
+      "target": "HogRider",
+      "alias_table_entry": null,
+      "name": "HogRider",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "MiniPekka",
+      "games": 21,
+      "occurrences": 21,
+      "resolution": "native",
+      "target": "MiniPekka",
+      "alias_table_entry": null,
+      "name": "MiniPekka",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "MiniSparkys",
+      "games": 21,
+      "occurrences": 21,
+      "resolution": "native",
+      "target": "MiniSparkys",
+      "alias_table_entry": null,
+      "name": "MiniSparkys",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Cannon",
+      "games": 20,
+      "occurrences": 20,
+      "resolution": "native",
+      "target": "Cannon",
+      "alias_table_entry": null,
+      "name": "Cannon",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GiantSkeleton",
+      "games": 20,
+      "occurrences": 20,
+      "resolution": "native",
+      "target": "GiantSkeleton",
+      "alias_table_entry": null,
+      "name": "GiantSkeleton",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Bowler",
+      "games": 19,
+      "occurrences": 19,
+      "resolution": "native",
+      "target": "Bowler",
+      "alias_table_entry": null,
+      "name": "Bowler",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "SkeletonBalloon",
+      "games": 19,
+      "occurrences": 19,
+      "resolution": "native",
+      "target": "SkeletonBalloon",
+      "alias_table_entry": null,
+      "name": "SkeletonBalloon",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Assassin",
+      "games": 18,
+      "occurrences": 18,
+      "resolution": "native",
+      "target": "Assassin",
+      "alias_table_entry": null,
+      "name": "Assassin",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "WitchMother",
+      "games": 18,
+      "occurrences": 18,
+      "resolution": "native",
+      "target": "WitchMother",
+      "alias_table_entry": null,
+      "name": "WitchMother",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "BabyDragon",
+      "games": 17,
+      "occurrences": 17,
+      "resolution": "native",
+      "target": "BabyDragon",
+      "alias_table_entry": null,
+      "name": "BabyDragon",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Firecracker",
+      "games": 17,
+      "occurrences": 17,
+      "resolution": "native",
+      "target": "Firecracker",
+      "alias_table_entry": null,
+      "name": "Firecracker",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GoblinGang",
+      "games": 17,
+      "occurrences": 17,
+      "resolution": "native",
+      "target": "GoblinGang",
+      "alias_table_entry": null,
+      "name": "GoblinGang",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Golem",
+      "games": 17,
+      "occurrences": 17,
+      "resolution": "native",
+      "target": "Golem",
+      "alias_table_entry": null,
+      "name": "Golem",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "MegaKnight",
+      "games": 17,
+      "occurrences": 17,
+      "resolution": "native",
+      "target": "MegaKnight",
+      "alias_table_entry": null,
+      "name": "MegaKnight",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GoblinHut",
+      "games": 16,
+      "occurrences": 16,
+      "resolution": "native",
+      "target": "GoblinHut",
+      "alias_table_entry": null,
+      "name": "GoblinHut",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Ronin",
+      "games": 16,
+      "occurrences": 16,
+      "resolution": "native",
+      "target": "Ronin",
+      "alias_table_entry": null,
+      "name": "Ronin",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Tesla",
+      "games": 15,
+      "occurrences": 15,
+      "resolution": "native",
+      "target": "Tesla",
+      "alias_table_entry": null,
+      "name": "Tesla",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Valkyrie",
+      "games": 15,
+      "occurrences": 15,
+      "resolution": "native",
+      "target": "Valkyrie",
+      "alias_table_entry": null,
+      "name": "Valkyrie",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Graveyard",
+      "games": 14,
+      "occurrences": 14,
+      "resolution": "native",
+      "target": "Graveyard",
+      "alias_table_entry": null,
+      "name": "Graveyard",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Witch",
+      "games": 14,
+      "occurrences": 14,
+      "resolution": "native",
+      "target": "Witch",
+      "alias_table_entry": null,
+      "name": "Witch",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "ElectroDragon",
+      "games": 13,
+      "occurrences": 13,
+      "resolution": "native",
+      "target": "ElectroDragon",
+      "alias_table_entry": null,
+      "name": "ElectroDragon",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "IceSpirits",
+      "games": 13,
+      "occurrences": 13,
+      "resolution": "native",
+      "target": "IceSpirits",
+      "alias_table_entry": null,
+      "name": "IceSpirits",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "SkeletonWarriors",
+      "games": 13,
+      "occurrences": 13,
+      "resolution": "native",
+      "target": "SkeletonWarriors",
+      "alias_table_entry": null,
+      "name": "SkeletonWarriors",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Snowball",
+      "games": 13,
+      "occurrences": 13,
+      "resolution": "native",
+      "target": "Snowball",
+      "alias_table_entry": null,
+      "name": "Snowball",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Wizard",
+      "games": 13,
+      "occurrences": 13,
+      "resolution": "native",
+      "target": "Wizard",
+      "alias_table_entry": null,
+      "name": "Wizard",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Vines",
+      "games": 12,
+      "occurrences": 12,
+      "resolution": "native",
+      "target": "Vines",
+      "alias_table_entry": null,
+      "name": "Vines",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "DarkMagic",
+      "games": 11,
+      "occurrences": 11,
+      "resolution": "native",
+      "target": "DarkMagic",
+      "alias_table_entry": null,
+      "name": "DarkMagic",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "DarkPrince",
+      "games": 11,
+      "occurrences": 11,
+      "resolution": "native",
+      "target": "DarkPrince",
+      "alias_table_entry": null,
+      "name": "DarkPrince",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Giant",
+      "games": 11,
+      "occurrences": 11,
+      "resolution": "native",
+      "target": "Giant",
+      "alias_table_entry": null,
+      "name": "Giant",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "MovingCannon",
+      "games": 11,
+      "occurrences": 11,
+      "resolution": "native",
+      "target": "MovingCannon",
+      "alias_table_entry": null,
+      "name": "MovingCannon",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Rascals",
+      "games": 11,
+      "occurrences": 11,
+      "resolution": "native",
+      "target": "Rascals",
+      "alias_table_entry": null,
+      "name": "Rascals",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "RoyalHogs",
+      "games": 11,
+      "occurrences": 11,
+      "resolution": "native",
+      "target": "RoyalHogs",
+      "alias_table_entry": null,
+      "name": "RoyalHogs",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "ZapMachine",
+      "games": 11,
+      "occurrences": 11,
+      "resolution": "native",
+      "target": "ZapMachine",
+      "alias_table_entry": null,
+      "name": "ZapMachine",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Balloon",
+      "games": 10,
+      "occurrences": 10,
+      "resolution": "native",
+      "target": "Balloon",
+      "alias_table_entry": null,
+      "name": "Balloon",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "DarkWitch",
+      "games": 10,
+      "occurrences": 10,
+      "resolution": "native",
+      "target": "DarkWitch",
+      "alias_table_entry": null,
+      "name": "DarkWitch",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Musketeer",
+      "games": 10,
+      "occurrences": 10,
+      "resolution": "native",
+      "target": "Musketeer",
+      "alias_table_entry": null,
+      "name": "Musketeer",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Phoenix",
+      "games": 10,
+      "occurrences": 10,
+      "resolution": "native",
+      "target": "Phoenix",
+      "alias_table_entry": null,
+      "name": "Phoenix",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "ArcherQueen",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native",
+      "target": "ArcherQueen",
+      "alias_table_entry": null,
+      "name": "ArcherQueen",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Earthquake",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native",
+      "target": "Earthquake",
+      "alias_table_entry": null,
+      "name": "Earthquake",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Mortar",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native",
+      "target": "Mortar",
+      "alias_table_entry": null,
+      "name": "Mortar",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Pekka",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native",
+      "target": "Pekka",
+      "alias_table_entry": null,
+      "name": "Pekka",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Princess",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native",
+      "target": "Princess",
+      "alias_table_entry": null,
+      "name": "Princess",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Rage",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native",
+      "target": "Rage",
+      "alias_table_entry": null,
+      "name": "Rage",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Rocket",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native",
+      "target": "Rocket",
+      "alias_table_entry": null,
+      "name": "Rocket",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "RoyalRecruits",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native",
+      "target": "RoyalRecruits",
+      "alias_table_entry": null,
+      "name": "RoyalRecruits",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "SkeletonArmy",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native",
+      "target": "SkeletonArmy",
+      "alias_table_entry": null,
+      "name": "SkeletonArmy",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Archer",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "Archer",
+      "alias_table_entry": null,
+      "name": "Archer",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Bats",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "Bats",
+      "alias_table_entry": null,
+      "name": "Bats",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "BlowdartGoblin",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "BlowdartGoblin",
+      "alias_table_entry": null,
+      "name": "BlowdartGoblin",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "BombTower",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "BombTower",
+      "alias_table_entry": null,
+      "name": "BombTower",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "ElixirGolem",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "ElixirGolem",
+      "alias_table_entry": null,
+      "name": "ElixirGolem",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Freeze",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "Freeze",
+      "alias_table_entry": null,
+      "name": "Freeze",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "MegaMinion",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "MegaMinion",
+      "alias_table_entry": null,
+      "name": "MegaMinion",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "MightyMiner",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "MightyMiner",
+      "alias_table_entry": null,
+      "name": "MightyMiner",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "SuspiciousBush",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "SuspiciousBush",
+      "alias_table_entry": null,
+      "name": "SuspiciousBush",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Tombstone",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native",
+      "target": "Tombstone",
+      "alias_table_entry": null,
+      "name": "Tombstone",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Bomber",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native",
+      "target": "Bomber",
+      "alias_table_entry": null,
+      "name": "Bomber",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "ElectroGiant",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native",
+      "target": "ElectroGiant",
+      "alias_table_entry": null,
+      "name": "ElectroGiant",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Elixir Collector",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native",
+      "target": "ElixirCollector",
+      "alias_table_entry": null,
+      "name": "Elixir Collector",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Ghost",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native",
+      "target": "Ghost",
+      "alias_table_entry": null,
+      "name": "Ghost",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "InfernoTower",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native",
+      "target": "InfernoTower",
+      "alias_table_entry": null,
+      "name": "InfernoTower",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Minions",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native",
+      "target": "Minions",
+      "alias_table_entry": null,
+      "name": "Minions",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Mirror",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native",
+      "target": "Mirror",
+      "alias_table_entry": null,
+      "name": "Mirror",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Wallbreakers",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native",
+      "target": "Wallbreakers",
+      "alias_table_entry": null,
+      "name": "Wallbreakers",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "AxeMan",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "AxeMan",
+      "alias_table_entry": null,
+      "name": "AxeMan",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Barbarians",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "Barbarians",
+      "alias_table_entry": null,
+      "name": "Barbarians",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "DartBarrell",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "DartBarrell",
+      "alias_table_entry": null,
+      "name": "DartBarrell",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "EliteArcher",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "EliteArcher",
+      "alias_table_entry": null,
+      "name": "EliteArcher",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "FireSpirits",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "FireSpirits",
+      "alias_table_entry": null,
+      "name": "FireSpirits",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GoblinBarrel",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "GoblinBarrel",
+      "alias_table_entry": null,
+      "name": "GoblinBarrel",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GoblinDemolisher",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "GoblinDemolisher",
+      "alias_table_entry": null,
+      "name": "GoblinDemolisher",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Goblins",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "Goblins",
+      "alias_table_entry": null,
+      "name": "Goblins",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "IceGolemite",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "IceGolemite",
+      "alias_table_entry": null,
+      "name": "IceGolemite",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "LavaHound",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "LavaHound",
+      "alias_table_entry": null,
+      "name": "LavaHound",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "LittlePrince",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "LittlePrince",
+      "alias_table_entry": null,
+      "name": "LittlePrince",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "MinionGiant",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "alias",
+      "target": "LavaHound",
+      "alias_table": "CARD_ALIASES",
+      "alias_source": "MinionGiant",
+      "name": "MinionGiant",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "CARD_ALIASES",
+      "resolution_explicit": true,
+      "alias_used": true,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "CARD_ALIASES",
+        "target": "LavaHound"
+      },
+      "visual_dummy": false
+    },
+    {
+      "card": "RoyalDelivery",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "RoyalDelivery",
+      "alias_table_entry": null,
+      "name": "RoyalDelivery",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "SkeletonKing",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native",
+      "target": "SkeletonKing",
+      "alias_table_entry": null,
+      "name": "SkeletonKing",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Berserker",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native",
+      "target": "Berserker",
+      "alias_table_entry": null,
+      "name": "Berserker",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GoblinDrill",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native",
+      "target": "GoblinDrill",
+      "alias_table_entry": null,
+      "name": "GoblinDrill",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GoldenKnight",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native",
+      "target": "GoldenKnight",
+      "alias_table_entry": null,
+      "name": "GoldenKnight",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "InfernoDragon",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native",
+      "target": "InfernoDragon",
+      "alias_table_entry": null,
+      "name": "InfernoDragon",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Prince",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native",
+      "target": "Prince",
+      "alias_table_entry": null,
+      "name": "Prince",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "SkeletonDragons",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native",
+      "target": "SkeletonDragons",
+      "alias_table_entry": null,
+      "name": "SkeletonDragons",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Xbow",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native",
+      "target": "Xbow",
+      "alias_table_entry": null,
+      "name": "Xbow",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GoblinCage",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native",
+      "target": "GoblinCage",
+      "alias_table_entry": null,
+      "name": "GoblinCage",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Miner",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native",
+      "target": "Miner",
+      "alias_table_entry": null,
+      "name": "Miner",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "MinionHorde",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native",
+      "target": "MinionHorde",
+      "alias_table_entry": null,
+      "name": "MinionHorde",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Monk",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native",
+      "target": "Monk",
+      "alias_table_entry": null,
+      "name": "Monk",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "RamRider",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native",
+      "target": "RamRider",
+      "alias_table_entry": null,
+      "name": "RamRider",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "ThreeMusketeers",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native",
+      "target": "ThreeMusketeers",
+      "alias_table_entry": null,
+      "name": "ThreeMusketeers",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "BossBandit",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native",
+      "target": "BossBandit",
+      "alias_table_entry": null,
+      "name": "BossBandit",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GoblinCurse",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native",
+      "target": "GoblinCurse",
+      "alias_table_entry": null,
+      "name": "GoblinCurse",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GoblinGiant",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native",
+      "target": "GoblinGiant",
+      "alias_table_entry": null,
+      "name": "GoblinGiant",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "MergeMaiden",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native",
+      "target": "MergeMaiden",
+      "alias_table_entry": null,
+      "name": "MergeMaiden",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "BarbarianHut",
+      "games": 2,
+      "occurrences": 2,
+      "resolution": "native",
+      "target": "BarbarianHut",
+      "alias_table_entry": null,
+      "name": "BarbarianHut",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "BattleHealer",
+      "games": 2,
+      "occurrences": 2,
+      "resolution": "native",
+      "target": "BattleHealer",
+      "alias_table_entry": null,
+      "name": "BattleHealer",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Clone",
+      "games": 2,
+      "occurrences": 2,
+      "resolution": "native",
+      "target": "Clone",
+      "alias_table_entry": null,
+      "name": "Clone",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "GiantBuffer",
+      "games": 2,
+      "occurrences": 2,
+      "resolution": "native",
+      "target": "GiantBuffer",
+      "alias_table_entry": null,
+      "name": "GiantBuffer",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Goblinstein",
+      "games": 2,
+      "occurrences": 2,
+      "resolution": "native",
+      "target": "Goblinstein",
+      "alias_table_entry": null,
+      "name": "Goblinstein",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Fisherman",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native",
+      "target": "Fisherman",
+      "alias_table_entry": null,
+      "name": "Fisherman",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "Hunter",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native",
+      "target": "Hunter",
+      "alias_table_entry": null,
+      "name": "Hunter",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "RoyalGiant",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native",
+      "target": "RoyalGiant",
+      "alias_table_entry": null,
+      "name": "RoyalGiant",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "card": "SpearGoblins",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native",
+      "target": "SpearGoblins",
+      "alias_table_entry": null,
+      "name": "SpearGoblins",
+      "engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    }
+  ],
+  "hero_forms": [
+    {
+      "form": "IceWizardHero",
+      "kind": "hero",
+      "games": 27,
+      "occurrences": 27,
+      "resolution": "variant_stem",
+      "target": "IceWizard",
+      "alias_table_entry": null,
+      "name": "IceWizardHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "_variant_stems",
+      "resolution_explicit": true,
+      "alias_used": true,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "IceWizardHeroFloatingCube",
+      "kind": "hero",
+      "games": 27,
+      "occurrences": 27,
+      "resolution": "alias",
+      "target": "IceWizard",
+      "alias_table": "FORM_ALIASES",
+      "name": "IceWizardHeroFloatingCube",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "FORM_ALIASES",
+      "resolution_explicit": true,
+      "alias_used": true,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "IceWizard"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "IceWizardHero_IceCube",
+      "kind": "hero",
+      "games": 23,
+      "occurrences": 23,
+      "resolution": "alias",
+      "target": "Cannon",
+      "alias_table": "FORM_ALIASES",
+      "name": "IceWizardHero_IceCube",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "FORM_ALIASES",
+      "resolution_explicit": true,
+      "alias_used": true,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "Cannon"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "ElectroWizardHero",
+      "kind": "hero",
+      "games": 20,
+      "occurrences": 20,
+      "resolution": "alias",
+      "target": "ElectroWizard",
+      "alias_table": "FORM_ALIASES",
+      "name": "ElectroWizardHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "FORM_ALIASES",
+      "resolution_explicit": true,
+      "alias_used": true,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "ElectroWizard"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "MiniPekkaHero",
+      "kind": "hero",
+      "games": 16,
+      "occurrences": 16,
+      "resolution": "native_exact",
+      "target": "MiniPekkaHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "MiniPekkaHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "ValkyrieHero",
+      "kind": "hero",
+      "games": 14,
+      "occurrences": 14,
+      "resolution": "native_exact",
+      "target": "ValkyrieHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "ValkyrieHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "BowlerHero",
+      "kind": "hero",
+      "games": 11,
+      "occurrences": 11,
+      "resolution": "native_exact",
+      "target": "BowlerHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "BowlerHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "KnightHero",
+      "kind": "hero",
+      "games": 11,
+      "occurrences": 11,
+      "resolution": "native_exact",
+      "target": "KnightHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "KnightHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "BalloonHero",
+      "kind": "hero",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native_exact",
+      "target": "BalloonHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "BalloonHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "BalloonHero_Bomb",
+      "kind": "hero",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native_exact",
+      "target": "BalloonHero_Bomb",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "BalloonHero_Bomb",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "MegaMinionHero",
+      "kind": "hero",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native_exact",
+      "target": "MegaMinionHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "MegaMinionHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "DarkPrinceHero",
+      "kind": "hero",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native_exact",
+      "target": "DarkPrinceHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "DarkPrinceHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "TombstoneHero",
+      "kind": "hero",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "TombstoneHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "TombstoneHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "TombstoneHeroSkeleton",
+      "kind": "hero",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "TombstoneHeroSkeleton",
+      "alias_table_entry": "Skeleton",
+      "entity_card_alias_entry": null,
+      "name": "TombstoneHeroSkeleton",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "Skeleton"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "TombstoneHero_Monster_Passive",
+      "kind": "hero",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "TombstoneHero_Monster_Passive",
+      "alias_table_entry": "Tombstone",
+      "entity_card_alias_entry": null,
+      "name": "TombstoneHero_Monster_Passive",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "Tombstone"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "TombstoneHero_broken_visual_dummy",
+      "kind": "hero",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "TombstoneHero_broken_visual_dummy",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "TombstoneHero_broken_visual_dummy",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": false,
+        "in_names_live": false,
+        "present": false
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": true
+    },
+    {
+      "form": "TombstoneHero_visual_dummy",
+      "kind": "hero",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "TombstoneHero_visual_dummy",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "TombstoneHero_visual_dummy",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": false,
+        "in_names_live": false,
+        "present": false
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": true
+    },
+    {
+      "form": "WizardHero",
+      "kind": "hero",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "WizardHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "WizardHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "DarkPrinceHero_Mount",
+      "kind": "hero",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native_exact",
+      "target": "DarkPrinceHero_Mount",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "DarkPrinceHero_Mount",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "DarkPrinceHero_Walking",
+      "kind": "hero",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native_exact",
+      "target": "DarkPrinceHero_Walking",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "DarkPrinceHero_Walking",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "GiantHero",
+      "kind": "hero",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native_exact",
+      "target": "GiantHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "GiantHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "MusketeerHero",
+      "kind": "hero",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native_exact",
+      "target": "MusketeerHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "MusketeerHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "WizardHero_air",
+      "kind": "hero",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native_exact",
+      "target": "WizardHero_air",
+      "alias_table_entry": "Wizard",
+      "entity_card_alias_entry": null,
+      "name": "WizardHero_air",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "Wizard"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "BarbLogBarbarianHero",
+      "kind": "hero",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native_exact",
+      "target": "BarbLogBarbarianHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "BarbLogBarbarianHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "GoblinHero",
+      "kind": "hero",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native_exact",
+      "target": "GoblinHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "GoblinHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "GoblinHero_Flag_Building",
+      "kind": "hero",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native_exact",
+      "target": "GoblinHero_Flag_Building",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "GoblinHero_Flag_Building",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Musketeer_hero_DummyBuilding",
+      "kind": "hero",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native_exact",
+      "target": "Musketeer_hero_DummyBuilding",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Musketeer_hero_DummyBuilding",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "EliteArcherHero",
+      "kind": "hero",
+      "games": 2,
+      "occurrences": 2,
+      "resolution": "native_exact",
+      "target": "EliteArcherHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "EliteArcherHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "BerserkerHero",
+      "kind": "hero",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native_exact",
+      "target": "BerserkerHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "BerserkerHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "IceGolemiteHero",
+      "kind": "hero",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native_exact",
+      "target": "IceGolemiteHero",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "IceGolemiteHero",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "TombstoneHero_Monster_Active",
+      "kind": "hero",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native_exact",
+      "target": "TombstoneHero_Monster_Active",
+      "alias_table_entry": "Tombstone",
+      "entity_card_alias_entry": null,
+      "name": "TombstoneHero_Monster_Active",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "Tombstone"
+      },
+      "visual_dummy": false
+    }
+  ],
+  "evo_forms": [
+    {
+      "form": "AngryBarbarian_EV1",
+      "kind": "evolved",
+      "games": 20,
+      "occurrences": 20,
+      "resolution": "native_exact",
+      "target": "AngryBarbarian_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "AngryBarbarian_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "AngryBarbarian_EV1_2",
+      "kind": "evolved",
+      "games": 20,
+      "occurrences": 20,
+      "resolution": "native_exact",
+      "target": "AngryBarbarian_EV1_2",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "AngryBarbarian_EV1_2",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "SkeletonBalloon_EV1",
+      "kind": "evolved",
+      "games": 15,
+      "occurrences": 15,
+      "resolution": "native_exact",
+      "target": "SkeletonBalloon_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "SkeletonBalloon_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "BattleRam_EV1",
+      "kind": "evolved",
+      "games": 14,
+      "occurrences": 14,
+      "resolution": "native_exact",
+      "target": "BattleRam_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "BattleRam_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "RageBarbarian_EV1",
+      "kind": "evolved",
+      "games": 14,
+      "occurrences": 14,
+      "resolution": "native_exact",
+      "target": "RageBarbarian_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "RageBarbarian_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Cannon_EV1",
+      "kind": "evolved",
+      "games": 13,
+      "occurrences": 13,
+      "resolution": "native_exact",
+      "target": "Cannon_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Cannon_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "MegaKnight_EV1",
+      "kind": "evolved",
+      "games": 13,
+      "occurrences": 13,
+      "resolution": "native_exact",
+      "target": "MegaKnight_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "MegaKnight_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Tesla_EV1",
+      "kind": "evolved",
+      "games": 13,
+      "occurrences": 13,
+      "resolution": "native_exact",
+      "target": "Tesla_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Tesla_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Witch_EV1",
+      "kind": "evolved",
+      "games": 13,
+      "occurrences": 13,
+      "resolution": "native_exact",
+      "target": "Witch_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Witch_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "BabyDragon_EV1",
+      "kind": "evolved",
+      "games": 10,
+      "occurrences": 10,
+      "resolution": "native_exact",
+      "target": "BabyDragon_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "BabyDragon_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Firecracker_EV1",
+      "kind": "evolved",
+      "games": 10,
+      "occurrences": 10,
+      "resolution": "native_exact",
+      "target": "Firecracker_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Firecracker_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Furnace_EV1",
+      "kind": "evolved",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native_exact",
+      "target": "Furnace_EV1",
+      "alias_table_entry": "FirespiritHut",
+      "entity_card_alias_entry": null,
+      "name": "Furnace_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "FirespiritHut"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "Knight_EV1",
+      "kind": "evolved",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native_exact",
+      "target": "Knight_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Knight_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Recruit_EV1",
+      "kind": "evolved",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native_exact",
+      "target": "Recruit_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Recruit_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "electro_dragon_ev1",
+      "kind": "evolved",
+      "games": 9,
+      "occurrences": 9,
+      "resolution": "native_exact",
+      "target": "electro_dragon_ev1",
+      "alias_table_entry": "ElectroDragon",
+      "entity_card_alias_entry": null,
+      "name": "electro_dragon_ev1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "ElectroDragon"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "RoyalHog_EV1",
+      "kind": "evolved",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native_exact",
+      "target": "RoyalHog_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "RoyalHog_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "RoyalHog_EV1_Grounded",
+      "kind": "evolved",
+      "games": 8,
+      "occurrences": 8,
+      "resolution": "native_exact",
+      "target": "RoyalHog_EV1_Grounded",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "RoyalHog_EV1_Grounded",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Bat_EV1",
+      "kind": "evolved",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native_exact",
+      "target": "Bat_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Bat_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Mortar_EV1",
+      "kind": "evolved",
+      "games": 7,
+      "occurrences": 7,
+      "resolution": "native_exact",
+      "target": "Mortar_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Mortar_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Archer_EV1",
+      "kind": "evolved",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native_exact",
+      "target": "Archer_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Archer_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "ElectroGiant_EV1",
+      "kind": "evolved",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "alias",
+      "target": "ElectroGiant",
+      "alias_table": "FORM_ALIASES",
+      "name": "ElectroGiant_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "FORM_ALIASES",
+      "resolution_explicit": true,
+      "alias_used": true,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "ElectroGiant"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "Wizard_EV1",
+      "kind": "evolved",
+      "games": 6,
+      "occurrences": 6,
+      "resolution": "native_exact",
+      "target": "Wizard_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Wizard_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Pekka_EV1",
+      "kind": "evolved",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "Pekka_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Pekka_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "SkeletonArmy_EV1_General",
+      "kind": "evolved",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "SkeletonArmy_EV1_General",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "SkeletonArmy_EV1_General",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "SkeletonArmy_EV1_Soldier",
+      "kind": "evolved",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "SkeletonArmy_EV1_Soldier",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "SkeletonArmy_EV1_Soldier",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "SkeletonArmy_EV1_Spectral",
+      "kind": "evolved",
+      "games": 5,
+      "occurrences": 5,
+      "resolution": "native_exact",
+      "target": "SkeletonArmy_EV1_Spectral",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "SkeletonArmy_EV1_Spectral",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Giant_EV1",
+      "kind": "evolved",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "alias",
+      "target": "Giant",
+      "alias_table": "FORM_ALIASES",
+      "name": "Giant_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "FORM_ALIASES",
+      "resolution_explicit": true,
+      "alias_used": true,
+      "alias_table_entry_observed": true,
+      "live_table_entry": {
+        "table": "FORM_ALIASES",
+        "target": "Giant"
+      },
+      "visual_dummy": false
+    },
+    {
+      "form": "GoblinDrill_EV1",
+      "kind": "evolved",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native_exact",
+      "target": "GoblinDrill_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "GoblinDrill_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "GoblinDrill_EV1_Dig",
+      "kind": "evolved",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native_exact",
+      "target": "GoblinDrill_EV1_Dig",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "GoblinDrill_EV1_Dig",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Princess_EV1",
+      "kind": "evolved",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native_exact",
+      "target": "Princess_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Princess_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Wallbreaker_EV1",
+      "kind": "evolved",
+      "games": 4,
+      "occurrences": 4,
+      "resolution": "native_exact",
+      "target": "Wallbreaker_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Wallbreaker_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "MinionHorde_EV1",
+      "kind": "evolved",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native_exact",
+      "target": "MinionHorde_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "MinionHorde_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Skeleton_EV1",
+      "kind": "evolved",
+      "games": 3,
+      "occurrences": 3,
+      "resolution": "native_exact",
+      "target": "Skeleton_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Skeleton_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "AxeMan_EV1",
+      "kind": "evolved",
+      "games": 2,
+      "occurrences": 2,
+      "resolution": "native_exact",
+      "target": "AxeMan_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "AxeMan_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "GoblinGiant_EV1",
+      "kind": "evolved",
+      "games": 2,
+      "occurrences": 2,
+      "resolution": "native_exact",
+      "target": "GoblinGiant_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "GoblinGiant_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "InfernoDragon_EV1",
+      "kind": "evolved",
+      "games": 2,
+      "occurrences": 2,
+      "resolution": "native_exact",
+      "target": "InfernoDragon_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "InfernoDragon_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Ghost_EV1",
+      "kind": "evolved",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native_exact",
+      "target": "Ghost_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Ghost_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Hunter_EV1",
+      "kind": "evolved",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native_exact",
+      "target": "Hunter_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Hunter_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "IceSpirits_EV1",
+      "kind": "evolved",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native_exact",
+      "target": "IceSpirits_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "IceSpirits_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    },
+    {
+      "form": "Musketeer_EV1",
+      "kind": "evolved",
+      "games": 1,
+      "occurrences": 1,
+      "resolution": "native_exact",
+      "target": "Musketeer_EV1",
+      "alias_table_entry": null,
+      "entity_card_alias_entry": null,
+      "name": "Musketeer_EV1",
+      "engine_presence": {
+        "in_embedded_cards": false,
+        "in_embedded_data": true,
+        "in_names_live": false,
+        "present": true
+      },
+      "resolvable": true,
+      "resolution_mechanism": "native",
+      "resolution_explicit": true,
+      "alias_used": false,
+      "alias_table_entry_observed": false,
+      "live_table_entry": null,
+      "visual_dummy": false
+    }
+  ],
+  "evo_base_cards": [
+    {
+      "form": "AngryBarbarian_EV1",
+      "base_token": "AngryBarbarian",
+      "base_card": "AngryBarbarians",
+      "games": 20,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "AngryBarbarian_EV1_2",
+      "base_token": "AngryBarbarian",
+      "base_card": "AngryBarbarians",
+      "games": 20,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "SkeletonBalloon_EV1",
+      "base_token": "SkeletonBalloon",
+      "base_card": "SkeletonBalloon",
+      "games": 15,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "BattleRam_EV1",
+      "base_token": "BattleRam",
+      "base_card": "BattleRam",
+      "games": 14,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "RageBarbarian_EV1",
+      "base_token": "RageBarbarian",
+      "base_card": "RageBarbarian",
+      "games": 14,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Cannon_EV1",
+      "base_token": "Cannon",
+      "base_card": "Cannon",
+      "games": 13,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "MegaKnight_EV1",
+      "base_token": "MegaKnight",
+      "base_card": "MegaKnight",
+      "games": 13,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Tesla_EV1",
+      "base_token": "Tesla",
+      "base_card": "Tesla",
+      "games": 13,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Witch_EV1",
+      "base_token": "Witch",
+      "base_card": "Witch",
+      "games": 13,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "BabyDragon_EV1",
+      "base_token": "BabyDragon",
+      "base_card": "BabyDragon",
+      "games": 10,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Firecracker_EV1",
+      "base_token": "Firecracker",
+      "base_card": "Firecracker",
+      "games": 10,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Furnace_EV1",
+      "base_token": "Furnace",
+      "base_card": "FirespiritHut",
+      "games": 9,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Knight_EV1",
+      "base_token": "Knight",
+      "base_card": "Knight",
+      "games": 9,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Recruit_EV1",
+      "base_token": "Recruit",
+      "base_card": "RoyalRecruits",
+      "games": 9,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "electro_dragon_ev1",
+      "base_token": "electro_dragon",
+      "base_card": "ElectroDragon",
+      "games": 9,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "RoyalHog_EV1",
+      "base_token": "RoyalHog",
+      "base_card": "RoyalHogs",
+      "games": 8,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "RoyalHog_EV1_Grounded",
+      "base_token": "RoyalHog",
+      "base_card": "RoyalHogs",
+      "games": 8,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Bat_EV1",
+      "base_token": "Bat",
+      "base_card": "Bats",
+      "games": 7,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Mortar_EV1",
+      "base_token": "Mortar",
+      "base_card": "Mortar",
+      "games": 7,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Archer_EV1",
+      "base_token": "Archer",
+      "base_card": "Archer",
+      "games": 6,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "ElectroGiant_EV1",
+      "base_token": "ElectroGiant",
+      "base_card": "ElectroGiant",
+      "games": 6,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Wizard_EV1",
+      "base_token": "Wizard",
+      "base_card": "Wizard",
+      "games": 6,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Pekka_EV1",
+      "base_token": "Pekka",
+      "base_card": "Pekka",
+      "games": 5,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "SkeletonArmy_EV1_General",
+      "base_token": "SkeletonArmy",
+      "base_card": "SkeletonArmy",
+      "games": 5,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "SkeletonArmy_EV1_Soldier",
+      "base_token": "SkeletonArmy",
+      "base_card": "SkeletonArmy",
+      "games": 5,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "SkeletonArmy_EV1_Spectral",
+      "base_token": "SkeletonArmy",
+      "base_card": "SkeletonArmy",
+      "games": 5,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Giant_EV1",
+      "base_token": "Giant",
+      "base_card": "Giant",
+      "games": 4,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "GoblinDrill_EV1",
+      "base_token": "GoblinDrill",
+      "base_card": "GoblinDrill",
+      "games": 4,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "GoblinDrill_EV1_Dig",
+      "base_token": "GoblinDrill",
+      "base_card": "GoblinDrill",
+      "games": 4,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Princess_EV1",
+      "base_token": "Princess",
+      "base_card": "Princess",
+      "games": 4,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Wallbreaker_EV1",
+      "base_token": "Wallbreaker",
+      "base_card": "Wallbreakers",
+      "games": 4,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "MinionHorde_EV1",
+      "base_token": "MinionHorde",
+      "base_card": "MinionHorde",
+      "games": 3,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Skeleton_EV1",
+      "base_token": "Skeleton",
+      "base_card": "Skeletons",
+      "games": 3,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "AxeMan_EV1",
+      "base_token": "AxeMan",
+      "base_card": "AxeMan",
+      "games": 2,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "GoblinGiant_EV1",
+      "base_token": "GoblinGiant",
+      "base_card": "GoblinGiant",
+      "games": 2,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "InfernoDragon_EV1",
+      "base_token": "InfernoDragon",
+      "base_card": "InfernoDragon",
+      "games": 2,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Ghost_EV1",
+      "base_token": "Ghost",
+      "base_card": "Ghost",
+      "games": 1,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Hunter_EV1",
+      "base_token": "Hunter",
+      "base_card": "Hunter",
+      "games": 1,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "IceSpirits_EV1",
+      "base_token": "IceSpirits",
+      "base_card": "IceSpirits",
+      "games": 1,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    },
+    {
+      "form": "Musketeer_EV1",
+      "base_token": "Musketeer",
+      "base_card": "Musketeer",
+      "games": 1,
+      "base_card_engine_presence": {
+        "in_embedded_cards": true,
+        "in_embedded_data": true,
+        "in_names_live": true,
+        "present": true
+      },
+      "base_card_resolvable": true
+    }
+  ],
+  "gaps": [
+    {
+      "id": "flag_live_pool_eval_hero_coding_off",
+      "severity": "medium",
+      "category": "flag",
+      "detail": "live_pool_eval hero_coding default is 'off'; corrected Stage-3 hero/evo coding only activates with --hero-coding on.",
+      "default": "off"
+    },
+    {
+      "id": "flag_live_pool_eval_snowstorm_off",
+      "severity": "medium",
+      "category": "flag",
+      "detail": "live_pool_eval snowstorm default is 'off'; Snowstorm ability synthesis is opt-in via --snowstorm on.",
+      "default": "off"
+    },
+    {
+      "id": "opponent_bridge_enable_hero_abilities_disabled",
+      "severity": "high",
+      "category": "flag",
+      "detail": "live_pool_eval constructs the opponent FirstLightBridge without enable_hero_abilities=True (default False), so opponent hero abilities are not modeled in sim while live opponents can cast them.",
+      "opponent_bridge_enable_hero_abilities": false
+    },
+    {
+      "id": "flag_firstlight_bridge_v2_defaults_off",
+      "severity": "medium",
+      "category": "flag",
+      "detail": "firstlight_bridge_v2 defaults stage3_hero_coding='off', snowstorm='off'.",
+      "stage3_hero_coding_default": "off",
+      "snowstorm_default": "off"
+    },
+    {
+      "id": "flag_firstlight_bridge_hero_coding_off",
+      "severity": "low",
+      "category": "flag",
+      "detail": "FirstLightBridge constructor defaults hero_coding=False (normalized 'off') and enable_hero_abilities=False.",
+      "hero_coding_default": false,
+      "enable_hero_abilities_default": false
+    },
+    {
+      "id": "alias_card_MinionGiant",
+      "severity": "low",
+      "category": "alias",
+      "detail": "Observed card 'MinionGiant' resolves via CARD_ALIASES -> 'LavaHound' (approximation, not a native FirstLight match).",
+      "table": "CARD_ALIASES",
+      "target": "LavaHound",
+      "games": 6
+    },
+    {
+      "id": "variant_stem_hero_form_IceWizardHero",
+      "severity": "low",
+      "category": "alias",
+      "detail": "Observed hero_form 'IceWizardHero' resolves implicitly via _variant_stems -> 'IceWizard' (no alias table entry).",
+      "mechanism": "_variant_stems",
+      "target": "IceWizard",
+      "games": 27
+    },
+    {
+      "id": "alias_hero_form_IceWizardHeroFloatingCube",
+      "severity": "low",
+      "category": "alias",
+      "detail": "Observed hero_form 'IceWizardHeroFloatingCube' resolves via FORM_ALIASES -> 'IceWizard' (approximation, not a native FirstLight match).",
+      "table": "FORM_ALIASES",
+      "target": "IceWizard",
+      "games": 27
+    },
+    {
+      "id": "alias_hero_form_IceWizardHero_IceCube",
+      "severity": "low",
+      "category": "alias",
+      "detail": "Observed hero_form 'IceWizardHero_IceCube' resolves via FORM_ALIASES -> 'Cannon' (approximation, not a native FirstLight match).",
+      "table": "FORM_ALIASES",
+      "target": "Cannon",
+      "games": 23
+    },
+    {
+      "id": "alias_hero_form_ElectroWizardHero",
+      "severity": "low",
+      "category": "alias",
+      "detail": "Observed hero_form 'ElectroWizardHero' resolves via FORM_ALIASES -> 'ElectroWizard' (approximation, not a native FirstLight match).",
+      "table": "FORM_ALIASES",
+      "target": "ElectroWizard",
+      "games": 20
+    },
+    {
+      "id": "alias_evo_form_ElectroGiant_EV1",
+      "severity": "low",
+      "category": "alias",
+      "detail": "Observed evo_form 'ElectroGiant_EV1' resolves via FORM_ALIASES -> 'ElectroGiant' (approximation, not a native FirstLight match).",
+      "table": "FORM_ALIASES",
+      "target": "ElectroGiant",
+      "games": 6
+    },
+    {
+      "id": "alias_evo_form_Giant_EV1",
+      "severity": "low",
+      "category": "alias",
+      "detail": "Observed evo_form 'Giant_EV1' resolves via FORM_ALIASES -> 'Giant' (approximation, not a native FirstLight match).",
+      "table": "FORM_ALIASES",
+      "target": "Giant",
+      "games": 4
+    },
+    {
+      "id": "engine_absent_TombstoneHero_broken_visual_dummy",
+      "severity": "info",
+      "category": "engine_data",
+      "detail": "Observed 'TombstoneHero_broken_visual_dummy' is absent from embedded 16.635 card data and Names.live(); it is a live-only visual dummy prop filtered by _is_visual_dummy.",
+      "visual_dummy": true,
+      "bridge_resolution": "native_exact",
+      "bridge_target": "TombstoneHero_broken_visual_dummy"
+    },
+    {
+      "id": "engine_absent_TombstoneHero_visual_dummy",
+      "severity": "info",
+      "category": "engine_data",
+      "detail": "Observed 'TombstoneHero_visual_dummy' is absent from embedded 16.635 card data and Names.live(); it is a live-only visual dummy prop filtered by _is_visual_dummy.",
+      "visual_dummy": true,
+      "bridge_resolution": "native_exact",
+      "bridge_target": "TombstoneHero_visual_dummy"
+    },
+    {
+      "id": "unsupported_ability_GoldenKnight",
+      "severity": "medium",
+      "category": "unsupported_ability",
+      "detail": "Observed hero card 'GoldenKnight' has an explicitly unsupported ability: held_until_dashing activation condition not representable by current spec fields",
+      "reason": "held_until_dashing activation condition not representable by current spec fields",
+      "games": 5,
+      "sources": [
+        "opponent_deck_card"
+      ]
+    }
+  ]
+}
