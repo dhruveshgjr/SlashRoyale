@@ -368,6 +368,14 @@ def _lane_summary(lanes: Sequence[Mapping[str, Any]], rng_seed: int) -> dict[str
         "games_with_opp_ability": sum(
             1 for l in lanes if sum((l.get("opp_ability_plays") or {}).values()) > 0
         ),
+        "agent_ability_state_ticks": sum(int(l.get("agent_ability_state_ticks", 0) or 0) for l in lanes),
+        "opp_ability_state_ticks": sum(int(l.get("opp_ability_state_ticks", 0) or 0) for l in lanes),
+        "games_with_agent_ability_state": sum(
+            1 for l in lanes if int(l.get("agent_ability_state_ticks", 0) or 0) > 0
+        ),
+        "games_with_opp_ability_state": sum(
+            1 for l in lanes if int(l.get("opp_ability_state_ticks", 0) or 0) > 0
+        ),
     }
 
 
@@ -572,6 +580,8 @@ def main(argv: list[str] | None = None) -> int:
             f"({beh['wr']*100:.1f}%) s0={s0} s1={s1} "
             f"ab_me={beh['agent_ability_total']}({beh['games_with_agent_ability']}g) "
             f"ab_op={beh['opp_ability_total']}({beh['games_with_opp_ability']}g) "
+            f"st_me={beh['agent_ability_state_ticks']}({beh['games_with_agent_ability_state']}g) "
+            f"st_op={beh['opp_ability_state_ticks']}({beh['games_with_opp_ability_state']}g) "
             f"el={beh['avg_elixir']} <3={beh['under_3_el_rate']*100:.1f}% "
             f"kl={max_kl:.5f} nan={nan_trips} ({rec['time_sec']:.1f}s)",
             flush=True,

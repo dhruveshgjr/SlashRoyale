@@ -345,3 +345,43 @@ def test_golden_knight_unsupported_never_fabricates_ability_state() -> None:
     assert b.proof_counters.total_ability_presses == 0
     assert b.proof_counters.ability_presses_by_card == {}
     assert b.proof_counters.ability_elixir_debited == 0.0
+
+
+def test_v4_catalog_missing_contract_hero_is_not_ability_coded() -> None:
+    # IceWizard/ElectroWizard have HERO_ABILITY_SPECS entries (engine data)
+    # but no ability contract in the pinned FirstLight V4 ability catalog; the
+    # bridge must not mark them as V4 hero roles nor expose ability state
+    # (otherwise episode start fails with "needs exactly one ability contract").
+    b = _GenericBridgeV2(
+        hero="IceWizard",
+        card_id=26000023,
+        stage3_hero_coding="on",
+        snowstorm="on",
+    )
+    b.specs[26000023]["ability_ids"] = []
+    assert b._v4_ability_contract_ok("IceWizard") is False
+    assert b._v4_supported_equipped_heroes() == ()
+    assert b._ability_enabled_for("IceWizard") is False
+
+    b._build_observation(_frame(100, 10000, hero_name="IceWizardHero"), 0)
+    obs = b._build_observation(_frame(200, 10000, hero_name="IceWizardHero"), 0)
+    assert obs["players"][0]["ability_state"] == {}
+    assert obs["action_mask"]["ability_sources"] == []
+    assert "activate_ability" not in obs["action_mask"]["kinds"]
+    # Hand form code must not claim hero form role for a catalog-unsupported hero.
+    hand_player = SimpleNamespace(evo=[])
+    assert b._hand_form_code(hand_player, "IceWizard") == 0
+
+    # A supported hero with a real ability contract still works.
+    ok = _GenericBridgeV2(
+        hero="Bowler",
+        card_id=26000034,
+        stage3_hero_coding="on",
+        snowstorm="on",
+    )
+    ok.specs[26000034]["ability_ids"] = ["BowlerHeroAbility"]
+    assert ok._v4_ability_contract_ok("Bowler") is True
+    ok._build_observation(_frame(100, 10000, hero_name="BowlerHero"), 0)
+    obs_ok = ok._build_observation(_frame(200, 10000, hero_name="BowlerHero"), 0)
+    assert obs_ok["action_mask"]["ability_sources"] == [707]
+    assert "BowlerHeroAbility" in obs_ok["players"][0]["ability_state"]
