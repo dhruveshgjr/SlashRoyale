@@ -330,6 +330,19 @@ def _ability_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 
 def _run_one(task: dict[str, Any]) -> dict[str, Any]:
     """Run one game; always return a row (errors recorded, never raised)."""
+    # Each worker process is one CPU core; stop torch/OpenMP intra-op thread
+    # pools from oversubscribing 12 workers x N threads (measured 4x CPU
+    # inflation / 6x latency inflation without this).
+    try:
+        import torch
+
+        torch.set_num_threads(1)
+        try:
+            torch.set_num_interop_threads(1)
+        except Exception:
+            pass
+    except Exception:
+        pass
     row = _new_row(task)
     t0 = time.monotonic()
     me = opp = None
