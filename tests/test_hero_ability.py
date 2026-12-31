@@ -55,7 +55,7 @@ def frame(tick, team, elixir, units):
                            game_over=False, winner=-1)
 
 
-def push(tick=100, uid=1, elixir=7.0, tank="Golem", ahead_tiles=5.0,
+def push(tick=100, uid=1, elixir=8.0, tank="Golem", ahead_tiles=5.0,
          my_y=8000.0, team=0, hp=1.0, age_ms=1000):
     """Musketeer (team) + one enemy tank `ahead_tiles` tiles in front."""
     return frame(
@@ -131,55 +131,63 @@ def test_zero_taps_outside_battle():
 
 
 def test_elixir_guard():
-    # General auto triggers keep the 5.5 floor (leaving 2.5 for cheap defence).
-    def crowd_frame(elixir, tick=100):
-        return frame(tick, 0, elixir, [
-            unit(1, "MusketeerHero", 0, 8000.0, 1000, 1000, age_ms=1000),
-            unit(1001, "Knight", 1, 11000.0, 1000, 1000),
-            unit(1002, "Knight", 1, 11500.0, 1000, 1000),
-        ])
+    # Trusty Turret: visible >= 8.0 AND effective (visible - pending card spend)
+    # >= 7.0.  A building-targeting Hog Rider in front is a valid T0 pull.
     t = tactical()
     t.set_in_battle(True)
-    assert t.decide(crowd_frame(5.4), 0)[0] is False
-    assert t.decide(crowd_frame(5.5, tick=200), 0)[0] is True
-    # High-priority air/bridge threat within 7500 wire units of our Musketeer
-    # opens the 4.5 floor; below 4.5 it still refuses.
+    assert t.decide(push(elixir=7.9, tank="HogRider"), 0)[0] is False
+    fired, req = t.decide(push(elixir=8.0, tick=120, tank="HogRider"), 0)
+    assert fired is True and req is not None
+    assert req.reason.startswith("pull:HogRider"), req.reason
+
+    # Pending 3-elixir Cannon play must be subtracted: 8.0 visible -> 5.0
+    # effective, below the 7.0 standard floor.
     t2 = tactical()
     t2.set_in_battle(True)
-    assert t2.decide(push(elixir=4.4), 0)[0] is False
-    t3 = tactical()
-    t3.set_in_battle(True)
-    fired, req = t3.decide(push(elixir=4.5), 0)
+    t2.note_card_play(100, 3.0)
+    assert t2.decide(push(elixir=8.0, tick=100, tank="HogRider"), 0)[0] is False
+    # 10.5 visible - 3 pending = 7.5 effective -> allowed.
+    fired, req = t2.decide(push(elixir=10.5, tick=120, tank="HogRider"), 0)
     assert fired is True and req is not None
 
 
 def test_hp_guard():
     t = tactical()
     t.set_in_battle(True)
-    assert t.decide(push(hp=0.44), 0)[0] is False
-    assert t.decide(push(hp=0.45), 0)[0] is True
+    assert t.decide(push(hp=0.49, tank="HogRider"), 0)[0] is False
+    fired, req = t.decide(push(hp=0.50, tick=120, tank="HogRider"), 0)
+    assert fired is True and req is not None
 
 
 def test_alive_ticks_and_target_distance():
     t = tactical()
     t.set_in_battle(True)
     # Musketeer alive for < 20 ticks -> no fire.
-    assert t.decide(push(tick=10, uid=1, age_ms=100), 0)[0] is False
-    assert t.decide(push(tick=30, uid=1), 0)[0] is True
-    # Golem outside 7 tile range -> no fire.
+    assert t.decide(push(tick=10, uid=1, age_ms=100, tank="HogRider"), 0)[0] is False
+    assert t.decide(push(tick=30, uid=1, tank="HogRider"), 0)[0] is True
+    # Too far ahead (outside the new T0 pull window / distance) -> no fire.
     t2 = tactical()
     t2.set_in_battle(True)
-    assert t2.decide(push(uid=2, ahead_tiles=8.0), 0)[0] is False
-    assert t2.decide(push(uid=2, ahead_tiles=6.9), 0)[0] is True
+    assert t2.decide(push(uid=2, ahead_tiles=8.0, tank="HogRider"), 0)[0] is False
+    # 5.0 ahead, 2.5 from the spawn point, ETA ~1.0 s -> fires.
+    t3 = tactical()
+    t3.set_in_battle(True)
+    fired, req = t3.decide(push(uid=2, ahead_tiles=5.0, tank="HogRider"), 0)
+    assert fired is True and req is not None
 
 
 def test_golem_and_mega_knight_push_frame():
-    for tank in ("Golem", "MegaKnight", "Giant_EV1"):
+    for tank in ("Golem", "HogRider", "RoyalHogs"):
         t = tactical()
         t.set_in_battle(True)
         fired, req = t.decide(push(tick=100, uid=3, tank=tank), 0)
         assert fired is True
-        assert req is not None and req.reason.startswith("tank:"), (tank, req)
+        assert req is not None and req.reason.startswith("pull:"), (tank, req)
+    # Mega Knight is not in BT_PULL and is not a valid intercept for a default
+    # 1000-HP hero/test enemy here -> must not trigger through the old path.
+    t2 = tactical()
+    t2.set_in_battle(True)
+    assert t2.decide(push(tick=100, uid=4, tank="MegaKnight"), 0)[0] is False
 
 
 def test_live_hero_form_name_is_recognized():
@@ -207,12 +215,15 @@ def test_cooldown_and_single_use_spawn_reset():
     t = tactical()
     t.set_in_battle(True)
     assert t.decide(push(tick=100, uid=10), 0)[0] is True
-    # Same spawn, 100 ticks later: single-use + cooldown block it.
+    # Same spawn, 100 ticks later: per-uid single-use blocks it.
     assert t.decide(push(tick=200, uid=10), 0)[0] is False
-    # after 440 ticks a NEW spawn may fire.
-    assert t.decide(push(tick=545, uid=11), 0)[0] is True
-    # ...but the old spawn still cannot.
-    assert t.decide(push(tick=545, uid=10), 0)[0] is False
+    # Fresh Musketeer deployment: allowed after the 20-tick debounce (no stale
+    # 22 s global ability cooldown since the Aug-2026 single-use change).
+    assert t.decide(push(tick=105, uid=11), 0)[0] is False  # inside debounce
+    fired, req = t.decide(push(tick=125, uid=11), 0)
+    assert fired is True and req is not None
+    # ...but the old spawn still cannot fire.
+    assert t.decide(push(tick=200, uid=10), 0)[0] is False
 
 
 # ---------------------------------------------------------- calibration
@@ -283,14 +294,32 @@ def test_calibrate_empty_answer_accepts_detected_button(tmp_path):
 # --------------------------------------------------------- trigger reliability
 
 
-def bridge_push(elixir=6.0, hp=0.62, tick=100, uid=20):
-    """Hero just before the river with one enemy defender ahead of it."""
-    my_y = 15000.0  # inside the 2-tile "near bridge" band, still our side
-    return frame(
-        tick, 0, elixir,
-        [unit(uid, "MusketeerHero", 0, my_y, hp * 1000, 1000),
-         unit(uid + 1000, "Archer", 1, my_y + 2000.0)],
-    )
+def test_heavy_intercept_requires_front_spawn_and_elixir():
+    """r8g1 lesson: never spawn behind an enemy within 2.5 tiles."""
+    def heavy_frame(tick, elixir, knight_ahead_tiles, hand=()):
+        hero = unit(20, "MusketeerHero", 0, 8000.0, 1000, 1000)
+        knight = unit(21, "Knight", 1, 8000.0 + knight_ahead_tiles * 1000.0,
+                      2500, 2500)
+        f = frame(tick, 0, elixir, [hero, knight])
+        f.players[0].hand = list(hand)
+        return f
+
+    t = tactical()
+    t.set_in_battle(True)
+    # Knight 2.3 tiles ahead -> turret would spawn 2.5 ahead (behind it): NO.
+    assert t.decide(heavy_frame(100, 8.0, 2.3), 0)[0] is False
+    # Knight 4.0 tiles ahead, 1.5 tiles from spawn, elixir 8.0 -> intercept.
+    fired, req = t.decide(heavy_frame(120, 8.0, 4.0), 0)
+    assert fired is True and req is not None
+    assert req.reason.startswith("intercept:Knight"), req
+    # Cannon in hand (reusable answer) blocks the heavy intercept.
+    t2 = tactical()
+    t2.set_in_battle(True)
+    assert t2.decide(heavy_frame(100, 8.0, 4.0, hand=("Cannon",)), 0)[0] is False
+    # Below visible 8.0 -> blocked.
+    t3 = tactical()
+    t3.set_in_battle(True)
+    assert t3.decide(heavy_frame(100, 7.9, 4.0), 0)[0] is False
 
 
 def test_no_blind_ready_timeout_fallback():
@@ -305,7 +334,7 @@ def test_no_blind_ready_timeout_fallback():
     t.set_in_battle(True)
     assert MIN_ALIVE_TICKS == 20
     for tick in (100, 300, 900, 3600):
-        fired, req = t.decide(push(tick=tick, uid=1, elixir=7.0,
+        fired, req = t.decide(push(tick=tick, uid=1, elixir=8.0,
                                    ahead_tiles=20.0, age_ms=tick * 50), 0)
         assert fired is False and req is None, tick
     assert t.stats["triggers"] == 0
@@ -313,25 +342,54 @@ def test_no_blind_ready_timeout_fallback():
     # A real target at the same age still fires (the Hero is not disabled).
     t2 = tactical()
     t2.set_in_battle(True)
-    fired, req = t2.decide(push(tick=900, uid=2, elixir=7.0, age_ms=45_000), 0)
+    fired, req = t2.decide(push(tick=900, uid=2, elixir=8.0, age_ms=45_000), 0)
     assert fired is True and req is not None
-    assert req.reason.startswith("tank:"), req
+    assert req.reason.startswith("pull:"), req
 
 
-def test_bridge_defender_needs_deeper_reserve_and_hp():
-    def one(elixir, hp, tick=100, uid=20):
-        t = tactical()
-        t.set_in_battle(True)
-        return t.decide(bridge_push(elixir=elixir, hp=hp, tick=tick, uid=uid), 0)
+def test_cross_lane_target_is_rejected():
+    """Old y-only geometry fired at an enemy 12.6 tiles sideways (r7g2)."""
+    t = tactical()
+    t.set_in_battle(True)
+    f = frame(100, 0, 9.0, [
+        unit(1, "MusketeerHero", 0, 8000.0, 1000, 1000),
+        SimpleNamespace(uid=2, name="GiantHero", team=1, y=13000.0,
+                        x=9000.0 + 12600.0, hp=4000, max_hp=4000, kind=0,
+                        age_ms=1000),
+    ])
+    assert t.decide(f, 0)[0] is False
 
-    fired, req = one(6.0, 0.62)
-    assert fired is True and req is not None
-    assert req.reason.startswith("bridge:defender"), req
-    # 5.9 elixir clears the 5.5 floor but not the 6.0 bridge reserve.
-    assert one(5.9, 0.62)[0] is False
-    # The bridge band also demands 60% HP (was 55%).
-    assert one(6.5, 0.59)[0] is False
-    assert one(6.5, 0.60)[0] is True
+
+def test_cannon_in_hand_defers_single_building_targeter():
+    t = tactical()
+    t.set_in_battle(True)
+    f = push(elixir=8.0, tank="HogRider", ahead_tiles=5.0)
+    f.players[0].hand = ["Cannon", "Fireball", "Log", "Skeletons"]
+    assert t.decide(f, 0)[0] is False
+    # Two same-lane Royal Hogs still justify the turret even with Cannon in hand.
+    t2 = tactical()
+    t2.set_in_battle(True)
+    f2 = frame(100, 0, 8.0, [
+        unit(1, "MusketeerHero", 0, 8000.0, 1000, 1000),
+        unit(2, "RoyalHogs", 1, 13000.0, 1000, 1000),
+        unit(3, "RoyalHogs", 1, 13000.0, 1000, 1000),
+    ])
+    f2.players[0].hand = ["Cannon"]
+    fired, req = t2.decide(f2, 0)
+    assert fired is True and req is not None and req.reason.startswith("pull:RoyalHogs")
+
+
+def test_log_cover_skips_cheap_swarm():
+    t = tactical()
+    t.set_in_battle(True)
+    f = frame(100, 0, 8.0, [
+        unit(1, "MusketeerHero", 0, 8000.0, 1000, 1000),
+        unit(2, "Skeletons", 1, 12000.0, 200, 200),
+        unit(3, "Skeletons", 1, 12200.0, 200, 200),
+        unit(4, "Skeletons", 1, 12400.0, 200, 200),
+    ])
+    f.players[0].hand = ["Log"]
+    assert t.decide(f, 0)[0] is False
 
 
 # ------------------------------------------------------- virtual elixir
@@ -411,27 +469,17 @@ def test_tap_uses_calibrated_screen_size():
 
 
 def test_high_priority_air_threat_within_7500_of_tower():
-    """4.5 exception covers the expanded air/bridge list + tower anchor."""
-    from hog26.hero_ability import HIGH_PRIORITY_THREATS
-
-    for name in ("MinionGiant", "Balloon", "SkeletonBalloon", "BabyDragon",
-                 "RoyalHogs", "Golem", "MegaKnight", "Giant", "GiantHero",
-                 "LavaHound"):
-        assert name in HIGH_PRIORITY_THREATS
-    # Tower at (3500, 25500); threat 7 tiles away (7000 <= 7500).
+    """New safe policy: lone air threats are not priority-fired (save turret)."""
+    # A single BabyDragon ahead of our hero must NOT trigger the old
+    # priority: BabyDragon@7.4 waste path.
     t = tactical()
     t.set_in_battle(True)
-    tower = unit(3, "PrincessTower", 1, 25500.0, 2000, 2000, kind=3)
-    tower.x = 3500.0
-    threat = unit(4, "SkeletonBalloon", 0, 18500.0, 1000, 1000)
-    threat.x = 3500.0
-    f = frame(100, 1, 4.6, [
-        unit(1, "MusketeerHero", 1, 30000.0, 1000, 1000, age_ms=1000),
-        unit(2, "KingTower", 1, 29000.0, 2000, 2000, kind=2),
-        tower, threat,
+    f = frame(100, 0, 9.0, [
+        unit(1, "MusketeerHero", 0, 8000.0, 1000, 1000),
+        SimpleNamespace(uid=2, name="BabyDragon", team=1, y=16000.0, x=9000.0,
+                        hp=1500, max_hp=1500, kind=0, age_ms=1000, flying=True),
     ])
-    fired, req = t.decide(f, 1)
-    assert fired is True and req is not None and req.reason.startswith("priority:")
+    assert t.decide(f, 0)[0] is False
 
 
 def test_never_fires_when_game_over_even_if_in_battle():
@@ -461,7 +509,7 @@ def test_active_adb_port_reads_env_and_compatibility_module(monkeypatch):
 def test_auto_ability_only_fires_on_wait_ticks():
     t = tactical()
     t.set_in_battle(True)
-    f = push(elixir=7.0)
+    f = push(elixir=8.0, tank="HogRider")
     assert t.on_frame(f, None, allow_auto=False) is None
     assert t.stats["ability_auto_taps"] == 0
     req = t.on_frame(f, None, allow_auto=True)

@@ -152,6 +152,66 @@ TILE = 1000.0
 BRIDGE_Y = 16_000.0
 SPAWN_PRUNE_TICKS = 100                     # forget dead spawns after ~5 s
 
+# --- safe Trusty Turret policy (Dec-2026 client / recorded-live verified) ---
+# The ability is single-use per Musketeer deployment since 2026-08-04; only a
+# short anti-double-tap debounce is needed.  The turret spawns 2.5 tiles ahead
+# of the hero (client data + all recorded live turrets), so the geometry below
+# is anchored on the SPAWN POINT, not merely the hero's y coordinate.
+TAP_DEBOUNCE_TICKS = 20                    # 1 s anti-double-tap (not a 22 s cooldown)
+TURRET_SPAWN_TILES = 2.5
+TURRET_RANGE_TILES = 4.0
+SPAWN_BLAST_RADIUS_TILES = 2.0
+SPAWN_TOWER_CLEAR_TILES = 7.0              # never spawn a defensive turret inside enemy tower range
+SPAWN_ENEMY_SIDE_LIMIT_TILES = 18.0        # team0; team1 symmetric at 14.0 (BRIDGE_Y +/- 2 tiles)
+MIN_ELIXIR_VISIBLE = 8.0
+MIN_ELIXIR_EFFECTIVE = 7.0                 # visible minus pending submitted card spend
+WAVE_EXCEPTION_EFFECTIVE = 5.0             # optional high-value ground wave exception (off by default)
+PENDING_COST_WINDOW_TICKS = 45             # client debit lag ~1.5-2 s
+MUSKETEER_MIN_HP_FRAC = 0.50
+MUSKETEER_PULL_AHEAD_MIN_TILES = 3.2
+MUSKETEER_PULL_AHEAD_MAX_TILES = 6.5
+MUSKETEER_TURRET_DIST_MAX_TILES = 4.5
+MUSKETEER_CLUSTER_AHEAD_MIN_TILES = 3.0
+MUSKETEER_CLUSTER_RANGE_TILES = 2.5
+MUSKETEER_INTERCEPT_AHEAD_MIN_TILES = 3.2
+MUSKETEER_INTERCEPT_RANGE_TILES = 2.2
+MUSKETEER_INTERCEPT_DIST_MAX_TILES = 2.5
+DEFAULT_GROUND_SPEED_TPS = 1.2
+
+# Building-targeting win conditions that the turret can pull / distract.
+# Curated: exclude ElectroGiant + fragments/low-value units (BT_NEVER).
+BT_PULL = frozenset({
+    "HogRider", "RoyalHogs", "RoyalHog", "Balloon", "SkeletonBalloon",
+    "Giant", "Golem", "BattleRam", "RamRider", "LavaHound",
+    "RoyalGiant", "GoblinGiant", "MinionGiant", "SkeletonBarrel",
+})
+BT_NEVER = frozenset({"ElectroGiant", "ElixirGolem", "Golemite", "LavaPups"})
+BT_SPEED_TPS = {
+    "HogRider": 2.4, "RoyalHogs": 2.4, "RoyalHog": 2.4,
+    "Balloon": 1.2, "SkeletonBalloon": 1.2,
+    "BattleRam": 1.2, "RamRider": 1.2, "MinionGiant": 1.2,
+    "SkeletonBarrel": 1.2,
+    "Giant": 0.9, "Golem": 0.9, "LavaHound": 0.9,
+    "RoyalGiant": 0.9, "GoblinGiant": 0.9,
+}
+CARD_ELIXIR_COSTS = {
+    "Cannon": 3.0, "HogRider": 4.0, "Musketeer": 4.0, "Fireball": 4.0,
+    "Log": 2.0, "TheLog": 2.0, "IceGolemite": 2.0, "IceGolem": 2.0,
+    "Skeletons": 1.0, "Skeleton": 1.0, "IceSpirits": 1.0, "IceSpirit": 1.0,
+}
+
+
+def card_elixir_cost(card: Any) -> float:
+    """Elixir cost of a played card (live ``play.card`` names)."""
+    name = str(card or "")
+    base = _base_name(name)
+    if base in CARD_ELIXIR_COSTS:
+        return float(CARD_ELIXIR_COSTS[base])
+    if name in CARD_ELIXIR_COSTS:
+        return float(CARD_ELIXIR_COSTS[name])
+    return 0.0
+
+
 
 # --------------------------------------------------------------------- ADB
 
@@ -560,7 +620,8 @@ class HeroAbilityTapper:
                  adb_port: int | None = None,
                  min_elixir: float | None = None,
                  hero: str = "auto",
-                 ig_min_enemies: int = ICE_GOLEM_MIN_ENEMIES):
+                 ig_min_enemies: int = ICE_GOLEM_MIN_ENEMIES,
+                 allow_wave_exception: bool = False):
         if mode not in ("auto", "brain", "tactical"):
             raise ValueError(f"unknown ability mode {mode!r}")
         if hero not in ("auto", "musketeer", "ice_golem"):
@@ -569,6 +630,7 @@ class HeroAbilityTapper:
         self.hero = hero
         self.ig_min_enemies = max(1, int(ig_min_enemies))
         self.min_elixir: float | None = float(min_elixir) if min_elixir is not None else None
+        self.allow_wave_exception = bool(allow_wave_exception)
         self.last_trigger_cost: float = ABILITY_ELIXIR_COST
         self.profile = profile if profile is not None else load_profile(None)
         prof_serial = None
@@ -595,6 +657,7 @@ class HeroAbilityTapper:
         # tactical state
         self._last_trigger_tick: int | None = None
         self._spawns: dict[Any, dict[str, int | bool]] = {}
+        self._recent_plays: list[tuple[int, float]] = []
         # verification records (tick, elixir, reason, tap coords, ability)
         self.taps: list[dict[str, Any]] = []
         # every fire decision (also counted when no ADB worker is running, so
@@ -619,7 +682,10 @@ class HeroAbilityTapper:
             if not in_battle:
                 self._spawns.clear()  # new battle: clean cooldown/spawn state
                 self._last_trigger_tick = None
+                self._recent_plays.clear()
                 self._clear_virtual_elixir()
+            else:
+                self._recent_plays.clear()
 
     @property
     def in_battle(self) -> bool:
@@ -629,7 +695,35 @@ class HeroAbilityTapper:
     def reset(self) -> None:
         self._spawns.clear()
         self._last_trigger_tick = None
+        self._recent_plays.clear()
         self._clear_virtual_elixir()
+
+    # -- pending card spend ------------------------------------------------
+
+    def note_card_play(self, tick: int, cost: float) -> None:
+        """Record a just-submitted card play so the ability floor uses REAL elixir.
+
+        The client debits a card play ~30-40 ticks after submit; until then the
+        visible balance still looks spendable.  ``play_live`` calls this when
+        it sends a play, and the Musketeer gate subtracts the pending cost.
+        """
+        c = float(cost or 0.0)
+        if c <= 0.0:
+            return
+        t = int(tick)
+        self._recent_plays.append((t, c))
+        self._recent_plays = [
+            (pt, pc) for (pt, pc) in self._recent_plays
+            if t - pt <= PENDING_COST_WINDOW_TICKS
+        ]
+
+    def pending_card_cost(self, tick: int) -> float:
+        t = int(tick)
+        total = 0.0
+        for pt, pc in self._recent_plays:
+            if 0 <= t - pt <= PENDING_COST_WINDOW_TICKS:
+                total += pc
+        return total
 
     def start(self) -> None:
         if self._thread is not None:
@@ -908,24 +1002,30 @@ class HeroAbilityTapper:
         player = (getattr(frame, "players", []) or [None])[team]
         milli = getattr(player, "elixir_milli", None) if player is not None else None
         elixir = float(milli or 0) / 1000.0
-        gen_floor, bridge_floor, prio_floor = self._elixir_floors()
-        if elixir < prio_floor:
+
+        # Post-Aug-2026 Trusty Turret: single-use per Musketeer deployment.
+        # Only a short debounce is global; real elixir subtracts pending plays.
+        visible_floor = max(MIN_ELIXIR_VISIBLE, float(self.min_elixir or 0.0))
+        if elixir < visible_floor:
             return False, None
         if (self._last_trigger_tick is not None
-                and tick - self._last_trigger_tick < COOLDOWN_TICKS):
+                and tick - self._last_trigger_tick < TAP_DEBOUNCE_TICKS):
+            return False, None
+        pending = self.pending_card_cost(tick)
+        effective = elixir - pending
+        if effective < WAVE_EXCEPTION_EFFECTIVE:
             return False, None
 
         musks = _alive(frame, team, MUSKETEER)
         if not musks:
             return False, None
         present: set[Any] = set()
-        target: Any | None = None
+        tracked: list[tuple[Any, dict[str, Any]]] = []
         for u in musks:
             uid = getattr(u, "uid", id(u))
             present.add(uid)
             rec = self._spawns.get(uid)
             if rec is None:
-                # Prefer the frame's deploy age; fallback to first sighting.
                 age_ms = int(getattr(u, "age_ms", 0) or 0)
                 rec = {"first": tick - age_ms // TICK_MS, "last": tick, "fired": False}
                 self._spawns[uid] = rec
@@ -933,84 +1033,179 @@ class HeroAbilityTapper:
                           f"uid={uid} tick={tick} elixir={elixir:.1f} "
                           f"hp={_hp_frac(u):.2f}")
             rec["last"] = tick
-            if not rec["fired"] and target is None:
-                target = u
+            tracked.append((u, rec))
         for uid in list(self._spawns):
             if uid not in present and tick - int(self._spawns[uid]["last"]) > SPAWN_PRUNE_TICKS:
                 del self._spawns[uid]
-        if target is None:  # this (single-use) spawn already fired
-            return False, None
-        uid = getattr(target, "uid", id(target))
-        rec = self._spawns[uid]
-        age = tick - int(rec["first"])
-        if age < MIN_ALIVE_TICKS:
-            return False, None
-        hp = _hp_frac(target)
-        if hp < MIN_HP_FRAC:
+        if not tracked:
             return False, None
 
-        my_y = float(getattr(target, "y", 0))
-        direction = 1.0 if team == 0 else -1.0
-        our_side = (my_y < BRIDGE_Y) if team == 0 else (my_y > BRIDGE_Y)
-        near_bridge = (
-            (my_y >= BRIDGE_Y - BRIDGE_TILES_FROM_RIVER * TILE) if team == 0
-            else (my_y <= BRIDGE_Y + BRIDGE_TILES_FROM_RIVER * TILE)
+        units = list(getattr(frame, "units", []) or [])
+        hand = {_base_name(str(c)) for c in (getattr(player, "hand", []) or [])}
+        cannon_in_hand = "Cannon" in hand
+        cannon_on_field = any(
+            int(getattr(u, "team", -1)) == team
+            and _base_name(str(getattr(u, "name", "") or "")) == "Cannon"
+            and not (getattr(u, "hp", None) is not None and int(u.hp) <= 0)
+            for u in units
         )
+        enemy = [
+            u for u in units
+            if int(getattr(u, "team", -1)) != team
+            and not (getattr(u, "hp", None) is not None and int(u.hp) <= 0)
+        ]
 
-        tanks: list[tuple[float, str]] = []
-        crowd = 0
-        nearest_crowd = 0.0
-        defenders: list[float] = []
-        priority = _high_priority_near(frame, team, musks)
-        for u in (getattr(frame, "units", []) or []):
-            if int(getattr(u, "team", -1)) == team:
+        for musk, rec in tracked:
+            if rec["fired"]:
                 continue
-            hp_u = getattr(u, "hp", None)
-            if hp_u is not None and int(hp_u) <= 0:
+            if tick - int(rec["first"]) < MIN_ALIVE_TICKS:
                 continue
-            name = str(getattr(u, "name", ""))
-            base_name = _base_name(name)
-            ux, uy = float(getattr(u, "x", 0)), float(getattr(u, "y", 0))
-            ahead = (uy - my_y) * direction / TILE
-            if ahead <= 0:
+            hp = _hp_frac(musk)
+            if hp < MUSKETEER_MIN_HP_FRAC:
                 continue
-            kind = int(getattr(u, "kind", 0) or 0)
-            if base_name in TANK_NAMES and ahead <= TANK_RANGE_TILES:
-                tanks.append((ahead, name))
-            if kind == 0:  # troop (buildings/towers are not crowd)
-                if ahead <= CROWD_RANGE_TILES:
-                    crowd += 1
-                    nearest_crowd = max(nearest_crowd, ahead)
-                if ahead <= BRIDGE_RANGE_TILES:
-                    defenders.append(ahead)
-            elif kind in (2, 3) and ahead <= BRIDGE_RANGE_TILES:  # enemy tower
-                defenders.append(ahead)
+            mx = float(getattr(musk, "x", 0))
+            my = float(getattr(musk, "y", 0))
+            direction = 1.0 if team == 0 else -1.0
+            if team == 0:
+                if my >= BRIDGE_Y:
+                    continue
+            else:
+                if my <= BRIDGE_Y:
+                    continue
+            sx = mx
+            sy = my + direction * TURRET_SPAWN_TILES * TILE
+            # Defensive turret must land on our side and outside enemy tower range.
+            if team == 0 and sy > SPAWN_ENEMY_SIDE_LIMIT_TILES * TILE:
+                continue
+            if team == 1 and sy < (32.0 - SPAWN_ENEMY_SIDE_LIMIT_TILES) * TILE:
+                continue
+            if any(
+                int(getattr(u, "team", -1)) != team
+                and int(getattr(u, "kind", 0) or 0) in (2, 3)
+                and not (getattr(u, "hp", None) is not None and int(u.hp) <= 0)
+                and math.hypot(float(getattr(u, "x", 0)) - sx,
+                               float(getattr(u, "y", 0)) - sy)
+                <= SPAWN_TOWER_CLEAR_TILES * TILE
+                for u in units
+            ):
+                continue
 
-        allow_priority = bool(priority) and elixir >= prio_floor
-        reason = ""
-        if our_side and tanks:
-            ahead, name = min(tanks)
-            reason = f"tank:{name}@{ahead:.1f}"
-        elif our_side and crowd >= CROWD_MIN:
-            reason = f"crowd:{crowd}@{nearest_crowd:.1f}"
-        elif allow_priority:
-            dist, name = min(priority)
-            reason = f"priority:{_base_name(name)}@{dist / TILE:.1f}"
-        elif (near_bridge and hp >= BRIDGE_HP_FRAC and defenders
-              and elixir >= bridge_floor):
-            reason = f"bridge:defender@{min(defenders):.1f}"
-        if not reason:
-            return False, None
-        # Normal path keeps ``gen_floor`` so enough elixir remains for cheap
-        # defence (Log / Ice Spirits / Skeletons); when ``min_elixir`` is set
-        # (e.g. 8.0 live), every trigger path respects it.
-        if not allow_priority and elixir < gen_floor:
-            return False, None
+            hero_max = float(getattr(musk, "max_hp", 0) or 0)
+            if hero_max <= 0:
+                hero_max = float(getattr(musk, "hp", 0) or 1.0) / max(hp, 1e-6)
 
-        req = TapRequest(ABILITY_MUSKETEER, tick, elixir, reason, hp)
-        self._last_trigger_tick = tick
-        rec["fired"] = True
-        return True, req
+            # T0 — defensive pull/block of a real building-targeting win condition.
+            bt: list[tuple[float, str, float, float]] = []
+            for u in enemy:
+                if int(getattr(u, "kind", 0) or 0) != 0:
+                    continue
+                base = _base_name(str(getattr(u, "name", "") or ""))
+                if base not in BT_PULL or base in BT_NEVER:
+                    continue
+                ux = float(getattr(u, "x", 0)); uy = float(getattr(u, "y", 0))
+                ahead = (uy - my) * direction / TILE
+                lateral = abs(ux - sx) / TILE
+                d_spawn = math.hypot(ux - sx, uy - sy) / TILE
+                if lateral > MUSKETEER_CLUSTER_RANGE_TILES:
+                    continue
+                if ahead < MUSKETEER_PULL_AHEAD_MIN_TILES or ahead > MUSKETEER_PULL_AHEAD_MAX_TILES:
+                    continue
+                if d_spawn > MUSKETEER_TURRET_DIST_MAX_TILES:
+                    continue
+                speed = float(BT_SPEED_TPS.get(base, DEFAULT_GROUND_SPEED_TPS))
+                eta = d_spawn / max(speed, 1e-6)
+                if not (1.0 <= eta <= 3.5):
+                    continue
+                bt.append((eta, base, ahead, d_spawn))
+            if bt:
+                if effective >= MIN_ELIXIR_EFFECTIVE and (
+                    not cannon_in_hand or cannon_on_field or len(bt) >= 2
+                ):
+                    eta, base, ahead, d_spawn = min(bt)
+                    reason = f"pull:{base}@ahead={ahead:.1f},d_spawn={d_spawn:.1f},eta={eta:.1f}"
+                    rec["fired"] = True
+                    self._last_trigger_tick = tick
+                    return True, TapRequest(ABILITY_MUSKETEER, tick, elixir, reason, hp)
+
+            # T1 — high-value same-lane ground wave/cluster.
+            cluster: list[tuple[float, float, float]] = []
+            for u in enemy:
+                if int(getattr(u, "kind", 0) or 0) != 0:
+                    continue
+                if bool(getattr(u, "flying", False)):
+                    continue
+                base = _base_name(str(getattr(u, "name", "") or ""))
+                if base in BT_NEVER:
+                    continue
+                ux = float(getattr(u, "x", 0)); uy = float(getattr(u, "y", 0))
+                ahead = (uy - my) * direction / TILE
+                lateral = abs(ux - sx) / TILE
+                d_spawn = math.hypot(ux - sx, uy - sy) / TILE
+                if lateral > MUSKETEER_CLUSTER_RANGE_TILES:
+                    continue
+                if ahead < MUSKETEER_CLUSTER_AHEAD_MIN_TILES:
+                    continue
+                if d_spawn > MUSKETEER_TURRET_DIST_MAX_TILES:
+                    continue
+                eta = d_spawn / max(DEFAULT_GROUND_SPEED_TPS, 1e-6)
+                if not (1.0 <= eta <= 4.0):
+                    continue
+                mh = float(getattr(u, "max_hp", 0) or 0) or float(getattr(u, "hp", 0) or 0)
+                cluster.append((ahead, d_spawn, mh))
+            if cluster:
+                n_cl = len(cluster)
+                hp_sum = sum(c[2] for c in cluster)
+                qualifies = n_cl >= 3 or (n_cl >= 2 and hp_sum >= 1.5 * hero_max)
+                log_cover = (
+                    "Log" in hand and n_cl >= 2
+                    and all(c[2] <= 0.40 * hero_max for c in cluster)
+                )
+                if qualifies and not log_cover:
+                    eff_ok = effective >= MIN_ELIXIR_EFFECTIVE
+                    if (not eff_ok and self.allow_wave_exception and n_cl >= 2
+                            and hp_sum >= 1.5 * hero_max and hp >= 0.85
+                            and effective >= WAVE_EXCEPTION_EFFECTIVE):
+                        eff_ok = True
+                    if eff_ok:
+                        min_eta = min(c[1] for c in cluster) / max(DEFAULT_GROUND_SPEED_TPS, 1e-6)
+                        reason = (f"cluster:{n_cl}@{hp_sum / max(hero_max, 1e-6):.1f}x"
+                                  f"@eta={min_eta:.1f}")
+                        rec["fired"] = True
+                        self._last_trigger_tick = tick
+                        return True, TapRequest(ABILITY_MUSKETEER, tick, elixir, reason, hp)
+
+            # T1b — intercept heavy non-building-targeting melee only in front.
+            if effective >= MIN_ELIXIR_EFFECTIVE and not cannon_in_hand:
+                for u in enemy:
+                    if int(getattr(u, "kind", 0) or 0) != 0:
+                        continue
+                    if bool(getattr(u, "flying", False)):
+                        continue
+                    base = _base_name(str(getattr(u, "name", "") or ""))
+                    if base in BT_PULL or base in BT_NEVER:
+                        continue
+                    ux = float(getattr(u, "x", 0)); uy = float(getattr(u, "y", 0))
+                    ahead = (uy - my) * direction / TILE
+                    lateral = abs(ux - sx) / TILE
+                    d_spawn = math.hypot(ux - sx, uy - sy) / TILE
+                    if lateral > MUSKETEER_INTERCEPT_RANGE_TILES:
+                        continue
+                    if ahead < MUSKETEER_INTERCEPT_AHEAD_MIN_TILES:
+                        continue
+                    if d_spawn > MUSKETEER_INTERCEPT_DIST_MAX_TILES:
+                        continue
+                    enemy_max = float(getattr(u, "max_hp", 0) or 0) or float(getattr(u, "hp", 0) or 0)
+                    enemy_hp = float(getattr(u, "hp", 0) or 0)
+                    if enemy_max < 1.2 * hero_max:
+                        continue
+                    if not (hp <= 0.85 or enemy_hp >= 1.6 * hero_max):
+                        continue
+                    reason = f"intercept:{base}@ahead={ahead:.1f},d_spawn={d_spawn:.1f}"
+                    rec["fired"] = True
+                    self._last_trigger_tick = tick
+                    return True, TapRequest(ABILITY_MUSKETEER, tick, elixir, reason, hp)
+
+        return False, None
 
     # -- per-frame hook ----------------------------------------------------
 
@@ -1035,7 +1230,7 @@ class HeroAbilityTapper:
             for em in emits:
                 aid = str(em.get("ability_id", ""))
                 brain_cd_ok = (self._last_trigger_tick is None
-                               or tick - self._last_trigger_tick >= COOLDOWN_TICKS)
+                               or tick - self._last_trigger_tick >= TAP_DEBOUNCE_TICKS)
                 priority = bool(_high_priority_near(frame, team))
                 floor = prio_floor if priority else gen_floor
                 if self.hero in ("auto", "musketeer") and "Musketeer" in aid and brain_cd_ok and elixir >= floor:

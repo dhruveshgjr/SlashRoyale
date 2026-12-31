@@ -444,6 +444,14 @@ def _play_session(link, bridge, *, dry_run: bool, publisher, decode_frame, frame
                 )
                 continue
             link.send_play(next_id, play.hand_slot, play.x, play.y, play.tick)
+            if ability_tapper is not None:
+                try:
+                    from hog26.hero_ability import card_elixir_cost
+                    ability_tapper.note_card_play(
+                        int(play.tick), card_elixir_cost(str(getattr(play, "card", "")))
+                    )
+                except Exception:
+                    pass
             inflight[next_id] = play
             waiting_for, next_id, sent = next_id, next_id + 1, sent + 1
             print(
