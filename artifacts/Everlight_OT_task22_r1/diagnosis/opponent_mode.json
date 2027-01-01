@@ -1,0 +1,7 @@
+{
+  "task": "D2 opponent mode",
+  "status": "NOT_RUN_CAP",
+  "lockstep_sampling_blocker": "finetune_everlight._lockstep_games hardcodes opp BatchedPolicy(mode=argmax); sampled lockstep opponents require protected edit -> BLOCKER arm",
+  "bridge_sampled_arm": "not run (180-min cap consumed by D1+D3); H2 cannot be confirmed",
+  "existing_evidence": "lockstep training opponents were argmax (protected code) while bridge gate opponents are bridge-greedy+anti-leak40; D1 arm4 (stock/al0 agent) vs arm1 shows agent wrapper does not explain regression, but opp-mode itself remains untested -> H2 not confirmed (no evidence), not refuted by direct test"
+}

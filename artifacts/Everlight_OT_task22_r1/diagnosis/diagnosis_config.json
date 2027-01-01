@@ -1,0 +1,23 @@
+{
+  "task": "Task-22 diagnosis sprint (inference-only)",
+  "mode": "d3-lava-audit",
+  "base_checkpoint": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r3/best_blue.pt",
+  "candidate_checkpoint": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_OT_task22_r1/upd_060.pt",
+  "also_inspected": [
+    "upd_020.pt",
+    "upd_040.pt (trajectory only if time permits)"
+  ],
+  "seed_families": {
+    "lockstep_D0_fresh": 910000,
+    "bridge_D1_D2_D3": "gate seeds 50000+ subset (same-seed ablation design; arm1 reuses gate_eval rows -- documented deviation from fresh-seed D0 bridge due to 180-min cap)"
+  },
+  "disjoint_from": [
+    "training 950000+",
+    "training-eval 880000+",
+    "GY audit 70000+"
+  ],
+  "gate_json_unchanged": true,
+  "git_head": "de5718b69e1dd83651152860d4538fef152867c9",
+  "git_diff_sha16": "3eb0b17b39ab8f91",
+  "n_seeds": 10
+}

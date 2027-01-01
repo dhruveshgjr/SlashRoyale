@@ -1,0 +1,99 @@
+{
+  "lethal": {
+    "games": 140,
+    "lt1000": 97,
+    "fell": 80,
+    "lt1000_win": 62,
+    "ot_lt1000": 91,
+    "ot_fell": 74,
+    "reg_lt1000": 6,
+    "reg_fell": 6
+  },
+  "archetypes": {
+    "Log Bait": {
+      "games": 10,
+      "wins": 4,
+      "ot": 10
+    },
+    "Elixir Golem": {
+      "games": 4,
+      "wins": 1,
+      "ot": 4
+    },
+    "Miner Control": {
+      "games": 5,
+      "wins": 2,
+      "ot": 5
+    },
+    "Royal Hogs": {
+      "games": 9,
+      "wins": 4,
+      "ot": 8
+    },
+    "Bridge Spam / Pekka": {
+      "games": 29,
+      "wins": 16,
+      "ot": 28
+    },
+    "Siege (X-Bow/Mortar)": {
+      "games": 7,
+      "wins": 3,
+      "ot": 7
+    },
+    "Graveyard": {
+      "games": 6,
+      "wins": 1,
+      "ot": 6
+    },
+    "Other / Off-Meta": {
+      "games": 15,
+      "wins": 8,
+      "ot": 14
+    },
+    "Golem": {
+      "games": 11,
+      "wins": 8,
+      "ot": 8
+    },
+    "Sparky": {
+      "games": 8,
+      "wins": 2,
+      "ot": 7
+    },
+    "Giant Beatdown": {
+      "games": 6,
+      "wins": 2,
+      "ot": 6
+    },
+    "Goblin Drill": {
+      "games": 10,
+      "wins": 2,
+      "ot": 10
+    },
+    "LumberLoon / Balloon": {
+      "games": 3,
+      "wins": 1,
+      "ot": 3
+    },
+    "Lava Hound": {
+      "games": 5,
+      "wins": 1,
+      "ot": 5
+    },
+    "Hog Cycle": {
+      "games": 9,
+      "wins": 6,
+      "ot": 8
+    },
+    "Mega Knight": {
+      "games": 2,
+      "wins": 1,
+      "ot": 2
+    },
+    "Royal Giant": {
+      "games": 1,
+      "wins": 0,
+      "ot": 1
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[primary] bridge_argmax paired disaster n=120 (tasks=240) workers=8 stop_launch_in=3862s
+[primary] total=240 done=0 todo=240 workers=8
+  [primary] 8/240 (158s, 3.0/min, eta 76.5m) last base_r3 seed=50006 win=1 t=6126
+  [primary] 16/240 (311s, 3.1/min, eta 72.6m) last candidate seed=50015 win=0 t=5381
+  [primary] 24/240 (434s, 3.3/min, eta 65.1m) last candidate seed=50023 win=0 t=4226
+  [primary] 32/240 (569s, 3.4/min, eta 61.6m) last base_r3 seed=50030 win=1 t=6094
+  [primary] 40/240 (714s, 3.4/min, eta 59.5m) last candidate seed=50038 win=0 t=6125
+  [primary] 48/240 (831s, 3.5/min, eta 55.4m) last base_r3 seed=50046 win=1 t=6125
+  [primary] 56/240 (980s, 3.4/min, eta 53.7m) last base_r3 seed=50054 win=1 t=6119
+  [primary] 64/240 (1113s, 3.5/min, eta 51.0m) last candidate seed=50063 win=0 t=4621
+  [primary] 72/240 (1241s, 3.5/min, eta 48.2m) last candidate seed=50071 win=0 t=4427
+  [primary] 80/240 (1406s, 3.4/min, eta 46.9m) last base_r3 seed=50079 win=0 t=5886
+  [primary] 88/240 (1537s, 3.4/min, eta 44.3m) last candidate seed=50086 win=1 t=6111
+  [primary] 96/240 (1685s, 3.4/min, eta 42.1m) last base_r3 seed=50094 win=0 t=6107
+  [primary] 104/240 (1839s, 3.4/min, eta 40.1m) last candidate seed=50102 win=1 t=6120
+  [primary] 112/240 (2005s, 3.4/min, eta 38.2m) last candidate seed=50110 win=1 t=6081
+  [primary] 120/240 (2106s, 3.4/min, eta 35.1m) last candidate seed=50119 win=0 t=3600
+  [primary] 128/240 (2263s, 3.4/min, eta 33.0m) last candidate seed=50127 win=0 t=5336
+  [primary] 136/240 (2394s, 3.4/min, eta 30.5m) last base_r3 seed=50135 win=0 t=5623
+  [primary] 144/240 (2509s, 3.4/min, eta 27.9m) last base_r3 seed=50142 win=1 t=5293
+  [primary] 152/240 (2666s, 3.4/min, eta 25.7m) last base_r3 seed=50151 win=0 t=5636
+  [primary] 160/240 (2823s, 3.4/min, eta 23.5m) last base_r3 seed=50158 win=1 t=6095
+  [primary] 168/240 (2973s, 3.4/min, eta 21.2m) last candidate seed=50166 win=1 t=6115
+  [primary] 176/240 (3119s, 3.4/min, eta 18.9m) last candidate seed=50174 win=1 t=5691
+  [primary] 184/240 (3318s, 3.3/min, eta 16.8m) last candidate seed=50183 win=0 t=5454
+  [primary] 192/240 (3426s, 3.4/min, eta 14.3m) last candidate seed=50191 win=0 t=3888
+  [primary] 200/240 (3566s, 3.4/min, eta 11.9m) last candidate seed=50198 win=1 t=6132
+  [primary] 208/240 (3666s, 3.4/min, eta 9.4m) last base_r3 seed=50206 win=1 t=5984
+  [primary] 216/240 (3801s, 3.4/min, eta 7.0m) last base_r3 seed=50214 win=1 t=5765
+[primary] stop-launch deadline reached; draining in-flight, not launching remaining 16 tasks
+  [primary] 224/240 (3910s, 3.4/min, eta 4.7m) last base_r3 seed=50222 win=0 t=6098
+[primary] verdict=H2_REFUTED partial=True cand_argmax=42.0% cand_ref=44.2% cand_swing=0.0pp base_argmax=50.0% base_ref=49.2% base_swing=0.0pp -> h2_mirror.json

@@ -1,0 +1,495 @@
+{
+  "task": "Task-22 final probe H2 mirror (bridge-argmax)",
+  "timestamp_utc": "2026-12-25T19:19:37Z",
+  "base_checkpoint": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r3/best_blue.pt",
+  "candidate_checkpoint": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_OT_task22_r1/upd_060.pt",
+  "n_specs_target": 120,
+  "n_rows_total": 224,
+  "n_rows_by_arm": {
+    "base_r3": 112,
+    "candidate": 112
+  },
+  "partial": true,
+  "partial_note": "achieved paired n < 120 (stop-launch cap); verdict computed on achieved paired rows and marked partial",
+  "arm_config": {
+    "name": "bridge_argmax",
+    "agent": "SyncedFirstLightBridge gate_bias=0.5 anti_leak=40 bridge_defense=0 hero=off commit_sync=ON sample=False",
+    "opponent": "FirstLightBridge sample=False (explicit) gate_bias=opp_gate(0.5) anti_leak=40 bridge_defense=0 -> fl_debug_server biased_argmax"
+  },
+  "opponent_argmax_runtime_verified": true,
+  "opponent_probe_totals": {
+    "opp_acts": 104321,
+    "payload_sample_true": 0,
+    "echo_debug_sample_true": 0,
+    "gate_bias_min": 0.5,
+    "gate_bias_max": 0.5
+  },
+  "candidate": {
+    "argmax": {
+      "n": 112,
+      "wins": 47,
+      "wr_pct": 42.0,
+      "wilson90": [
+        34.6,
+        49.7
+      ]
+    },
+    "bridge_live_ref": {
+      "n": 112,
+      "wins": 47,
+      "wr_pct": 42.0,
+      "wilson90": [
+        34.6,
+        49.7
+      ]
+    },
+    "bridge_live_ref_full_120": {
+      "n": 120,
+      "wins": 53,
+      "wr_pct": 44.2,
+      "wilson90": [
+        36.9,
+        51.7
+      ]
+    },
+    "by_style": {
+      "drill": {
+        "argmax": {
+          "n": 28,
+          "wins": 13,
+          "wr_pct": 46.4,
+          "wilson90": [
+            31.9,
+            61.6
+          ]
+        },
+        "bridge_live_ref": {
+          "n": 28,
+          "wins": 13,
+          "wr_pct": 46.4,
+          "wilson90": [
+            31.9,
+            61.6
+          ]
+        },
+        "swing_paired": {
+          "n_paired": 28,
+          "delta_pp": 0.0,
+          "ci90": [
+            0.0,
+            0.0
+          ],
+          "wins_base": 13,
+          "wins_cand": 13
+        }
+      },
+      "lava": {
+        "argmax": {
+          "n": 28,
+          "wins": 14,
+          "wr_pct": 50.0,
+          "wilson90": [
+            35.2,
+            64.8
+          ]
+        },
+        "bridge_live_ref": {
+          "n": 28,
+          "wins": 14,
+          "wr_pct": 50.0,
+          "wilson90": [
+            35.2,
+            64.8
+          ]
+        },
+        "swing_paired": {
+          "n_paired": 28,
+          "delta_pp": 0.0,
+          "ci90": [
+            0.0,
+            0.0
+          ],
+          "wins_base": 14,
+          "wins_cand": 14
+        }
+      },
+      "siege": {
+        "argmax": {
+          "n": 28,
+          "wins": 20,
+          "wr_pct": 71.4,
+          "wilson90": [
+            56.0,
+            83.1
+          ]
+        },
+        "bridge_live_ref": {
+          "n": 28,
+          "wins": 20,
+          "wr_pct": 71.4,
+          "wilson90": [
+            56.0,
+            83.1
+          ]
+        },
+        "swing_paired": {
+          "n_paired": 28,
+          "delta_pp": 0.0,
+          "ci90": [
+            0.0,
+            0.0
+          ],
+          "wins_base": 20,
+          "wins_cand": 20
+        }
+      },
+      "graveyard": {
+        "argmax": {
+          "n": 28,
+          "wins": 0,
+          "wr_pct": 0.0,
+          "wilson90": [
+            0.0,
+            8.8
+          ]
+        },
+        "bridge_live_ref": {
+          "n": 28,
+          "wins": 0,
+          "wr_pct": 0.0,
+          "wilson90": [
+            0.0,
+            8.8
+          ]
+        },
+        "swing_paired": {
+          "n_paired": 28,
+          "delta_pp": 0.0,
+          "ci90": [
+            0.0,
+            0.0
+          ],
+          "wins_base": 0,
+          "wins_cand": 0
+        }
+      }
+    },
+    "lava": {
+      "argmax": {
+        "n": 28,
+        "wins": 14,
+        "wr_pct": 50.0,
+        "wilson90": [
+          35.2,
+          64.8
+        ]
+      },
+      "bridge_live_ref": {
+        "n": 28,
+        "wins": 14,
+        "wr_pct": 50.0,
+        "wilson90": [
+          35.2,
+          64.8
+        ]
+      }
+    },
+    "swing_vs_bridge_live_paired": {
+      "n_paired": 112,
+      "delta_pp": 0.0,
+      "ci90": [
+        0.0,
+        0.0
+      ],
+      "wins_base": 47,
+      "wins_cand": 47
+    },
+    "swing_vs_bridge_live_lava_paired": {
+      "n_paired": 28,
+      "delta_pp": 0.0,
+      "ci90": [
+        0.0,
+        0.0
+      ],
+      "wins_base": 14,
+      "wins_cand": 14
+    }
+  },
+  "base": {
+    "argmax": {
+      "n": 112,
+      "wins": 56,
+      "wr_pct": 50.0,
+      "wilson90": [
+        42.3,
+        57.7
+      ]
+    },
+    "bridge_live_ref": {
+      "n": 112,
+      "wins": 56,
+      "wr_pct": 50.0,
+      "wilson90": [
+        42.3,
+        57.7
+      ]
+    },
+    "bridge_live_ref_full_120": {
+      "n": 120,
+      "wins": 59,
+      "wr_pct": 49.2,
+      "wilson90": [
+        41.8,
+        56.6
+      ]
+    },
+    "by_style": {
+      "drill": {
+        "argmax": {
+          "n": 28,
+          "wins": 13,
+          "wr_pct": 46.4,
+          "wilson90": [
+            31.9,
+            61.6
+          ]
+        },
+        "bridge_live_ref": {
+          "n": 28,
+          "wins": 13,
+          "wr_pct": 46.4,
+          "wilson90": [
+            31.9,
+            61.6
+          ]
+        },
+        "swing_paired": {
+          "n_paired": 28,
+          "delta_pp": 0.0,
+          "ci90": [
+            0.0,
+            0.0
+          ],
+          "wins_base": 13,
+          "wins_cand": 13
+        }
+      },
+      "lava": {
+        "argmax": {
+          "n": 28,
+          "wins": 21,
+          "wr_pct": 75.0,
+          "wilson90": [
+            59.8,
+            85.8
+          ]
+        },
+        "bridge_live_ref": {
+          "n": 28,
+          "wins": 21,
+          "wr_pct": 75.0,
+          "wilson90": [
+            59.8,
+            85.8
+          ]
+        },
+        "swing_paired": {
+          "n_paired": 28,
+          "delta_pp": 0.0,
+          "ci90": [
+            0.0,
+            0.0
+          ],
+          "wins_base": 21,
+          "wins_cand": 21
+        }
+      },
+      "siege": {
+        "argmax": {
+          "n": 28,
+          "wins": 21,
+          "wr_pct": 75.0,
+          "wilson90": [
+            59.8,
+            85.8
+          ]
+        },
+        "bridge_live_ref": {
+          "n": 28,
+          "wins": 21,
+          "wr_pct": 75.0,
+          "wilson90": [
+            59.8,
+            85.8
+          ]
+        },
+        "swing_paired": {
+          "n_paired": 28,
+          "delta_pp": 0.0,
+          "ci90": [
+            0.0,
+            0.0
+          ],
+          "wins_base": 21,
+          "wins_cand": 21
+        }
+      },
+      "graveyard": {
+        "argmax": {
+          "n": 28,
+          "wins": 1,
+          "wr_pct": 3.6,
+          "wilson90": [
+            0.8,
+            14.5
+          ]
+        },
+        "bridge_live_ref": {
+          "n": 28,
+          "wins": 1,
+          "wr_pct": 3.6,
+          "wilson90": [
+            0.8,
+            14.5
+          ]
+        },
+        "swing_paired": {
+          "n_paired": 28,
+          "delta_pp": 0.0,
+          "ci90": [
+            0.0,
+            0.0
+          ],
+          "wins_base": 1,
+          "wins_cand": 1
+        }
+      }
+    },
+    "lava": {
+      "argmax": {
+        "n": 28,
+        "wins": 21,
+        "wr_pct": 75.0,
+        "wilson90": [
+          59.8,
+          85.8
+        ]
+      },
+      "bridge_live_ref": {
+        "n": 28,
+        "wins": 21,
+        "wr_pct": 75.0,
+        "wilson90": [
+          59.8,
+          85.8
+        ]
+      }
+    },
+    "swing_vs_bridge_live_paired": {
+      "n_paired": 112,
+      "delta_pp": 0.0,
+      "ci90": [
+        0.0,
+        0.0
+      ],
+      "wins_base": 56,
+      "wins_cand": 56
+    },
+    "swing_vs_bridge_live_lava_paired": {
+      "n_paired": 28,
+      "delta_pp": 0.0,
+      "ci90": [
+        0.0,
+        0.0
+      ],
+      "wins_base": 21,
+      "wins_cand": 21
+    }
+  },
+  "swings": {
+    "candidate_swing_pp": 0.0,
+    "candidate_swing_ci90": [
+      0.0,
+      0.0
+    ],
+    "base_swing_pp": 0.0,
+    "base_swing_ci90": [
+      0.0,
+      0.0
+    ],
+    "candidate_lava_swing_pp": 0.0,
+    "base_lava_swing_pp": 0.0
+  },
+  "candidate_vs_base_argmax_paired": {
+    "n_paired": 112,
+    "delta_pp": -8.04,
+    "ci90": [
+      -16.92,
+      0.85
+    ],
+    "wins_base": 56,
+    "wins_cand": 47
+  },
+  "candidate_vs_base_bridge_live_ref_paired": {
+    "n_paired": 120,
+    "delta_pp": -5.0,
+    "ci90": [
+      -13.67,
+      3.67
+    ],
+    "wins_base": 59,
+    "wins_cand": 53
+  },
+  "gate_row_identity": {
+    "candidate": {
+      "shared_specs": 112,
+      "identical_deterministic_fields": 112
+    },
+    "base_r3": {
+      "shared_specs": 112,
+      "identical_deterministic_fields": 112
+    }
+  },
+  "agent_bridge_stats_totals": {
+    "anti_leak_forced": 25,
+    "bridge_defense_forced": 0,
+    "refused_rollback": 0,
+    "hand_substituted": 80,
+    "pending_timeouts": 421,
+    "spell_event_pos_fallback": 1922,
+    "building_blocked_dropped": 0,
+    "building_tile_nudged": 206,
+    "elixir_sanity_dropped": 0,
+    "refusal_commit_missed": 0,
+    "commit_failed": 0,
+    "commit_refused": 0,
+    "commit_slot_fallback": 0,
+    "commit_tile_approx": 0,
+    "start_failures": 0,
+    "act_failures": 0
+  },
+  "opponent_bridge_stats_totals": {
+    "anti_leak_forced": 197,
+    "bridge_defense_forced": 0,
+    "refused_rollback": 0,
+    "hand_substituted": 167,
+    "pending_timeouts": 861,
+    "spell_event_pos_fallback": 2415,
+    "building_blocked_dropped": 0,
+    "building_tile_nudged": 618,
+    "elixir_sanity_dropped": 0,
+    "refusal_commit_missed": 0,
+    "commit_failed": 0,
+    "commit_refused": 0,
+    "commit_slot_fallback": 0,
+    "commit_tile_approx": 0,
+    "start_failures": 0,
+    "act_failures": 0
+  },
+  "pre_registered_rule": {
+    "H2_CONFIRMED": "candidate_swing_pp >= +10.0 AND base_swing_pp <= +4.0",
+    "H2_REFUTED": "otherwise"
+  },
+  "verdict": "H2_REFUTED",
+  "verdict_note": "H2 REFUTED: forcing bridge opponent to argmax does not recover candidate disaster WR beyond the pre-registered +10pp threshold -> STOP_TRAINING_FINAL; r3 remains live default"
+}

@@ -1,0 +1,12 @@
+{
+  "step": 0,
+  "head": "63b0556",
+  "branch": "phase0-correctness-repair",
+  "fl_debug_server_py": "clean (committed 18ac6ca); untouched by Task-22",
+  "ot_start_primitive": {
+    "exists": true,
+    "mechanism": "royalegym.protocol.MatchSetup.start_tick + tower_hp, set by a wrapper StateMutator around DefaultStateMutator (precedent: hog26/diag_red_handicap._make_handicap_mutator); no protected-file edit required",
+    "probe": "make_league4_env + wrapper mutator start_tick=3600 -> battle_state.tick=3600; tower_hp override [4824,800,3052] honored"
+  },
+  "baseline_porcelain_recorded": "see task transcript Step 0 (6 modified + untracked pre-existing owner files; none touched)"
+}

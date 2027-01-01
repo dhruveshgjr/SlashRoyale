@@ -1,0 +1,61 @@
+{
+  "task": "20-stageA",
+  "n_per_arm": 140,
+  "seed_base": 30000,
+  "decision_ms": 500,
+  "workers": 6,
+  "arms": [
+    "baseline"
+  ],
+  "arm_configs": {
+    "baseline": {
+      "ckpt": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r3/best_blue.pt",
+      "kind": "stock",
+      "ot_off": true,
+      "gate_bias": 0.5,
+      "sample": false,
+      "anti_leak_ticks": 40,
+      "hero_coding": "off",
+      "enable_hero_abilities": false,
+      "tapper": false
+    }
+  },
+  "opp_styles": [
+    {
+      "style": "v80_050",
+      "ckpt": "/Users/dhruveshgujar/Desktop/Slash_royale/refs/FirstLight_CR_yes_delay/checkpoints/Everlight/v15-general-il100-kl5e-2-v80.pt",
+      "gate": 0.5,
+      "deck": null
+    },
+    {
+      "style": "v80_080",
+      "ckpt": "/Users/dhruveshgujar/Desktop/Slash_royale/refs/FirstLight_CR_yes_delay/checkpoints/Everlight/v15-general-il100-kl5e-2-v80.pt",
+      "gate": 0.8,
+      "deck": null
+    },
+    {
+      "style": "bs_pekka",
+      "ckpt": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_red_exploiters_bs/l4_pekka_bridge/best_red.pt",
+      "gate": 0.5,
+      "deck": "l4_pekka_bridge"
+    },
+    {
+      "style": "bs_ram",
+      "ckpt": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_red_exploiters_bs/l4_ram_ewiz_hut/best_red.pt",
+      "gate": 0.5,
+      "deck": "l4_ram_ewiz_hut"
+    }
+  ],
+  "checkpoints_sha256": {
+    "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r2/best_blue.pt": "9a37b0ec9af8b86215400363e16fdbf79a3605627e5c527dabdedb6fea2fdeee",
+    "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_blue_league_r3/best_blue.pt": "55a2c60f60ca3b426331beadf015d674eb1f2cd48012d11c92ab402aaccd3e30",
+    "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_red_exploiters_bs/l4_pekka_bridge/best_red.pt": "2f0250546bf4f519092ebc6590845543bd339e82f9879f79e2b535ebbf0a05ef",
+    "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/Everlight_red_exploiters_bs/l4_ram_ewiz_hut/best_red.pt": "a9fd4a9a21918d824edaafaf891b5cbc5b5df2cfa8a9502f56804139bfdaf43f",
+    "/Users/dhruveshgujar/Desktop/Slash_royale/refs/FirstLight_CR_yes_delay/checkpoints/Everlight/v15-general-il100-kl5e-2-v80.pt": "39e3a6e9929227aea0ad9841c5aa050ac10fa0061b8aa969708331a0f73adf12"
+  },
+  "client": "16.635",
+  "command_delay_ticks": 20,
+  "git_head": "05ebbc02e9b2286b9f867aea79f9e83e27a997a5",
+  "git_diff_sha16": "38e5ff46be8563b1",
+  "note": "refusals structural 0 in-sim; OT-off arms restore pre-19.3 phase in subclass"
+}

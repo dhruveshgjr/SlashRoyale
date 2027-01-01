@@ -1,0 +1,20 @@
+[
+  {
+    "workers": 2,
+    "run": "det_a (--limit 2 --workers 2)",
+    "wall_seconds": 112.0,
+    "seconds_per_game": 56.0
+  },
+  {
+    "workers": 2,
+    "run": "det_b (--limit 2 --workers 2)",
+    "wall_seconds": 101.0,
+    "seconds_per_game": 50.5
+  },
+  {
+    "workers": 8,
+    "run": "bench_w8 (--limit 2 --workers 8)",
+    "wall_seconds": 103.0,
+    "seconds_per_game": 51.5
+  }
+]

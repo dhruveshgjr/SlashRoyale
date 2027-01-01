@@ -1,0 +1,20 @@
+{
+  "gate_name": "Task22 OT targeted sim gate",
+  "base_checkpoint": "artifacts/Everlight_blue_league_r3/best_blue.pt",
+  "n_paired_games": 300,
+  "eval_seeds": "fresh, disjoint from all training seeds",
+  "eval_seed_base": 50000,
+  "pass_criteria": {
+    "paired_delta_pp_min": 5.0,
+    "ci90_lower_pp_min": 0.0,
+    "general_retention_floor_pp": -3.5,
+    "disaster_cell_floor_pp": -5.0,
+    "elixir_avg_min": 5.45,
+    "under_3_el_rate_max": 0.145,
+    "nan_trips_max": 0
+  },
+  "live_exam": "only if sim gate passes",
+  "rollback": "r3 best_blue.pt remains live default on fail",
+  "pre_registered_at": "2026-12-25 before any Task-22 training",
+  "notes": "Paired candidate vs r3 base, identical seeds/opponents/flags (SyncedFirstLightBridge, gate-bias 0.5, anti-leak 40, bridge-defense 0, hero off). Disaster cells = Drill/Lava/Siege/Graveyard styles; general retention = v80_050/v80_080 styles. CI90 on paired per-game win differences (normal approx)."
+}

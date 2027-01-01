@@ -1,0 +1,277 @@
+{
+  "pool_file": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/path_a/r5_calibration/agent_opening/pool_v2_live_losses.json",
+  "pool_sha256": "bfccf175d182964d99b034ac4e25ca6fc0ea8e37764cd03763d758d8644db19d",
+  "schema_compatible_with": [
+    "hog26/live_pool.py (seed_range disjoint check, classify_archetype, largest_remainder)",
+    "hog26/live_pool_eval.py (--pool spec loader keys & consecutive seeds)"
+  ],
+  "sources": {
+    "arm1": {
+      "sessions": 15,
+      "total_games": 150,
+      "outcomes": {
+        "draw": 1,
+        "loss": 73,
+        "win": 76
+      },
+      "losses": 73,
+      "reached_lt1000": 28,
+      "never_reached_lt1000": 45,
+      "reached_pct": 38.36,
+      "undecoded_hp": 0,
+      "decode_errors": 0,
+      "missing_files": 0,
+      "bad_decks": 0,
+      "forms_from_index": 73,
+      "forms_from_frames": 0,
+      "unmapped_evolved_names": [
+        "AngryBarbarian_EV1_2",
+        "Furnace_EV1",
+        "Recruit_EV1",
+        "RoyalHog_EV1_Grounded",
+        "electro_dragon_ev1"
+      ],
+      "unmapped_hero_names": [
+        "GoblinHero",
+        "GoblinHero_Flag_Building"
+      ],
+      "loss_archetypes": {
+        "Bridge Spam / Pekka": 9,
+        "Giant Beatdown": 5,
+        "Goblin Drill": 3,
+        "Golem": 8,
+        "Graveyard": 9,
+        "Hog Cycle": 9,
+        "Lava Hound": 3,
+        "Log Bait": 2,
+        "LumberLoon / Balloon": 4,
+        "Miner Control": 2,
+        "Other / Off-Meta": 9,
+        "Royal Hogs": 3,
+        "Siege (X-Bow/Mortar)": 2,
+        "Sparky": 5
+      }
+    },
+    "r3": {
+      "sessions": 14,
+      "total_games": 141,
+      "outcomes": {
+        "loss": 75,
+        "win": 66
+      },
+      "losses": 75,
+      "reached_lt1000": 37,
+      "never_reached_lt1000": 38,
+      "reached_pct": 49.33,
+      "undecoded_hp": 0,
+      "decode_errors": 0,
+      "missing_files": 0,
+      "bad_decks": 0,
+      "forms_from_index": 0,
+      "forms_from_frames": 75,
+      "unmapped_evolved_names": [
+        "AngryBarbarian_EV1_2",
+        "Barbarian_EV1",
+        "Furnace_EV1",
+        "Recruit_EV1",
+        "RoyalHog_EV1_Grounded",
+        "SpearGoblinGiant_EV1"
+      ],
+      "unmapped_hero_names": [
+        "GoblinHero",
+        "GoblinHero_Flag_Building"
+      ],
+      "loss_archetypes": {
+        "Bridge Spam / Pekka": 14,
+        "Elixir Golem": 3,
+        "Giant Beatdown": 4,
+        "Goblin Drill": 2,
+        "Golem": 6,
+        "Graveyard": 5,
+        "Hog Cycle": 2,
+        "Lava Hound": 1,
+        "Log Bait": 7,
+        "LumberLoon / Balloon": 1,
+        "Miner Control": 2,
+        "Other / Off-Meta": 9,
+        "Royal Giant": 1,
+        "Royal Hogs": 8,
+        "Siege (X-Bow/Mortar)": 5,
+        "Sparky": 5
+      }
+    }
+  },
+  "r3_reconciliation": {
+    "matches_loss_review_all_games_archetype_counts": true,
+    "matches_loss_review_all_games_archetype_wins": true,
+    "matches_loss_review_loss_archetype_counts": true,
+    "matches_loss_review_reached_lt1000_losses": true,
+    "matches_loss_review_never_lt1000_losses": true,
+    "expected_r3_loss_archetypes": {
+      "Bridge Spam / Pekka": 14,
+      "Elixir Golem": 3,
+      "Giant Beatdown": 4,
+      "Goblin Drill": 2,
+      "Golem": 6,
+      "Graveyard": 5,
+      "Hog Cycle": 2,
+      "Lava Hound": 1,
+      "Log Bait": 7,
+      "LumberLoon / Balloon": 1,
+      "Miner Control": 2,
+      "Other / Off-Meta": 9,
+      "Royal Giant": 1,
+      "Royal Hogs": 8,
+      "Siege (X-Bow/Mortar)": 5,
+      "Sparky": 5
+    }
+  },
+  "dedup": {
+    "pre_dedup_losses": 148,
+    "post_dedup_losses": 148,
+    "duplicates_removed": 0,
+    "duplicates": []
+  },
+  "combined_unique": {
+    "losses": 148,
+    "reached_lt1000": 65,
+    "never_reached_lt1000": 83,
+    "reached_pct": 43.92,
+    "unique_decks": 126,
+    "archetypes": {
+      "Bridge Spam / Pekka": 23,
+      "Elixir Golem": 3,
+      "Giant Beatdown": 9,
+      "Goblin Drill": 5,
+      "Golem": 14,
+      "Graveyard": 14,
+      "Hog Cycle": 11,
+      "Lava Hound": 4,
+      "Log Bait": 9,
+      "LumberLoon / Balloon": 5,
+      "Miner Control": 4,
+      "Other / Off-Meta": 18,
+      "Royal Giant": 1,
+      "Royal Hogs": 11,
+      "Siege (X-Bow/Mortar)": 7,
+      "Sparky": 10
+    }
+  },
+  "sampling": {
+    "method": "stratified_largest_remainder_by_source_and_reached_lt1000_sha256_order",
+    "weight_rule": "reached_lt1000=1, never_reached_lt1000=2",
+    "ranked_entries": 231,
+    "n_pairs": 150,
+    "strata_weights": {
+      "arm1|never_lt1000": 90,
+      "arm1|reached_lt1000": 28,
+      "r3|never_lt1000": 76,
+      "r3|reached_lt1000": 37
+    },
+    "strata_quotas": {
+      "arm1|never_lt1000": 59,
+      "arm1|reached_lt1000": 18,
+      "r3|never_lt1000": 49,
+      "r3|reached_lt1000": 24
+    },
+    "selected_by_source": {
+      "arm1": 77,
+      "r3": 73
+    },
+    "selected_reached_lt1000_pairs": 42,
+    "selected_never_lt1000_pairs": 108,
+    "pairs_per_reached_loss": 0.6462,
+    "pairs_per_never_loss": 1.3012,
+    "effective_never_over_reached_weight_ratio": 2.0138,
+    "unique_losses_covered": 125,
+    "never_losses_covered": "83/83",
+    "reached_losses_covered": "42/65",
+    "repeat_histogram": {
+      "1": 100,
+      "2": 25
+    },
+    "max_archetype_diff_vs_global_hamilton": 2,
+    "ideal_global_hamilton_archetypes": {
+      "Bridge Spam / Pekka": 24,
+      "Elixir Golem": 2,
+      "Giant Beatdown": 10,
+      "Goblin Drill": 6,
+      "Golem": 10,
+      "Graveyard": 15,
+      "Hog Cycle": 10,
+      "Lava Hound": 3,
+      "Log Bait": 9,
+      "LumberLoon / Balloon": 5,
+      "Miner Control": 5,
+      "Other / Off-Meta": 20,
+      "Royal Giant": 1,
+      "Royal Hogs": 13,
+      "Siege (X-Bow/Mortar)": 7,
+      "Sparky": 10
+    }
+  },
+  "pool_output": {
+    "specs": 300,
+    "pairs": 150,
+    "seats": {
+      "0": 150,
+      "1": 150
+    },
+    "seed_range": [
+      60000,
+      60299
+    ],
+    "opp_ckpt": "/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/path_a/red_uc_bc/Everlight_red_uc_bc.pt",
+    "opp_gate": 0.8,
+    "opp_style": "red_uc_bc_080",
+    "decode_errors": 0,
+    "missing_files": 0,
+    "undecoded_hp": 0,
+    "archetypes_pairs": {
+      "Bridge Spam / Pekka": 24,
+      "Elixir Golem": 3,
+      "Giant Beatdown": 9,
+      "Goblin Drill": 8,
+      "Golem": 12,
+      "Graveyard": 14,
+      "Hog Cycle": 10,
+      "Lava Hound": 4,
+      "Log Bait": 8,
+      "LumberLoon / Balloon": 4,
+      "Miner Control": 4,
+      "Other / Off-Meta": 18,
+      "Royal Giant": 2,
+      "Royal Hogs": 13,
+      "Siege (X-Bow/Mortar)": 9,
+      "Sparky": 8
+    },
+    "archetypes_specs": {
+      "Bridge Spam / Pekka": 48,
+      "Elixir Golem": 6,
+      "Giant Beatdown": 18,
+      "Goblin Drill": 16,
+      "Golem": 24,
+      "Graveyard": 28,
+      "Hog Cycle": 20,
+      "Lava Hound": 8,
+      "Log Bait": 16,
+      "LumberLoon / Balloon": 8,
+      "Miner Control": 8,
+      "Other / Off-Meta": 36,
+      "Royal Giant": 4,
+      "Royal Hogs": 26,
+      "Siege (X-Bow/Mortar)": 18,
+      "Sparky": 16
+    },
+    "evolved_len_dist_pairs": {
+      "0": 14,
+      "1": 67,
+      "2": 69
+    },
+    "heroes_len_dist_pairs": {
+      "0": 26,
+      "1": 113,
+      "2": 11
+    }
+  }
+}

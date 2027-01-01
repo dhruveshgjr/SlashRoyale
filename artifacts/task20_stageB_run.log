@@ -1,0 +1,25 @@
+task20_screen: 3 arms x 140 paired seeds = 420 games; sidecar=/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20_stageB/run_config.json
+  progress 25/420 (511s) last=A7_r2_both seed=30024 w=1
+  progress 50/420 (951s) last=A7_r2_both seed=30049 w=1
+  progress 75/420 (1413s) last=A7_r2_both seed=30074 w=0
+  progress 100/420 (1839s) last=A7_r2_both seed=30099 w=1
+  progress 125/420 (2294s) last=A7_r2_both seed=30124 w=0
+  progress 150/420 (2766s) last=A3_both seed=30009 w=0
+  progress 175/420 (3183s) last=A3_both seed=30034 w=0
+  progress 200/420 (3547s) last=A3_both seed=30059 w=1
+  progress 225/420 (3984s) last=A3_both seed=30084 w=1
+  progress 250/420 (4392s) last=A3_both seed=30109 w=1
+  progress 275/420 (4876s) last=A3_both seed=30134 w=1
+  progress 300/420 (5288s) last=A5_gate08 seed=30019 w=1
+  progress 325/420 (5667s) last=A5_gate08 seed=30044 w=0
+  progress 350/420 (6071s) last=A5_gate08 seed=30069 w=1
+  progress 375/420 (6486s) last=A5_gate08 seed=30094 w=0
+  progress 400/420 (6910s) last=A5_gate08 seed=30119 w=0
+  progress 420/420 (7224s) last=A5_gate08 seed=30139 w=0
+
+arm                  WR             CI90    act  lt3TV   netHP/g   p99ms
+A7_r2_both        47.1%     [40.3, 54.1]  0.125  0.000        92   144.4  styles=bs_pekka:40.0%(n=35), bs_ram:51.4%(n=35), v80_050:40.0%(n=35), v80_080:57.1%(n=35)
+A3_both           55.7%     [48.8, 62.4]  0.126  0.000        37   157.9  styles=bs_pekka:62.9%(n=35), bs_ram:54.3%(n=35), v80_050:57.1%(n=35), v80_080:48.6%(n=35)
+A5_gate08         42.1%     [35.5, 49.1]  0.128  0.000      -455   158.6  styles=bs_pekka:37.1%(n=35), bs_ram:42.9%(n=35), v80_050:42.9%(n=35), v80_080:45.7%(n=35)
+saved /Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20_stageB/report.json in 7224s
+EXIT=0

@@ -1,0 +1,19 @@
+task20_screen: 2 arms x 140 paired seeds = 280 games; sidecar=/Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20d_sample/run_config.json
+  progress 25/280 (594s) last=baseline seed=42024 w=1
+  progress 50/280 (1142s) last=baseline seed=42049 w=1
+  progress 75/280 (1621s) last=baseline seed=42074 w=1
+  progress 100/280 (2124s) last=baseline seed=42099 w=1
+  progress 125/280 (2552s) last=baseline seed=42124 w=1
+  progress 150/280 (3024s) last=A6_sample seed=42009 w=0
+  progress 175/280 (3397s) last=A6_sample seed=42034 w=1
+  progress 200/280 (3734s) last=A6_sample seed=42059 w=0
+  progress 225/280 (4107s) last=A6_sample seed=42084 w=0
+  progress 250/280 (4560s) last=A6_sample seed=42109 w=0
+  progress 275/280 (4879s) last=A6_sample seed=42134 w=0
+  progress 280/280 (4934s) last=A6_sample seed=42139 w=0
+
+arm                  WR             CI90    act  lt3TV   netHP/g   p99ms
+baseline          56.4%     [49.5, 63.1]  0.125  0.000       157   182.7  styles=bs_pekka:60.0%(n=35), bs_ram:71.4%(n=35), v80_050:40.0%(n=35), v80_080:54.3%(n=35)
+A6_sample          6.4%      [3.8, 10.7]  0.131  0.023     -4377   159.0  styles=bs_pekka:8.6%(n=35), bs_ram:2.9%(n=35), v80_050:5.7%(n=35), v80_080:8.6%(n=35)
+saved /Users/dhruveshgujar/Desktop/Slash_royale/artifacts/task20d_sample/report.json in 4934s
+EXIT=0

@@ -1,0 +1,6249 @@
+{
+  "arm1": {
+    "name": "arm1",
+    "games": 150,
+    "wins": 76,
+    "losses": 73,
+    "draws": 1,
+    "wr_pct": 50.67,
+    "seats": {
+      "0": 90,
+      "1": 60
+    },
+    "decode_errors": 0,
+    "ctx_fallback_total": 0,
+    "wins_summary": {
+      "n": 76,
+      "ticks": {
+        "n": 76,
+        "mean": 4103.066,
+        "std": 1096.319,
+        "min": 1840.0,
+        "q1": 3601.0,
+        "median": 3796.0,
+        "q3": 4838.5,
+        "iqr": 1237.5,
+        "max": 6150.0
+      },
+      "ot_count": 59,
+      "ot_pct": 77.63,
+      "tie_at_3600_count": 39,
+      "tie_at_3600_pct": 51.32,
+      "reached_lt1000_count": 76,
+      "reached_lt1000_pct": 100.0,
+      "first_our_p_dmg_tick": {
+        "n": 72,
+        "mean": 954.889,
+        "std": 613.619,
+        "min": 241.0,
+        "q1": 518.0,
+        "median": 796.5,
+        "q3": 1218.25,
+        "iqr": 700.25,
+        "max": 3430.0
+      },
+      "first_our_p_dmg_lt1000_count": 49,
+      "first_our_p_dmg_lt1000_pct_all": 64.47,
+      "first_our_p_dmg_lt1000_pct_damaged": 68.06,
+      "first_our_p_dmg_le1000_count": 49,
+      "first_our_p_dmg_le1000_pct_all": 64.47,
+      "no_our_p_dmg_count": 4,
+      "no_our_p_dmg_pct": 5.26,
+      "our_p_dmg_buckets": {
+        "0-499": 15,
+        "500-999": 34,
+        "1000-1999": 18,
+        "2000-3599": 5,
+        ">=3600": 0,
+        "never": 4
+      },
+      "our_p_dmg_lt1000_source_hints": {
+        "unit_only": 33,
+        "both_unit_and_spell": 13,
+        "neither_visible": 3
+      },
+      "first_our_any_dmg_tick": {
+        "n": 73,
+        "mean": 952.233,
+        "std": 609.766,
+        "min": 241.0,
+        "q1": 520.0,
+        "median": 782.0,
+        "q3": 1191.0,
+        "iqr": 671.0,
+        "max": 3430.0
+      },
+      "our_p_dmg_by_1000": {
+        "n": 76,
+        "mean": 505.882,
+        "std": 764.124,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 239.0,
+        "q3": 632.5,
+        "iqr": 632.5,
+        "max": 4258.0
+      },
+      "first_opp_p_dmg_tick": {
+        "n": 76,
+        "mean": 685.592,
+        "std": 387.494,
+        "min": 332.0,
+        "q1": 371.75,
+        "median": 525.5,
+        "q3": 952.0,
+        "iqr": 580.25,
+        "max": 1901.0
+      },
+      "first_opp_p_dmg_lt1000_count": 59,
+      "first_opp_p_dmg_lt1000_pct_all": 77.63,
+      "no_opp_p_dmg_count": 0,
+      "no_opp_p_dmg_pct": 0.0,
+      "opp_p_dmg_by_1000": {
+        "n": 76,
+        "mean": 826.303,
+        "std": 1060.736,
+        "min": 0.0,
+        "q1": 51.0,
+        "median": 461.0,
+        "q3": 1071.0,
+        "iqr": 1020.0,
+        "max": 4424.0
+      },
+      "first_p_damaged_counts": {
+        "ours": 23,
+        "theirs": 53,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "first_p_damaged_pct": {
+        "ours": 30.26,
+        "theirs": 69.74,
+        "simultaneous": 0.0,
+        "none": 0.0
+      },
+      "first_p_damaged_ticks": {
+        "ours": {
+          "n": 23,
+          "mean": 502.217,
+          "std": 231.934,
+          "min": 241.0,
+          "q1": 321.0,
+          "median": 452.0,
+          "q3": 596.5,
+          "iqr": 275.5,
+          "max": 1110.0
+        },
+        "theirs": {
+          "n": 53,
+          "mean": 548.849,
+          "std": 261.648,
+          "min": 332.0,
+          "q1": 351.0,
+          "median": 442.0,
+          "q3": 600.0,
+          "iqr": 249.0,
+          "max": 1320.0
+        },
+        "simultaneous": {
+          "n": 0,
+          "mean": null,
+          "std": null,
+          "min": null,
+          "q1": null,
+          "median": null,
+          "q3": null,
+          "iqr": null,
+          "max": null
+        }
+      },
+      "first_any_damaged_counts": {
+        "ours": 23,
+        "theirs": 53,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "n_lt_20_plays": 5,
+      "first20_elixir_game_mean": {
+        "n": 76,
+        "mean": 6.945,
+        "std": 0.771,
+        "min": 4.876,
+        "q1": 6.569,
+        "median": 7.017,
+        "q3": 7.413,
+        "iqr": 0.844,
+        "max": 8.447
+      },
+      "first20_elixir_play_weighted": {
+        "n": 1494,
+        "mean": 6.938,
+        "std": 2.327,
+        "min": 1.01,
+        "q1": 5.02,
+        "median": 7.345,
+        "q3": 9.13,
+        "iqr": 4.11,
+        "max": 10.0
+      },
+      "tick_20th_play": {
+        "n": 71,
+        "mean": 2517.845,
+        "std": 107.495,
+        "min": 2110.0,
+        "q1": 2445.5,
+        "median": 2521.0,
+        "q3": 2600.5,
+        "iqr": 155.0,
+        "max": 2711.0
+      },
+      "first_play_tick": {
+        "n": 76,
+        "mean": 204.0,
+        "std": 12.513,
+        "min": 132.0,
+        "q1": 201.0,
+        "median": 202.0,
+        "q3": 212.0,
+        "iqr": 11.0,
+        "max": 222.0
+      },
+      "cards_lt1000": {
+        "n": 76,
+        "mean": 7.513,
+        "std": 1.361,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 7.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 12.0
+      },
+      "cards_le1000": {
+        "n": 76,
+        "mean": 7.553,
+        "std": 1.321,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 7.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 12.0
+      },
+      "attempted_lt1000": {
+        "n": 76,
+        "mean": 7.513,
+        "std": 1.361,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 7.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 12.0
+      },
+      "refused_lt1000_sum": 0,
+      "refused_total_sum": 10,
+      "elixir_spent_lt1000": {
+        "n": 76,
+        "mean": 18.487,
+        "std": 2.447,
+        "min": 14.0,
+        "q1": 17.0,
+        "median": 19.0,
+        "q3": 20.0,
+        "iqr": 3.0,
+        "max": 27.0
+      },
+      "open_elixir_at_play_game_mean": {
+        "n": 76,
+        "mean": 7.84,
+        "std": 1.08,
+        "min": 5.385,
+        "q1": 6.996,
+        "median": 7.974,
+        "q3": 8.652,
+        "iqr": 1.657,
+        "max": 9.638
+      },
+      "open_elixir_at_play_play_weighted": {
+        "n": 571,
+        "mean": 7.73,
+        "std": 2.211,
+        "min": 1.01,
+        "q1": 5.98,
+        "median": 8.65,
+        "q3": 9.58,
+        "iqr": 3.6,
+        "max": 10.0
+      },
+      "frame_tw_elixir_lt1000": {
+        "n": 76,
+        "mean": 7.06,
+        "std": 0.778,
+        "min": 5.343,
+        "q1": 6.514,
+        "median": 7.089,
+        "q3": 7.743,
+        "iqr": 1.229,
+        "max": 8.46
+      },
+      "cap_ticks_9950_lt1000": {
+        "n": 76,
+        "mean": 38.171,
+        "std": 21.771,
+        "min": 0.0,
+        "q1": 20.0,
+        "median": 36.0,
+        "q3": 50.0,
+        "iqr": 30.0,
+        "max": 99.0
+      },
+      "elixir_leaked_cap_lt1000": {
+        "n": 76,
+        "mean": 0.682,
+        "std": 0.389,
+        "min": 0.0,
+        "q1": 0.357,
+        "median": 0.643,
+        "q3": 0.893,
+        "iqr": 0.536,
+        "max": 1.768
+      },
+      "elixir_leaked_mb_lt1000": {
+        "n": 76,
+        "mean": 0.331,
+        "std": 0.309,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.262,
+        "q3": 0.578,
+        "iqr": 0.578,
+        "max": 1.254
+      },
+      "opp_frame_tw_elixir_lt1000": {
+        "n": 76,
+        "mean": 6.269,
+        "std": 1.141,
+        "min": 3.66,
+        "q1": 5.545,
+        "median": 6.463,
+        "q3": 7.068,
+        "iqr": 1.523,
+        "max": 9.557
+      },
+      "opp_cap_ticks_9950_lt1000": {
+        "n": 76,
+        "mean": 67.263,
+        "std": 106.795,
+        "min": 0.0,
+        "q1": 10.0,
+        "median": 30.5,
+        "q3": 98.25,
+        "iqr": 88.25,
+        "max": 778.0
+      },
+      "opp_elixir_spent_proxy_lt1000": {
+        "n": 76,
+        "mean": 17.455,
+        "std": 3.333,
+        "min": 0.0,
+        "q1": 15.578,
+        "median": 17.994,
+        "q3": 19.828,
+        "iqr": 4.25,
+        "max": 22.892
+      },
+      "our_elixir_spent_proxy_lt1000": {
+        "n": 76,
+        "mean": 17.359,
+        "std": 2.355,
+        "min": 12.592,
+        "q1": 15.562,
+        "median": 17.591,
+        "q3": 18.826,
+        "iqr": 3.264,
+        "max": 24.971
+      },
+      "opp_first_spend_tick": {
+        "n": 75,
+        "mean": 262.733,
+        "std": 74.99,
+        "min": 132.0,
+        "q1": 221.0,
+        "median": 242.0,
+        "q3": 292.0,
+        "iqr": 71.0,
+        "max": 632.0
+      },
+      "hog_total": {
+        "n": 76,
+        "mean": 6.461,
+        "std": 2.695,
+        "min": 2.0,
+        "q1": 5.0,
+        "median": 6.0,
+        "q3": 8.0,
+        "iqr": 3.0,
+        "max": 15.0
+      },
+      "hog_lt1000": {
+        "n": 76,
+        "mean": 1.303,
+        "std": 0.589,
+        "min": 0.0,
+        "q1": 1.0,
+        "median": 1.0,
+        "q3": 2.0,
+        "iqr": 1.0,
+        "max": 2.0
+      },
+      "hog_ge1_lt1000_count": 71,
+      "hog_ge1_lt1000_pct": 93.42,
+      "hog_0_all_game_count": 0,
+      "hog_per_1000_ticks": {
+        "n": 76,
+        "mean": 1.545,
+        "std": 0.363,
+        "min": 0.831,
+        "q1": 1.343,
+        "median": 1.567,
+        "q3": 1.75,
+        "iqr": 0.407,
+        "max": 2.446
+      },
+      "first_hog_tick": {
+        "n": 76,
+        "mean": 414.987,
+        "std": 328.967,
+        "min": 162.0,
+        "q1": 202.0,
+        "median": 265.5,
+        "q3": 463.5,
+        "iqr": 261.5,
+        "max": 1910.0
+      },
+      "avg_hog_tick_game_mean": {
+        "n": 76,
+        "mean": 2274.632,
+        "std": 698.881,
+        "min": 907.333,
+        "q1": 1830.05,
+        "median": 2152.963,
+        "q3": 2581.688,
+        "iqr": 751.637,
+        "max": 3916.2
+      },
+      "avg_hog_tick_play_weighted": {
+        "n": 491,
+        "mean": 2520.432,
+        "std": 1494.129,
+        "min": 162.0,
+        "q1": 1280.0,
+        "median": 2560.0,
+        "q3": 3490.0,
+        "iqr": 2210.0,
+        "max": 5982.0
+      },
+      "avg_hog_tick_lt1000_game_mean": {
+        "n": 71,
+        "mean": 479.035,
+        "std": 195.759,
+        "min": 192.0,
+        "q1": 326.5,
+        "median": 496.5,
+        "q3": 588.75,
+        "iqr": 262.25,
+        "max": 970.0
+      },
+      "avg_hog_tick_lt1000_play_weighted": {
+        "n": 99,
+        "mean": 498.758,
+        "std": 301.268,
+        "min": 162.0,
+        "q1": 206.5,
+        "median": 360.0,
+        "q3": 801.5,
+        "iqr": 595.0,
+        "max": 990.0
+      },
+      "mean_hog_gap": {
+        "n": 76,
+        "mean": 656.121,
+        "std": 142.935,
+        "min": 372.286,
+        "q1": 566.795,
+        "median": 638.1,
+        "q3": 720.625,
+        "iqr": 153.83,
+        "max": 1049.5
+      },
+      "hog_first_play_count": 31,
+      "hog_first_play_pct": 40.79,
+      "hog_in_first2_count": 42,
+      "hog_in_first2_pct": 55.26,
+      "open_cards_total": {
+        "HogRider": 99,
+        "Musketeer": 78,
+        "Cannon": 68,
+        "Fireball": 15,
+        "Log": 42,
+        "IceGolemite": 80,
+        "IceSpirits": 88,
+        "Skeletons": 101
+      },
+      "open_cards_per_game": {
+        "HogRider": 1.3026,
+        "Musketeer": 1.0263,
+        "Cannon": 0.8947,
+        "Fireball": 0.1974,
+        "Log": 0.5526,
+        "IceGolemite": 1.0526,
+        "IceSpirits": 1.1579,
+        "Skeletons": 1.3289
+      },
+      "open_cards_share_pct": {
+        "HogRider": 17.34,
+        "Musketeer": 13.66,
+        "Cannon": 11.91,
+        "Fireball": 2.63,
+        "Log": 7.36,
+        "IceGolemite": 14.01,
+        "IceSpirits": 15.41,
+        "Skeletons": 17.69
+      },
+      "open_total_plays_per_game": 7.5132,
+      "all_cards_total": {
+        "HogRider": 491,
+        "Musketeer": 440,
+        "Cannon": 346,
+        "Fireball": 213,
+        "Log": 315,
+        "IceGolemite": 499,
+        "IceSpirits": 544,
+        "Skeletons": 545
+      },
+      "all_cards_per_game": {
+        "HogRider": 6.4605,
+        "Musketeer": 5.7895,
+        "Cannon": 4.5526,
+        "Fireball": 2.8026,
+        "Log": 4.1447,
+        "IceGolemite": 6.5658,
+        "IceSpirits": 7.1579,
+        "Skeletons": 7.1711
+      },
+      "all_cards_per_1000_ticks": {
+        "HogRider": 1.5746,
+        "Musketeer": 1.411,
+        "Cannon": 1.1096,
+        "Fireball": 0.6831,
+        "Log": 1.0102,
+        "IceGolemite": 1.6002,
+        "IceSpirits": 1.7445,
+        "Skeletons": 1.7477
+      },
+      "all_cards_share_pct": {
+        "HogRider": 14.47,
+        "Musketeer": 12.97,
+        "Cannon": 10.2,
+        "Fireball": 6.28,
+        "Log": 9.28,
+        "IceGolemite": 14.71,
+        "IceSpirits": 16.03,
+        "Skeletons": 16.06
+      },
+      "all_total_plays_per_game": 44.6447
+    },
+    "losses_summary": {
+      "n": 73,
+      "ticks": {
+        "n": 73,
+        "mean": 4229.548,
+        "std": 866.375,
+        "min": 2381.0,
+        "q1": 3610.0,
+        "median": 3970.0,
+        "q3": 4850.0,
+        "iqr": 1240.0,
+        "max": 6140.0
+      },
+      "ot_count": 65,
+      "ot_pct": 89.04,
+      "tie_at_3600_count": 38,
+      "tie_at_3600_pct": 52.05,
+      "reached_lt1000_count": 28,
+      "reached_lt1000_pct": 38.36,
+      "first_our_p_dmg_tick": {
+        "n": 73,
+        "mean": 863.014,
+        "std": 565.767,
+        "min": 212.0,
+        "q1": 542.0,
+        "median": 722.0,
+        "q3": 991.0,
+        "iqr": 449.0,
+        "max": 3110.0
+      },
+      "first_our_p_dmg_lt1000_count": 55,
+      "first_our_p_dmg_lt1000_pct_all": 75.34,
+      "first_our_p_dmg_lt1000_pct_damaged": 75.34,
+      "first_our_p_dmg_le1000_count": 55,
+      "first_our_p_dmg_le1000_pct_all": 75.34,
+      "no_our_p_dmg_count": 0,
+      "no_our_p_dmg_pct": 0.0,
+      "our_p_dmg_buckets": {
+        "0-499": 14,
+        "500-999": 41,
+        "1000-1999": 14,
+        "2000-3599": 4,
+        ">=3600": 0,
+        "never": 0
+      },
+      "our_p_dmg_lt1000_source_hints": {
+        "unit_only": 34,
+        "both_unit_and_spell": 18,
+        "neither_visible": 3
+      },
+      "first_our_any_dmg_tick": {
+        "n": 73,
+        "mean": 863.014,
+        "std": 565.767,
+        "min": 212.0,
+        "q1": 542.0,
+        "median": 722.0,
+        "q3": 991.0,
+        "iqr": 449.0,
+        "max": 3110.0
+      },
+      "our_p_dmg_by_1000": {
+        "n": 73,
+        "mean": 849.616,
+        "std": 1080.216,
+        "min": 0.0,
+        "q1": 65.0,
+        "median": 556.0,
+        "q3": 922.0,
+        "iqr": 857.0,
+        "max": 4358.0
+      },
+      "first_opp_p_dmg_tick": {
+        "n": 73,
+        "mean": 620.904,
+        "std": 390.971,
+        "min": 332.0,
+        "q1": 351.0,
+        "median": 441.0,
+        "q3": 749.0,
+        "iqr": 398.0,
+        "max": 2050.0
+      },
+      "first_opp_p_dmg_lt1000_count": 63,
+      "first_opp_p_dmg_lt1000_pct_all": 86.3,
+      "no_opp_p_dmg_count": 0,
+      "no_opp_p_dmg_pct": 0.0,
+      "opp_p_dmg_by_1000": {
+        "n": 73,
+        "mean": 729.123,
+        "std": 870.46,
+        "min": 0.0,
+        "q1": 122.0,
+        "median": 461.0,
+        "q3": 922.0,
+        "iqr": 800.0,
+        "max": 4013.0
+      },
+      "first_p_damaged_counts": {
+        "ours": 20,
+        "theirs": 52,
+        "simultaneous": 1,
+        "none": 0
+      },
+      "first_p_damaged_pct": {
+        "ours": 27.4,
+        "theirs": 71.23,
+        "simultaneous": 1.37,
+        "none": 0.0
+      },
+      "first_p_damaged_ticks": {
+        "ours": {
+          "n": 20,
+          "mean": 521.3,
+          "std": 233.608,
+          "min": 212.0,
+          "q1": 318.75,
+          "median": 515.5,
+          "q3": 674.0,
+          "iqr": 355.25,
+          "max": 1050.0
+        },
+        "theirs": {
+          "n": 52,
+          "mean": 460.481,
+          "std": 222.027,
+          "min": 332.0,
+          "q1": 342.0,
+          "median": 380.5,
+          "q3": 523.25,
+          "iqr": 181.25,
+          "max": 1740.0
+        },
+        "simultaneous": {
+          "n": 1,
+          "mean": 930.0,
+          "std": 0.0,
+          "min": 930.0,
+          "q1": 930.0,
+          "median": 930.0,
+          "q3": 930.0,
+          "iqr": 0.0,
+          "max": 930.0
+        }
+      },
+      "first_any_damaged_counts": {
+        "ours": 19,
+        "theirs": 53,
+        "simultaneous": 1,
+        "none": 0
+      },
+      "n_lt_20_plays": 2,
+      "first20_elixir_game_mean": {
+        "n": 73,
+        "mean": 6.649,
+        "std": 1.005,
+        "min": 4.292,
+        "q1": 5.886,
+        "median": 6.708,
+        "q3": 7.416,
+        "iqr": 1.53,
+        "max": 8.866
+      },
+      "first20_elixir_play_weighted": {
+        "n": 1455,
+        "mean": 6.648,
+        "std": 2.45,
+        "min": 1.0,
+        "q1": 4.645,
+        "median": 6.98,
+        "q3": 8.97,
+        "iqr": 4.325,
+        "max": 10.0
+      },
+      "tick_20th_play": {
+        "n": 71,
+        "mean": 2498.887,
+        "std": 125.531,
+        "min": 2200.0,
+        "q1": 2440.5,
+        "median": 2521.0,
+        "q3": 2591.0,
+        "iqr": 150.5,
+        "max": 2710.0
+      },
+      "first_play_tick": {
+        "n": 73,
+        "mean": 202.014,
+        "std": 12.144,
+        "min": 142.0,
+        "q1": 202.0,
+        "median": 202.0,
+        "q3": 204.0,
+        "iqr": 2.0,
+        "max": 222.0
+      },
+      "cards_lt1000": {
+        "n": 73,
+        "mean": 7.712,
+        "std": 1.307,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 9.0,
+        "iqr": 2.0,
+        "max": 12.0
+      },
+      "cards_le1000": {
+        "n": 73,
+        "mean": 7.726,
+        "std": 1.304,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 9.0,
+        "iqr": 2.0,
+        "max": 12.0
+      },
+      "attempted_lt1000": {
+        "n": 73,
+        "mean": 7.726,
+        "std": 1.315,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 9.0,
+        "iqr": 2.0,
+        "max": 12.0
+      },
+      "refused_lt1000_sum": 1,
+      "refused_total_sum": 60,
+      "elixir_spent_lt1000": {
+        "n": 73,
+        "mean": 18.877,
+        "std": 2.522,
+        "min": 14.0,
+        "q1": 17.0,
+        "median": 19.0,
+        "q3": 21.0,
+        "iqr": 4.0,
+        "max": 23.0
+      },
+      "open_elixir_at_play_game_mean": {
+        "n": 73,
+        "mean": 7.594,
+        "std": 1.188,
+        "min": 4.794,
+        "q1": 6.816,
+        "median": 7.765,
+        "q3": 8.434,
+        "iqr": 1.617,
+        "max": 9.725
+      },
+      "open_elixir_at_play_play_weighted": {
+        "n": 563,
+        "mean": 7.483,
+        "std": 2.35,
+        "min": 1.01,
+        "q1": 5.97,
+        "median": 8.19,
+        "q3": 9.56,
+        "iqr": 3.59,
+        "max": 10.0
+      },
+      "frame_tw_elixir_lt1000": {
+        "n": 73,
+        "mean": 6.921,
+        "std": 0.931,
+        "min": 4.452,
+        "q1": 6.17,
+        "median": 7.017,
+        "q3": 7.636,
+        "iqr": 1.466,
+        "max": 8.375
+      },
+      "cap_ticks_9950_lt1000": {
+        "n": 73,
+        "mean": 33.63,
+        "std": 23.359,
+        "min": 0.0,
+        "q1": 19.0,
+        "median": 30.0,
+        "q3": 50.0,
+        "iqr": 31.0,
+        "max": 104.0
+      },
+      "elixir_leaked_cap_lt1000": {
+        "n": 73,
+        "mean": 0.601,
+        "std": 0.417,
+        "min": 0.0,
+        "q1": 0.339,
+        "median": 0.536,
+        "q3": 0.893,
+        "iqr": 0.554,
+        "max": 1.857
+      },
+      "elixir_leaked_mb_lt1000": {
+        "n": 73,
+        "mean": 0.281,
+        "std": 0.319,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.186,
+        "q3": 0.458,
+        "iqr": 0.458,
+        "max": 1.16
+      },
+      "opp_frame_tw_elixir_lt1000": {
+        "n": 73,
+        "mean": 6.458,
+        "std": 1.056,
+        "min": 4.409,
+        "q1": 5.73,
+        "median": 6.339,
+        "q3": 7.304,
+        "iqr": 1.574,
+        "max": 8.881
+      },
+      "opp_cap_ticks_9950_lt1000": {
+        "n": 73,
+        "mean": 66.89,
+        "std": 80.292,
+        "min": 0.0,
+        "q1": 10.0,
+        "median": 40.0,
+        "q3": 87.0,
+        "iqr": 77.0,
+        "max": 368.0
+      },
+      "opp_elixir_spent_proxy_lt1000": {
+        "n": 73,
+        "mean": 17.519,
+        "std": 3.031,
+        "min": 9.753,
+        "q1": 15.973,
+        "median": 17.949,
+        "q3": 19.664,
+        "iqr": 3.691,
+        "max": 24.598
+      },
+      "our_elixir_spent_proxy_lt1000": {
+        "n": 73,
+        "mean": 17.679,
+        "std": 2.514,
+        "min": 12.303,
+        "q1": 15.731,
+        "median": 17.825,
+        "q3": 19.648,
+        "iqr": 3.917,
+        "max": 21.97
+      },
+      "opp_first_spend_tick": {
+        "n": 73,
+        "mean": 254.904,
+        "std": 64.13,
+        "min": 142.0,
+        "q1": 213.0,
+        "median": 241.0,
+        "q3": 282.0,
+        "iqr": 69.0,
+        "max": 541.0
+      },
+      "hog_total": {
+        "n": 73,
+        "mean": 6.151,
+        "std": 2.871,
+        "min": 1.0,
+        "q1": 4.0,
+        "median": 6.0,
+        "q3": 8.0,
+        "iqr": 4.0,
+        "max": 15.0
+      },
+      "hog_lt1000": {
+        "n": 73,
+        "mean": 1.356,
+        "std": 0.653,
+        "min": 0.0,
+        "q1": 1.0,
+        "median": 1.0,
+        "q3": 2.0,
+        "iqr": 1.0,
+        "max": 2.0
+      },
+      "hog_ge1_lt1000_count": 66,
+      "hog_ge1_lt1000_pct": 90.41,
+      "hog_0_all_game_count": 0,
+      "hog_per_1000_ticks": {
+        "n": 73,
+        "mean": 1.412,
+        "std": 0.471,
+        "min": 0.369,
+        "q1": 1.092,
+        "median": 1.385,
+        "q3": 1.764,
+        "iqr": 0.672,
+        "max": 2.45
+      },
+      "first_hog_tick": {
+        "n": 73,
+        "mean": 430.658,
+        "std": 461.377,
+        "min": 200.0,
+        "q1": 202.0,
+        "median": 211.0,
+        "q3": 431.0,
+        "iqr": 229.0,
+        "max": 2430.0
+      },
+      "avg_hog_tick_game_mean": {
+        "n": 73,
+        "mean": 2225.298,
+        "std": 669.616,
+        "min": 761.5,
+        "q1": 1876.0,
+        "median": 2223.5,
+        "q3": 2549.222,
+        "iqr": 673.222,
+        "max": 3983.333
+      },
+      "avg_hog_tick_play_weighted": {
+        "n": 449,
+        "mean": 2433.303,
+        "std": 1460.323,
+        "min": 200.0,
+        "q1": 1200.0,
+        "median": 2522.0,
+        "q3": 3431.0,
+        "iqr": 2231.0,
+        "max": 5942.0
+      },
+      "avg_hog_tick_lt1000_game_mean": {
+        "n": 66,
+        "mean": 446.083,
+        "std": 175.48,
+        "min": 201.0,
+        "q1": 246.75,
+        "median": 481.0,
+        "q3": 561.75,
+        "iqr": 315.0,
+        "max": 960.0
+      },
+      "avg_hog_tick_lt1000_play_weighted": {
+        "n": 99,
+        "mean": 474.626,
+        "std": 293.209,
+        "min": 200.0,
+        "q1": 202.0,
+        "median": 312.0,
+        "q3": 760.5,
+        "iqr": 558.5,
+        "max": 990.0
+      },
+      "mean_hog_gap": {
+        "n": 72,
+        "mean": 727.593,
+        "std": 249.514,
+        "min": 373.714,
+        "q1": 549.327,
+        "median": 664.708,
+        "q3": 824.188,
+        "iqr": 274.86,
+        "max": 1665.0
+      },
+      "hog_first_play_count": 38,
+      "hog_first_play_pct": 52.05,
+      "hog_in_first2_count": 46,
+      "hog_in_first2_pct": 63.01,
+      "open_cards_total": {
+        "HogRider": 99,
+        "Musketeer": 73,
+        "Cannon": 52,
+        "Fireball": 21,
+        "Log": 55,
+        "IceGolemite": 77,
+        "IceSpirits": 91,
+        "Skeletons": 95
+      },
+      "open_cards_per_game": {
+        "HogRider": 1.3562,
+        "Musketeer": 1.0,
+        "Cannon": 0.7123,
+        "Fireball": 0.2877,
+        "Log": 0.7534,
+        "IceGolemite": 1.0548,
+        "IceSpirits": 1.2466,
+        "Skeletons": 1.3014
+      },
+      "open_cards_share_pct": {
+        "HogRider": 17.58,
+        "Musketeer": 12.97,
+        "Cannon": 9.24,
+        "Fireball": 3.73,
+        "Log": 9.77,
+        "IceGolemite": 13.68,
+        "IceSpirits": 16.16,
+        "Skeletons": 16.87
+      },
+      "open_total_plays_per_game": 7.7123,
+      "all_cards_total": {
+        "HogRider": 449,
+        "Musketeer": 446,
+        "Cannon": 326,
+        "Fireball": 186,
+        "Log": 395,
+        "IceGolemite": 500,
+        "IceSpirits": 579,
+        "Skeletons": 540
+      },
+      "all_cards_per_game": {
+        "HogRider": 6.1507,
+        "Musketeer": 6.1096,
+        "Cannon": 4.4658,
+        "Fireball": 2.5479,
+        "Log": 5.411,
+        "IceGolemite": 6.8493,
+        "IceSpirits": 7.9315,
+        "Skeletons": 7.3973
+      },
+      "all_cards_per_1000_ticks": {
+        "HogRider": 1.4542,
+        "Musketeer": 1.4445,
+        "Cannon": 1.0558,
+        "Fireball": 0.6024,
+        "Log": 1.2793,
+        "IceGolemite": 1.6194,
+        "IceSpirits": 1.8753,
+        "Skeletons": 1.7489
+      },
+      "all_cards_share_pct": {
+        "HogRider": 13.12,
+        "Musketeer": 13.04,
+        "Cannon": 9.53,
+        "Fireball": 5.44,
+        "Log": 11.55,
+        "IceGolemite": 14.62,
+        "IceSpirits": 16.92,
+        "Skeletons": 15.78
+      },
+      "all_total_plays_per_game": 46.863
+    },
+    "draws_summary": {
+      "n": 1,
+      "ticks": {
+        "n": 1,
+        "mean": 6070.0,
+        "std": 0.0,
+        "min": 6070.0,
+        "q1": 6070.0,
+        "median": 6070.0,
+        "q3": 6070.0,
+        "iqr": 0.0,
+        "max": 6070.0
+      },
+      "ot_count": 1,
+      "ot_pct": 100.0,
+      "tie_at_3600_count": 1,
+      "tie_at_3600_pct": 100.0,
+      "reached_lt1000_count": 1,
+      "reached_lt1000_pct": 100.0,
+      "first_our_p_dmg_tick": {
+        "n": 1,
+        "mean": 442.0,
+        "std": 0.0,
+        "min": 442.0,
+        "q1": 442.0,
+        "median": 442.0,
+        "q3": 442.0,
+        "iqr": 0.0,
+        "max": 442.0
+      },
+      "first_our_p_dmg_lt1000_count": 1,
+      "first_our_p_dmg_lt1000_pct_all": 100.0,
+      "first_our_p_dmg_lt1000_pct_damaged": 100.0,
+      "first_our_p_dmg_le1000_count": 1,
+      "first_our_p_dmg_le1000_pct_all": 100.0,
+      "no_our_p_dmg_count": 0,
+      "no_our_p_dmg_pct": 0.0,
+      "our_p_dmg_buckets": {
+        "0-499": 1,
+        "500-999": 0,
+        "1000-1999": 0,
+        "2000-3599": 0,
+        ">=3600": 0,
+        "never": 0
+      },
+      "our_p_dmg_lt1000_source_hints": {
+        "spell_only": 1
+      },
+      "first_our_any_dmg_tick": {
+        "n": 1,
+        "mean": 442.0,
+        "std": 0.0,
+        "min": 442.0,
+        "q1": 442.0,
+        "median": 442.0,
+        "q3": 442.0,
+        "iqr": 0.0,
+        "max": 442.0
+      },
+      "our_p_dmg_by_1000": {
+        "n": 1,
+        "mean": 240.0,
+        "std": 0.0,
+        "min": 240.0,
+        "q1": 240.0,
+        "median": 240.0,
+        "q3": 240.0,
+        "iqr": 0.0,
+        "max": 240.0
+      },
+      "first_opp_p_dmg_tick": {
+        "n": 1,
+        "mean": 582.0,
+        "std": 0.0,
+        "min": 582.0,
+        "q1": 582.0,
+        "median": 582.0,
+        "q3": 582.0,
+        "iqr": 0.0,
+        "max": 582.0
+      },
+      "first_opp_p_dmg_lt1000_count": 1,
+      "first_opp_p_dmg_lt1000_pct_all": 100.0,
+      "no_opp_p_dmg_count": 0,
+      "no_opp_p_dmg_pct": 0.0,
+      "opp_p_dmg_by_1000": {
+        "n": 1,
+        "mean": 461.0,
+        "std": 0.0,
+        "min": 461.0,
+        "q1": 461.0,
+        "median": 461.0,
+        "q3": 461.0,
+        "iqr": 0.0,
+        "max": 461.0
+      },
+      "first_p_damaged_counts": {
+        "ours": 1,
+        "theirs": 0,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "first_p_damaged_pct": {
+        "ours": 100.0,
+        "theirs": 0.0,
+        "simultaneous": 0.0,
+        "none": 0.0
+      },
+      "first_p_damaged_ticks": {
+        "ours": {
+          "n": 1,
+          "mean": 442.0,
+          "std": 0.0,
+          "min": 442.0,
+          "q1": 442.0,
+          "median": 442.0,
+          "q3": 442.0,
+          "iqr": 0.0,
+          "max": 442.0
+        },
+        "theirs": {
+          "n": 0,
+          "mean": null,
+          "std": null,
+          "min": null,
+          "q1": null,
+          "median": null,
+          "q3": null,
+          "iqr": null,
+          "max": null
+        },
+        "simultaneous": {
+          "n": 0,
+          "mean": null,
+          "std": null,
+          "min": null,
+          "q1": null,
+          "median": null,
+          "q3": null,
+          "iqr": null,
+          "max": null
+        }
+      },
+      "first_any_damaged_counts": {
+        "ours": 1,
+        "theirs": 0,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "n_lt_20_plays": 0,
+      "first20_elixir_game_mean": {
+        "n": 1,
+        "mean": 7.197,
+        "std": 0.0,
+        "min": 7.197,
+        "q1": 7.197,
+        "median": 7.197,
+        "q3": 7.197,
+        "iqr": 0.0,
+        "max": 7.197
+      },
+      "first20_elixir_play_weighted": {
+        "n": 20,
+        "mean": 7.197,
+        "std": 2.175,
+        "min": 2.33,
+        "q1": 5.812,
+        "median": 7.39,
+        "q3": 8.987,
+        "iqr": 3.175,
+        "max": 9.67
+      },
+      "tick_20th_play": {
+        "n": 1,
+        "mean": 2592.0,
+        "std": 0.0,
+        "min": 2592.0,
+        "q1": 2592.0,
+        "median": 2592.0,
+        "q3": 2592.0,
+        "iqr": 0.0,
+        "max": 2592.0
+      },
+      "first_play_tick": {
+        "n": 1,
+        "mean": 202.0,
+        "std": 0.0,
+        "min": 202.0,
+        "q1": 202.0,
+        "median": 202.0,
+        "q3": 202.0,
+        "iqr": 0.0,
+        "max": 202.0
+      },
+      "cards_lt1000": {
+        "n": 1,
+        "mean": 8.0,
+        "std": 0.0,
+        "min": 8.0,
+        "q1": 8.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 0.0,
+        "max": 8.0
+      },
+      "cards_le1000": {
+        "n": 1,
+        "mean": 8.0,
+        "std": 0.0,
+        "min": 8.0,
+        "q1": 8.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 0.0,
+        "max": 8.0
+      },
+      "attempted_lt1000": {
+        "n": 1,
+        "mean": 8.0,
+        "std": 0.0,
+        "min": 8.0,
+        "q1": 8.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 0.0,
+        "max": 8.0
+      },
+      "refused_lt1000_sum": 0,
+      "refused_total_sum": 0,
+      "elixir_spent_lt1000": {
+        "n": 1,
+        "mean": 20.0,
+        "std": 0.0,
+        "min": 20.0,
+        "q1": 20.0,
+        "median": 20.0,
+        "q3": 20.0,
+        "iqr": 0.0,
+        "max": 20.0
+      },
+      "open_elixir_at_play_game_mean": {
+        "n": 1,
+        "mean": 7.907,
+        "std": 0.0,
+        "min": 7.907,
+        "q1": 7.907,
+        "median": 7.907,
+        "q3": 7.907,
+        "iqr": 0.0,
+        "max": 7.907
+      },
+      "open_elixir_at_play_play_weighted": {
+        "n": 8,
+        "mean": 7.907,
+        "std": 1.663,
+        "min": 5.38,
+        "q1": 6.79,
+        "median": 7.84,
+        "q3": 9.547,
+        "iqr": 2.757,
+        "max": 9.67
+      },
+      "frame_tw_elixir_lt1000": {
+        "n": 1,
+        "mean": 7.587,
+        "std": 0.0,
+        "min": 7.587,
+        "q1": 7.587,
+        "median": 7.587,
+        "q3": 7.587,
+        "iqr": 0.0,
+        "max": 7.587
+      },
+      "cap_ticks_9950_lt1000": {
+        "n": 1,
+        "mean": 52.0,
+        "std": 0.0,
+        "min": 52.0,
+        "q1": 52.0,
+        "median": 52.0,
+        "q3": 52.0,
+        "iqr": 0.0,
+        "max": 52.0
+      },
+      "elixir_leaked_cap_lt1000": {
+        "n": 1,
+        "mean": 0.929,
+        "std": 0.0,
+        "min": 0.929,
+        "q1": 0.929,
+        "median": 0.929,
+        "q3": 0.929,
+        "iqr": 0.0,
+        "max": 0.929
+      },
+      "elixir_leaked_mb_lt1000": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 0.0,
+        "iqr": 0.0,
+        "max": 0.0
+      },
+      "opp_frame_tw_elixir_lt1000": {
+        "n": 1,
+        "mean": 6.719,
+        "std": 0.0,
+        "min": 6.719,
+        "q1": 6.719,
+        "median": 6.719,
+        "q3": 6.719,
+        "iqr": 0.0,
+        "max": 6.719
+      },
+      "opp_cap_ticks_9950_lt1000": {
+        "n": 1,
+        "mean": 30.0,
+        "std": 0.0,
+        "min": 30.0,
+        "q1": 30.0,
+        "median": 30.0,
+        "q3": 30.0,
+        "iqr": 0.0,
+        "max": 30.0
+      },
+      "opp_elixir_spent_proxy_lt1000": {
+        "n": 1,
+        "mean": 16.878,
+        "std": 0.0,
+        "min": 16.878,
+        "q1": 16.878,
+        "median": 16.878,
+        "q3": 16.878,
+        "iqr": 0.0,
+        "max": 16.878
+      },
+      "our_elixir_spent_proxy_lt1000": {
+        "n": 1,
+        "mean": 15.468,
+        "std": 0.0,
+        "min": 15.468,
+        "q1": 15.468,
+        "median": 15.468,
+        "q3": 15.468,
+        "iqr": 0.0,
+        "max": 15.468
+      },
+      "opp_first_spend_tick": {
+        "n": 1,
+        "mean": 182.0,
+        "std": 0.0,
+        "min": 182.0,
+        "q1": 182.0,
+        "median": 182.0,
+        "q3": 182.0,
+        "iqr": 0.0,
+        "max": 182.0
+      },
+      "hog_total": {
+        "n": 1,
+        "mean": 12.0,
+        "std": 0.0,
+        "min": 12.0,
+        "q1": 12.0,
+        "median": 12.0,
+        "q3": 12.0,
+        "iqr": 0.0,
+        "max": 12.0
+      },
+      "hog_lt1000": {
+        "n": 1,
+        "mean": 2.0,
+        "std": 0.0,
+        "min": 2.0,
+        "q1": 2.0,
+        "median": 2.0,
+        "q3": 2.0,
+        "iqr": 0.0,
+        "max": 2.0
+      },
+      "hog_ge1_lt1000_count": 1,
+      "hog_ge1_lt1000_pct": 100.0,
+      "hog_0_all_game_count": 0,
+      "hog_per_1000_ticks": {
+        "n": 1,
+        "mean": 1.977,
+        "std": 0.0,
+        "min": 1.977,
+        "q1": 1.977,
+        "median": 1.977,
+        "q3": 1.977,
+        "iqr": 0.0,
+        "max": 1.977
+      },
+      "first_hog_tick": {
+        "n": 1,
+        "mean": 442.0,
+        "std": 0.0,
+        "min": 442.0,
+        "q1": 442.0,
+        "median": 442.0,
+        "q3": 442.0,
+        "iqr": 0.0,
+        "max": 442.0
+      },
+      "avg_hog_tick_game_mean": {
+        "n": 1,
+        "mean": 3590.583,
+        "std": 0.0,
+        "min": 3590.583,
+        "q1": 3590.583,
+        "median": 3590.583,
+        "q3": 3590.583,
+        "iqr": 0.0,
+        "max": 3590.583
+      },
+      "avg_hog_tick_play_weighted": {
+        "n": 12,
+        "mean": 3590.583,
+        "std": 1757.252,
+        "min": 442.0,
+        "q1": 2532.0,
+        "median": 3987.0,
+        "q3": 5021.0,
+        "iqr": 2489.0,
+        "max": 5601.0
+      },
+      "avg_hog_tick_lt1000_game_mean": {
+        "n": 1,
+        "mean": 706.5,
+        "std": 0.0,
+        "min": 706.5,
+        "q1": 706.5,
+        "median": 706.5,
+        "q3": 706.5,
+        "iqr": 0.0,
+        "max": 706.5
+      },
+      "avg_hog_tick_lt1000_play_weighted": {
+        "n": 2,
+        "mean": 706.5,
+        "std": 374.059,
+        "min": 442.0,
+        "q1": 574.25,
+        "median": 706.5,
+        "q3": 838.75,
+        "iqr": 264.5,
+        "max": 971.0
+      },
+      "mean_hog_gap": {
+        "n": 1,
+        "mean": 469.0,
+        "std": 0.0,
+        "min": 469.0,
+        "q1": 469.0,
+        "median": 469.0,
+        "q3": 469.0,
+        "iqr": 0.0,
+        "max": 469.0
+      },
+      "hog_first_play_count": 0,
+      "hog_first_play_pct": 0.0,
+      "hog_in_first2_count": 0,
+      "hog_in_first2_pct": 0.0,
+      "open_cards_total": {
+        "HogRider": 2,
+        "Musketeer": 1,
+        "Cannon": 1,
+        "Fireball": 0,
+        "Log": 0,
+        "IceGolemite": 1,
+        "IceSpirits": 2,
+        "Skeletons": 1
+      },
+      "open_cards_per_game": {
+        "HogRider": 2.0,
+        "Musketeer": 1.0,
+        "Cannon": 1.0,
+        "Fireball": 0.0,
+        "Log": 0.0,
+        "IceGolemite": 1.0,
+        "IceSpirits": 2.0,
+        "Skeletons": 1.0
+      },
+      "open_cards_share_pct": {
+        "HogRider": 25.0,
+        "Musketeer": 12.5,
+        "Cannon": 12.5,
+        "Fireball": 0.0,
+        "Log": 0.0,
+        "IceGolemite": 12.5,
+        "IceSpirits": 25.0,
+        "Skeletons": 12.5
+      },
+      "open_total_plays_per_game": 8.0,
+      "all_cards_total": {
+        "HogRider": 12,
+        "Musketeer": 9,
+        "Cannon": 7,
+        "Fireball": 5,
+        "Log": 9,
+        "IceGolemite": 11,
+        "IceSpirits": 16,
+        "Skeletons": 13
+      },
+      "all_cards_per_game": {
+        "HogRider": 12.0,
+        "Musketeer": 9.0,
+        "Cannon": 7.0,
+        "Fireball": 5.0,
+        "Log": 9.0,
+        "IceGolemite": 11.0,
+        "IceSpirits": 16.0,
+        "Skeletons": 13.0
+      },
+      "all_cards_per_1000_ticks": {
+        "HogRider": 1.9769,
+        "Musketeer": 1.4827,
+        "Cannon": 1.1532,
+        "Fireball": 0.8237,
+        "Log": 1.4827,
+        "IceGolemite": 1.8122,
+        "IceSpirits": 2.6359,
+        "Skeletons": 2.1417
+      },
+      "all_cards_share_pct": {
+        "HogRider": 14.63,
+        "Musketeer": 10.98,
+        "Cannon": 8.54,
+        "Fireball": 6.1,
+        "Log": 10.98,
+        "IceGolemite": 13.41,
+        "IceSpirits": 19.51,
+        "Skeletons": 15.85
+      },
+      "all_total_plays_per_game": 82.0
+    },
+    "draws_detail": [
+      {
+        "session": "r5_live_arm1_b4",
+        "id": "M20261228T195928_93378_0008",
+        "archetype": "Other / Off-Meta",
+        "ticks": 6070,
+        "first_our_p_dmg": 442,
+        "first_opp_p_dmg": 582,
+        "first_p_damaged": "ours",
+        "cards_lt1000": 8,
+        "elixir_spent_lt1000": 20,
+        "hog_total": 12,
+        "hog_lt1000": 2,
+        "first_hog_tick": 442
+      }
+    ],
+    "card_cmp_open_lt1000": {
+      "HogRider": {
+        "w_per_game": 1.303,
+        "l_per_game": 1.356,
+        "diff_w_minus_l": -0.054,
+        "pct_diff_vs_l": -4.0,
+        "w_share_pct": 17.34,
+        "l_share_pct": 17.58,
+        "share_pp_diff": -0.24,
+        "mw_p": 0.4871
+      },
+      "Musketeer": {
+        "w_per_game": 1.026,
+        "l_per_game": 1.0,
+        "diff_w_minus_l": 0.026,
+        "pct_diff_vs_l": 2.6,
+        "w_share_pct": 13.66,
+        "l_share_pct": 12.97,
+        "share_pp_diff": 0.69,
+        "mw_p": 0.75119
+      },
+      "Cannon": {
+        "w_per_game": 0.895,
+        "l_per_game": 0.712,
+        "diff_w_minus_l": 0.182,
+        "pct_diff_vs_l": 25.6,
+        "w_share_pct": 11.91,
+        "l_share_pct": 9.24,
+        "share_pp_diff": 2.67,
+        "mw_p": 0.056947
+      },
+      "Fireball": {
+        "w_per_game": 0.197,
+        "l_per_game": 0.288,
+        "diff_w_minus_l": -0.09,
+        "pct_diff_vs_l": -31.4,
+        "w_share_pct": 2.63,
+        "l_share_pct": 3.73,
+        "share_pp_diff": -1.1,
+        "mw_p": 0.200408
+      },
+      "Log": {
+        "w_per_game": 0.553,
+        "l_per_game": 0.753,
+        "diff_w_minus_l": -0.201,
+        "pct_diff_vs_l": -26.7,
+        "w_share_pct": 7.36,
+        "l_share_pct": 9.77,
+        "share_pp_diff": -2.41,
+        "mw_p": 0.031417
+      },
+      "IceGolemite": {
+        "w_per_game": 1.053,
+        "l_per_game": 1.055,
+        "diff_w_minus_l": -0.002,
+        "pct_diff_vs_l": -0.2,
+        "w_share_pct": 14.01,
+        "l_share_pct": 13.68,
+        "share_pp_diff": 0.33,
+        "mw_p": 0.994332
+      },
+      "IceSpirits": {
+        "w_per_game": 1.158,
+        "l_per_game": 1.247,
+        "diff_w_minus_l": -0.089,
+        "pct_diff_vs_l": -7.1,
+        "w_share_pct": 15.41,
+        "l_share_pct": 16.16,
+        "share_pp_diff": -0.75,
+        "mw_p": 0.461218
+      },
+      "Skeletons": {
+        "w_per_game": 1.329,
+        "l_per_game": 1.301,
+        "diff_w_minus_l": 0.028,
+        "pct_diff_vs_l": 2.1,
+        "w_share_pct": 17.69,
+        "l_share_pct": 16.87,
+        "share_pp_diff": 0.82,
+        "mw_p": 0.868786
+      }
+    },
+    "card_cmp_all_game": {
+      "HogRider": {
+        "w_per_game": 6.46,
+        "l_per_game": 6.151,
+        "diff_w_minus_l": 0.31,
+        "pct_diff_vs_l": 5.0,
+        "w_per_1k": 1.575,
+        "l_per_1k": 1.454,
+        "pct_diff_per_1k": 8.3,
+        "w_share_pct": 14.47,
+        "l_share_pct": 13.12
+      },
+      "Musketeer": {
+        "w_per_game": 5.79,
+        "l_per_game": 6.11,
+        "diff_w_minus_l": -0.32,
+        "pct_diff_vs_l": -5.2,
+        "w_per_1k": 1.411,
+        "l_per_1k": 1.444,
+        "pct_diff_per_1k": -2.3,
+        "w_share_pct": 12.97,
+        "l_share_pct": 13.04
+      },
+      "Cannon": {
+        "w_per_game": 4.553,
+        "l_per_game": 4.466,
+        "diff_w_minus_l": 0.087,
+        "pct_diff_vs_l": 1.9,
+        "w_per_1k": 1.11,
+        "l_per_1k": 1.056,
+        "pct_diff_per_1k": 5.1,
+        "w_share_pct": 10.2,
+        "l_share_pct": 9.53
+      },
+      "Fireball": {
+        "w_per_game": 2.803,
+        "l_per_game": 2.548,
+        "diff_w_minus_l": 0.255,
+        "pct_diff_vs_l": 10.0,
+        "w_per_1k": 0.683,
+        "l_per_1k": 0.602,
+        "pct_diff_per_1k": 13.4,
+        "w_share_pct": 6.28,
+        "l_share_pct": 5.44
+      },
+      "Log": {
+        "w_per_game": 4.145,
+        "l_per_game": 5.411,
+        "diff_w_minus_l": -1.266,
+        "pct_diff_vs_l": -23.4,
+        "w_per_1k": 1.01,
+        "l_per_1k": 1.279,
+        "pct_diff_per_1k": -21.0,
+        "w_share_pct": 9.28,
+        "l_share_pct": 11.55
+      },
+      "IceGolemite": {
+        "w_per_game": 6.566,
+        "l_per_game": 6.849,
+        "diff_w_minus_l": -0.284,
+        "pct_diff_vs_l": -4.1,
+        "w_per_1k": 1.6,
+        "l_per_1k": 1.619,
+        "pct_diff_per_1k": -1.2,
+        "w_share_pct": 14.71,
+        "l_share_pct": 14.62
+      },
+      "IceSpirits": {
+        "w_per_game": 7.158,
+        "l_per_game": 7.931,
+        "diff_w_minus_l": -0.774,
+        "pct_diff_vs_l": -9.8,
+        "w_per_1k": 1.744,
+        "l_per_1k": 1.875,
+        "pct_diff_per_1k": -7.0,
+        "w_share_pct": 16.03,
+        "l_share_pct": 16.92
+      },
+      "Skeletons": {
+        "w_per_game": 7.171,
+        "l_per_game": 7.397,
+        "diff_w_minus_l": -0.226,
+        "pct_diff_vs_l": -3.1,
+        "w_per_1k": 1.748,
+        "l_per_1k": 1.749,
+        "pct_diff_per_1k": -0.1,
+        "w_share_pct": 16.06,
+        "l_share_pct": 15.78
+      }
+    },
+    "conditioned_wr": {
+      "took_p_dmg_lt1000": {
+        "n": 105,
+        "w": 49,
+        "l": 55,
+        "d": 1,
+        "wr_all_pct": 46.67,
+        "wilson90": [
+          38.84,
+          54.66
+        ]
+      },
+      "no_p_dmg_lt1000": {
+        "n": 45,
+        "w": 27,
+        "l": 18,
+        "d": 0,
+        "wr_all_pct": 60.0,
+        "wilson90": [
+          47.75,
+          71.11
+        ]
+      },
+      "dealt_p_dmg_lt1000": {
+        "n": 123,
+        "w": 59,
+        "l": 63,
+        "d": 1,
+        "wr_all_pct": 47.97,
+        "wilson90": [
+          40.68,
+          55.34
+        ]
+      },
+      "no_opp_p_dmg_lt1000": {
+        "n": 27,
+        "w": 17,
+        "l": 10,
+        "d": 0,
+        "wr_all_pct": 62.96,
+        "wilson90": [
+          47.16,
+          76.4
+        ]
+      },
+      "first_damaged_ours": {
+        "n": 44,
+        "w": 23,
+        "l": 20,
+        "d": 1,
+        "wr_all_pct": 52.27,
+        "wilson90": [
+          40.12,
+          64.16
+        ]
+      },
+      "first_damaged_theirs": {
+        "n": 105,
+        "w": 53,
+        "l": 52,
+        "d": 0,
+        "wr_all_pct": 50.48,
+        "wilson90": [
+          42.54,
+          58.39
+        ]
+      },
+      "first_damaged_sim_or_none": {
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "d": 0,
+        "wr_all_pct": 0.0,
+        "wilson90": [
+          0.0,
+          73.01
+        ]
+      },
+      "hog_ge1_lt1000": {
+        "n": 138,
+        "w": 71,
+        "l": 66,
+        "d": 1,
+        "wr_all_pct": 51.45,
+        "wilson90": [
+          44.49,
+          58.35
+        ]
+      },
+      "hog_0_lt1000": {
+        "n": 12,
+        "w": 5,
+        "l": 7,
+        "d": 0,
+        "wr_all_pct": 41.67,
+        "wilson90": [
+          22.0,
+          64.4
+        ]
+      },
+      "hog_ge2_lt1000": {
+        "n": 62,
+        "w": 28,
+        "l": 33,
+        "d": 1,
+        "wr_all_pct": 45.16,
+        "wilson90": [
+          35.19,
+          55.54
+        ]
+      },
+      "cards_lt1000_le3": {
+        "n": 0,
+        "w": 0,
+        "l": 0,
+        "d": 0,
+        "wr_all_pct": 0.0,
+        "wilson90": [
+          0.0,
+          0.0
+        ]
+      },
+      "cards_lt1000_4_5": {
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "d": 0,
+        "wr_all_pct": 50.0,
+        "wilson90": [
+          18.24,
+          81.76
+        ]
+      },
+      "cards_lt1000_ge6": {
+        "n": 146,
+        "w": 74,
+        "l": 71,
+        "d": 1,
+        "wr_all_pct": 50.68,
+        "wilson90": [
+          43.93,
+          57.42
+        ]
+      }
+    },
+    "tests": {
+      "first_our_p_dmg_tick_mw_p": 0.400713,
+      "first_our_p_dmg_lt1000_z_p": 0.148597,
+      "our_p_dmg_by_1000_mw_p": 0.024154,
+      "opp_p_dmg_by_1000_mw_p": 0.980197,
+      "first_opp_p_dmg_tick_mw_p": 0.140017,
+      "first_damaged_ours_z_p": 0.699531,
+      "cards_lt1000_mw_p": 0.260537,
+      "elixir_spent_lt1000_mw_p": 0.24557,
+      "frame_tw_elixir_lt1000_mw_p": 0.476467,
+      "first20_elixir_game_mean_mw_p": 0.059637,
+      "tick_20th_play_mw_p": 0.595734,
+      "hog_total_mw_p": 0.386179,
+      "hog_per_1000_ticks_mw_p": 0.080318,
+      "hog_lt1000_mw_p": 0.4871,
+      "first_hog_tick_mw_p": 0.371083,
+      "avg_hog_tick_game_mean_mw_p": 0.943994,
+      "opp_elixir_spent_proxy_lt1000_mw_p": 0.847921,
+      "ticks_mw_p": 0.293413
+    },
+    "by_archetype_early_dmg": {
+      "Bridge Spam / Pekka": {
+        "n": 19,
+        "w": 10,
+        "l": 9,
+        "d": 0,
+        "early_dmg_all": 9,
+        "early_dmg_pct": 47.37,
+        "early_dmg_losses": 6,
+        "early_dmg_losses_pct": 66.67,
+        "early_dmg_wins": 3,
+        "early_dmg_wins_pct": 30.0
+      },
+      "Hog Cycle": {
+        "n": 18,
+        "w": 9,
+        "l": 9,
+        "d": 0,
+        "early_dmg_all": 13,
+        "early_dmg_pct": 72.22,
+        "early_dmg_losses": 8,
+        "early_dmg_losses_pct": 88.89,
+        "early_dmg_wins": 5,
+        "early_dmg_wins_pct": 55.56
+      },
+      "Golem": {
+        "n": 16,
+        "w": 8,
+        "l": 8,
+        "d": 0,
+        "early_dmg_all": 10,
+        "early_dmg_pct": 62.5,
+        "early_dmg_losses": 6,
+        "early_dmg_losses_pct": 75.0,
+        "early_dmg_wins": 4,
+        "early_dmg_wins_pct": 50.0
+      },
+      "Other / Off-Meta": {
+        "n": 15,
+        "w": 5,
+        "l": 9,
+        "d": 1,
+        "early_dmg_all": 10,
+        "early_dmg_pct": 66.67,
+        "early_dmg_losses": 6,
+        "early_dmg_losses_pct": 66.67,
+        "early_dmg_wins": 3,
+        "early_dmg_wins_pct": 60.0
+      },
+      "Graveyard": {
+        "n": 11,
+        "w": 2,
+        "l": 9,
+        "d": 0,
+        "early_dmg_all": 9,
+        "early_dmg_pct": 81.82,
+        "early_dmg_losses": 7,
+        "early_dmg_losses_pct": 77.78,
+        "early_dmg_wins": 2,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Giant Beatdown": {
+        "n": 10,
+        "w": 5,
+        "l": 5,
+        "d": 0,
+        "early_dmg_all": 6,
+        "early_dmg_pct": 60.0,
+        "early_dmg_losses": 2,
+        "early_dmg_losses_pct": 40.0,
+        "early_dmg_wins": 4,
+        "early_dmg_wins_pct": 80.0
+      },
+      "Royal Hogs": {
+        "n": 10,
+        "w": 7,
+        "l": 3,
+        "d": 0,
+        "early_dmg_all": 8,
+        "early_dmg_pct": 80.0,
+        "early_dmg_losses": 3,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 5,
+        "early_dmg_wins_pct": 71.43
+      },
+      "Siege (X-Bow/Mortar)": {
+        "n": 8,
+        "w": 6,
+        "l": 2,
+        "d": 0,
+        "early_dmg_all": 6,
+        "early_dmg_pct": 75.0,
+        "early_dmg_losses": 1,
+        "early_dmg_losses_pct": 50.0,
+        "early_dmg_wins": 5,
+        "early_dmg_wins_pct": 83.33
+      },
+      "LumberLoon / Balloon": {
+        "n": 7,
+        "w": 3,
+        "l": 4,
+        "d": 0,
+        "early_dmg_all": 4,
+        "early_dmg_pct": 57.14,
+        "early_dmg_losses": 3,
+        "early_dmg_losses_pct": 75.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 33.33
+      },
+      "Sparky": {
+        "n": 7,
+        "w": 2,
+        "l": 5,
+        "d": 0,
+        "early_dmg_all": 5,
+        "early_dmg_pct": 71.43,
+        "early_dmg_losses": 4,
+        "early_dmg_losses_pct": 80.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 50.0
+      },
+      "Log Bait": {
+        "n": 6,
+        "w": 4,
+        "l": 2,
+        "d": 0,
+        "early_dmg_all": 6,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 2,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 4,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Goblin Drill": {
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "d": 0,
+        "early_dmg_all": 5,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 3,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 2,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Lava Hound": {
+        "n": 5,
+        "w": 2,
+        "l": 3,
+        "d": 0,
+        "early_dmg_all": 4,
+        "early_dmg_pct": 80.0,
+        "early_dmg_losses": 3,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 50.0
+      },
+      "Elixir Golem": {
+        "n": 4,
+        "w": 4,
+        "l": 0,
+        "d": 0,
+        "early_dmg_all": 4,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 0,
+        "early_dmg_losses_pct": 0.0,
+        "early_dmg_wins": 4,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Mega Knight": {
+        "n": 4,
+        "w": 4,
+        "l": 0,
+        "d": 0,
+        "early_dmg_all": 2,
+        "early_dmg_pct": 50.0,
+        "early_dmg_losses": 0,
+        "early_dmg_losses_pct": 0.0,
+        "early_dmg_wins": 2,
+        "early_dmg_wins_pct": 50.0
+      },
+      "Miner Control": {
+        "n": 4,
+        "w": 2,
+        "l": 2,
+        "d": 0,
+        "early_dmg_all": 3,
+        "early_dmg_pct": 75.0,
+        "early_dmg_losses": 1,
+        "early_dmg_losses_pct": 50.0,
+        "early_dmg_wins": 2,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Royal Giant": {
+        "n": 1,
+        "w": 1,
+        "l": 0,
+        "d": 0,
+        "early_dmg_all": 1,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 0,
+        "early_dmg_losses_pct": 0.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 100.0
+      }
+    },
+    "strat_open_cards_by_early_dmg": {
+      "took_dmg_lt1000": {
+        "n": 105,
+        "cards": {
+          "HogRider": 1.362,
+          "Musketeer": 0.962,
+          "Cannon": 0.857,
+          "Fireball": 0.257,
+          "Log": 0.686,
+          "IceGolemite": 1.067,
+          "IceSpirits": 1.295,
+          "Skeletons": 1.333
+        }
+      },
+      "no_dmg_lt1000": {
+        "n": 45,
+        "cards": {
+          "HogRider": 1.267,
+          "Musketeer": 1.133,
+          "Cannon": 0.689,
+          "Fireball": 0.2,
+          "Log": 0.556,
+          "IceGolemite": 1.022,
+          "IceSpirits": 1.0,
+          "Skeletons": 1.267
+        }
+      }
+    }
+  },
+  "r3": {
+    "name": "r3",
+    "games": 141,
+    "wins": 66,
+    "losses": 75,
+    "draws": 0,
+    "wr_pct": 46.81,
+    "seats": {
+      "1": 84,
+      "0": 57
+    },
+    "decode_errors": 0,
+    "ctx_fallback_total": 169,
+    "wins_summary": {
+      "n": 66,
+      "ticks": {
+        "n": 66,
+        "mean": 4030.409,
+        "std": 961.505,
+        "min": 2030.0,
+        "q1": 3610.0,
+        "median": 3610.0,
+        "q3": 4527.75,
+        "iqr": 917.75,
+        "max": 6140.0
+      },
+      "ot_count": 57,
+      "ot_pct": 86.36,
+      "tie_at_3600_count": 31,
+      "tie_at_3600_pct": 46.97,
+      "reached_lt1000_count": 66,
+      "reached_lt1000_pct": 100.0,
+      "first_our_p_dmg_tick": {
+        "n": 64,
+        "mean": 829.5,
+        "std": 558.971,
+        "min": 232.0,
+        "q1": 507.5,
+        "median": 726.0,
+        "q3": 972.5,
+        "iqr": 465.0,
+        "max": 3950.0
+      },
+      "first_our_p_dmg_lt1000_count": 48,
+      "first_our_p_dmg_lt1000_pct_all": 72.73,
+      "first_our_p_dmg_lt1000_pct_damaged": 75.0,
+      "first_our_p_dmg_le1000_count": 48,
+      "first_our_p_dmg_le1000_pct_all": 72.73,
+      "no_our_p_dmg_count": 2,
+      "no_our_p_dmg_pct": 3.03,
+      "our_p_dmg_buckets": {
+        "0-499": 15,
+        "500-999": 33,
+        "1000-1999": 15,
+        "2000-3599": 0,
+        ">=3600": 1,
+        "never": 2
+      },
+      "our_p_dmg_lt1000_source_hints": {
+        "spell_only": 1,
+        "both_unit_and_spell": 6,
+        "unit_only": 41
+      },
+      "first_our_any_dmg_tick": {
+        "n": 64,
+        "mean": 829.5,
+        "std": 558.971,
+        "min": 232.0,
+        "q1": 507.5,
+        "median": 726.0,
+        "q3": 972.5,
+        "iqr": 465.0,
+        "max": 3950.0
+      },
+      "our_p_dmg_by_1000": {
+        "n": 66,
+        "mean": 494.212,
+        "std": 518.404,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 350.0,
+        "q3": 827.25,
+        "iqr": 827.25,
+        "max": 1830.0
+      },
+      "first_opp_p_dmg_tick": {
+        "n": 66,
+        "mean": 660.47,
+        "std": 353.734,
+        "min": 340.0,
+        "q1": 384.5,
+        "median": 516.5,
+        "q3": 827.5,
+        "iqr": 443.0,
+        "max": 2251.0
+      },
+      "first_opp_p_dmg_lt1000_count": 58,
+      "first_opp_p_dmg_lt1000_pct_all": 87.88,
+      "no_opp_p_dmg_count": 0,
+      "no_opp_p_dmg_pct": 0.0,
+      "opp_p_dmg_by_1000": {
+        "n": 66,
+        "mean": 817.803,
+        "std": 885.001,
+        "min": 0.0,
+        "q1": 51.0,
+        "median": 486.5,
+        "q3": 1161.0,
+        "iqr": 1110.0,
+        "max": 3557.0
+      },
+      "first_p_damaged_counts": {
+        "ours": 26,
+        "theirs": 40,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "first_p_damaged_pct": {
+        "ours": 39.39,
+        "theirs": 60.61,
+        "simultaneous": 0.0,
+        "none": 0.0
+      },
+      "first_p_damaged_ticks": {
+        "ours": {
+          "n": 26,
+          "mean": 497.038,
+          "std": 216.156,
+          "min": 232.0,
+          "q1": 299.0,
+          "median": 405.0,
+          "q3": 742.75,
+          "iqr": 443.75,
+          "max": 851.0
+        },
+        "theirs": {
+          "n": 40,
+          "mean": 517.75,
+          "std": 199.34,
+          "min": 340.0,
+          "q1": 350.0,
+          "median": 455.0,
+          "q3": 651.5,
+          "iqr": 301.5,
+          "max": 1030.0
+        },
+        "simultaneous": {
+          "n": 0,
+          "mean": null,
+          "std": null,
+          "min": null,
+          "q1": null,
+          "median": null,
+          "q3": null,
+          "iqr": null,
+          "max": null
+        }
+      },
+      "first_any_damaged_counts": {
+        "ours": 26,
+        "theirs": 40,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "n_lt_20_plays": 2,
+      "first20_elixir_game_mean": {
+        "n": 66,
+        "mean": 6.937,
+        "std": 0.713,
+        "min": 5.332,
+        "q1": 6.484,
+        "median": 6.816,
+        "q3": 7.492,
+        "iqr": 1.008,
+        "max": 8.579
+      },
+      "first20_elixir_play_weighted": {
+        "n": 1313,
+        "mean": 6.933,
+        "std": 2.248,
+        "min": 1.15,
+        "q1": 5.19,
+        "median": 7.11,
+        "q3": 9.07,
+        "iqr": 3.88,
+        "max": 10.0
+      },
+      "tick_20th_play": {
+        "n": 64,
+        "mean": 2479.031,
+        "std": 117.374,
+        "min": 2160.0,
+        "q1": 2410.0,
+        "median": 2490.0,
+        "q3": 2542.5,
+        "iqr": 132.5,
+        "max": 2731.0
+      },
+      "first_play_tick": {
+        "n": 66,
+        "mean": 203.121,
+        "std": 12.73,
+        "min": 152.0,
+        "q1": 201.0,
+        "median": 202.0,
+        "q3": 212.0,
+        "iqr": 11.0,
+        "max": 222.0
+      },
+      "cards_lt1000": {
+        "n": 66,
+        "mean": 7.758,
+        "std": 1.082,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 10.0
+      },
+      "cards_le1000": {
+        "n": 66,
+        "mean": 7.833,
+        "std": 1.075,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 8.75,
+        "iqr": 1.75,
+        "max": 10.0
+      },
+      "attempted_lt1000": {
+        "n": 66,
+        "mean": 7.758,
+        "std": 1.082,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 10.0
+      },
+      "refused_lt1000_sum": 0,
+      "refused_total_sum": 3,
+      "elixir_spent_lt1000": {
+        "n": 66,
+        "mean": 18.258,
+        "std": 2.179,
+        "min": 14.0,
+        "q1": 16.25,
+        "median": 19.0,
+        "q3": 20.0,
+        "iqr": 3.75,
+        "max": 22.0
+      },
+      "open_elixir_at_play_game_mean": {
+        "n": 66,
+        "mean": 7.833,
+        "std": 1.164,
+        "min": 5.438,
+        "q1": 6.895,
+        "median": 8.011,
+        "q3": 8.79,
+        "iqr": 1.895,
+        "max": 9.677
+      },
+      "open_elixir_at_play_play_weighted": {
+        "n": 512,
+        "mean": 7.756,
+        "std": 2.134,
+        "min": 1.23,
+        "q1": 6.375,
+        "median": 8.505,
+        "q3": 9.58,
+        "iqr": 3.205,
+        "max": 10.0
+      },
+      "frame_tw_elixir_lt1000": {
+        "n": 66,
+        "mean": 7.034,
+        "std": 1.049,
+        "min": 4.93,
+        "q1": 6.269,
+        "median": 7.373,
+        "q3": 7.8,
+        "iqr": 1.532,
+        "max": 8.698
+      },
+      "cap_ticks_9950_lt1000": {
+        "n": 66,
+        "mean": 39.288,
+        "std": 27.768,
+        "min": 0.0,
+        "q1": 19.0,
+        "median": 30.0,
+        "q3": 60.0,
+        "iqr": 41.0,
+        "max": 108.0
+      },
+      "elixir_leaked_cap_lt1000": {
+        "n": 66,
+        "mean": 0.702,
+        "std": 0.496,
+        "min": 0.0,
+        "q1": 0.339,
+        "median": 0.536,
+        "q3": 1.071,
+        "iqr": 0.732,
+        "max": 1.929
+      },
+      "elixir_leaked_mb_lt1000": {
+        "n": 66,
+        "mean": 0.365,
+        "std": 0.352,
+        "min": 0.0,
+        "q1": 0.055,
+        "median": 0.254,
+        "q3": 0.605,
+        "iqr": 0.55,
+        "max": 1.254
+      },
+      "opp_frame_tw_elixir_lt1000": {
+        "n": 66,
+        "mean": 6.522,
+        "std": 1.046,
+        "min": 4.513,
+        "q1": 5.88,
+        "median": 6.742,
+        "q3": 7.34,
+        "iqr": 1.46,
+        "max": 8.28
+      },
+      "opp_cap_ticks_9950_lt1000": {
+        "n": 66,
+        "mean": 52.697,
+        "std": 59.309,
+        "min": 0.0,
+        "q1": 10.0,
+        "median": 29.0,
+        "q3": 77.5,
+        "iqr": 67.5,
+        "max": 230.0
+      },
+      "opp_elixir_spent_proxy_lt1000": {
+        "n": 66,
+        "mean": 17.156,
+        "std": 2.657,
+        "min": 11.735,
+        "q1": 15.711,
+        "median": 16.976,
+        "q3": 18.985,
+        "iqr": 3.274,
+        "max": 22.003
+      },
+      "our_elixir_spent_proxy_lt1000": {
+        "n": 66,
+        "mean": 17.176,
+        "std": 2.501,
+        "min": 12.147,
+        "q1": 15.284,
+        "median": 17.589,
+        "q3": 18.878,
+        "iqr": 3.594,
+        "max": 21.648
+      },
+      "opp_first_spend_tick": {
+        "n": 66,
+        "mean": 243.591,
+        "std": 53.525,
+        "min": 142.0,
+        "q1": 210.25,
+        "median": 236.0,
+        "q3": 281.5,
+        "iqr": 71.25,
+        "max": 400.0
+      },
+      "hog_total": {
+        "n": 66,
+        "mean": 6.348,
+        "std": 2.415,
+        "min": 3.0,
+        "q1": 5.0,
+        "median": 6.0,
+        "q3": 7.0,
+        "iqr": 2.0,
+        "max": 13.0
+      },
+      "hog_lt1000": {
+        "n": 66,
+        "mean": 1.348,
+        "std": 0.62,
+        "min": 0.0,
+        "q1": 1.0,
+        "median": 1.0,
+        "q3": 2.0,
+        "iqr": 1.0,
+        "max": 2.0
+      },
+      "hog_ge1_lt1000_count": 61,
+      "hog_ge1_lt1000_pct": 92.42,
+      "hog_0_all_game_count": 0,
+      "hog_per_1000_ticks": {
+        "n": 66,
+        "mean": 1.552,
+        "std": 0.33,
+        "min": 0.831,
+        "q1": 1.385,
+        "median": 1.522,
+        "q3": 1.744,
+        "iqr": 0.359,
+        "max": 2.355
+      },
+      "first_hog_tick": {
+        "n": 66,
+        "mean": 439.697,
+        "std": 297.926,
+        "min": 196.0,
+        "q1": 202.0,
+        "median": 331.0,
+        "q3": 538.5,
+        "iqr": 336.5,
+        "max": 1450.0
+      },
+      "avg_hog_tick_game_mean": {
+        "n": 66,
+        "mean": 2239.967,
+        "std": 671.618,
+        "min": 820.667,
+        "q1": 1794.592,
+        "median": 2057.792,
+        "q3": 2600.692,
+        "iqr": 806.1,
+        "max": 3598.692
+      },
+      "avg_hog_tick_play_weighted": {
+        "n": 419,
+        "mean": 2448.947,
+        "std": 1428.538,
+        "min": 196.0,
+        "q1": 1259.5,
+        "median": 2510.0,
+        "q3": 3421.0,
+        "iqr": 2161.5,
+        "max": 5970.0
+      },
+      "avg_hog_tick_lt1000_game_mean": {
+        "n": 61,
+        "mean": 514.631,
+        "std": 181.167,
+        "min": 201.0,
+        "q1": 400.0,
+        "median": 531.0,
+        "q3": 616.0,
+        "iqr": 216.0,
+        "max": 950.0
+      },
+      "avg_hog_tick_lt1000_play_weighted": {
+        "n": 89,
+        "mean": 527.36,
+        "std": 286.177,
+        "min": 196.0,
+        "q1": 251.0,
+        "median": 472.0,
+        "q3": 821.0,
+        "iqr": 570.0,
+        "max": 981.0
+      },
+      "mean_hog_gap": {
+        "n": 66,
+        "mean": 649.221,
+        "std": 139.586,
+        "min": 410.083,
+        "q1": 526.85,
+        "median": 631.792,
+        "q3": 744.875,
+        "iqr": 218.025,
+        "max": 1105.0
+      },
+      "hog_first_play_count": 22,
+      "hog_first_play_pct": 33.33,
+      "hog_in_first2_count": 30,
+      "hog_in_first2_pct": 45.45,
+      "open_cards_total": {
+        "HogRider": 89,
+        "Musketeer": 64,
+        "Cannon": 43,
+        "Fireball": 10,
+        "Log": 46,
+        "IceGolemite": 72,
+        "IceSpirits": 92,
+        "Skeletons": 96
+      },
+      "open_cards_per_game": {
+        "HogRider": 1.3485,
+        "Musketeer": 0.9697,
+        "Cannon": 0.6515,
+        "Fireball": 0.1515,
+        "Log": 0.697,
+        "IceGolemite": 1.0909,
+        "IceSpirits": 1.3939,
+        "Skeletons": 1.4545
+      },
+      "open_cards_share_pct": {
+        "HogRider": 17.38,
+        "Musketeer": 12.5,
+        "Cannon": 8.4,
+        "Fireball": 1.95,
+        "Log": 8.98,
+        "IceGolemite": 14.06,
+        "IceSpirits": 17.97,
+        "Skeletons": 18.75
+      },
+      "open_total_plays_per_game": 7.7576,
+      "all_cards_total": {
+        "HogRider": 419,
+        "Musketeer": 324,
+        "Cannon": 286,
+        "Fireball": 198,
+        "Log": 290,
+        "IceGolemite": 410,
+        "IceSpirits": 470,
+        "Skeletons": 469
+      },
+      "all_cards_per_game": {
+        "HogRider": 6.3485,
+        "Musketeer": 4.9091,
+        "Cannon": 4.3333,
+        "Fireball": 3.0,
+        "Log": 4.3939,
+        "IceGolemite": 6.2121,
+        "IceSpirits": 7.1212,
+        "Skeletons": 7.1061
+      },
+      "all_cards_per_1000_ticks": {
+        "HogRider": 1.5751,
+        "Musketeer": 1.218,
+        "Cannon": 1.0752,
+        "Fireball": 0.7443,
+        "Log": 1.0902,
+        "IceGolemite": 1.5413,
+        "IceSpirits": 1.7669,
+        "Skeletons": 1.7631
+      },
+      "all_cards_share_pct": {
+        "HogRider": 14.62,
+        "Musketeer": 11.3,
+        "Cannon": 9.98,
+        "Fireball": 6.91,
+        "Log": 10.12,
+        "IceGolemite": 14.31,
+        "IceSpirits": 16.4,
+        "Skeletons": 16.36
+      },
+      "all_total_plays_per_game": 43.4242
+    },
+    "losses_summary": {
+      "n": 75,
+      "ticks": {
+        "n": 75,
+        "mean": 4487.387,
+        "std": 878.589,
+        "min": 3440.0,
+        "q1": 3610.0,
+        "median": 4261.0,
+        "q3": 5056.0,
+        "iqr": 1446.0,
+        "max": 6160.0
+      },
+      "ot_count": 74,
+      "ot_pct": 98.67,
+      "tie_at_3600_count": 39,
+      "tie_at_3600_pct": 52.0,
+      "reached_lt1000_count": 37,
+      "reached_lt1000_pct": 49.33,
+      "first_our_p_dmg_tick": {
+        "n": 75,
+        "mean": 691.72,
+        "std": 446.867,
+        "min": 212.0,
+        "q1": 420.5,
+        "median": 580.0,
+        "q3": 761.5,
+        "iqr": 341.0,
+        "max": 2120.0
+      },
+      "first_our_p_dmg_lt1000_count": 63,
+      "first_our_p_dmg_lt1000_pct_all": 84.0,
+      "first_our_p_dmg_lt1000_pct_damaged": 84.0,
+      "first_our_p_dmg_le1000_count": 63,
+      "first_our_p_dmg_le1000_pct_all": 84.0,
+      "no_our_p_dmg_count": 0,
+      "no_our_p_dmg_pct": 0.0,
+      "our_p_dmg_buckets": {
+        "0-499": 25,
+        "500-999": 38,
+        "1000-1999": 11,
+        "2000-3599": 1,
+        ">=3600": 0,
+        "never": 0
+      },
+      "our_p_dmg_lt1000_source_hints": {
+        "unit_only": 44,
+        "both_unit_and_spell": 16,
+        "neither_visible": 3
+      },
+      "first_our_any_dmg_tick": {
+        "n": 75,
+        "mean": 691.72,
+        "std": 446.867,
+        "min": 212.0,
+        "q1": 420.5,
+        "median": 580.0,
+        "q3": 761.5,
+        "iqr": 341.0,
+        "max": 2120.0
+      },
+      "our_p_dmg_by_1000": {
+        "n": 75,
+        "mean": 1087.573,
+        "std": 1137.184,
+        "min": 0.0,
+        "q1": 222.5,
+        "median": 780.0,
+        "q3": 1706.5,
+        "iqr": 1484.0,
+        "max": 4844.0
+      },
+      "first_opp_p_dmg_tick": {
+        "n": 75,
+        "mean": 745.64,
+        "std": 612.016,
+        "min": 292.0,
+        "q1": 351.5,
+        "median": 491.0,
+        "q3": 831.5,
+        "iqr": 480.0,
+        "max": 3200.0
+      },
+      "first_opp_p_dmg_lt1000_count": 60,
+      "first_opp_p_dmg_lt1000_pct_all": 80.0,
+      "no_opp_p_dmg_count": 0,
+      "no_opp_p_dmg_pct": 0.0,
+      "opp_p_dmg_by_1000": {
+        "n": 75,
+        "mean": 616.8,
+        "std": 666.37,
+        "min": 0.0,
+        "q1": 51.0,
+        "median": 461.0,
+        "q3": 922.0,
+        "iqr": 871.0,
+        "max": 3227.0
+      },
+      "first_p_damaged_counts": {
+        "ours": 35,
+        "theirs": 39,
+        "simultaneous": 1,
+        "none": 0
+      },
+      "first_p_damaged_pct": {
+        "ours": 46.67,
+        "theirs": 52.0,
+        "simultaneous": 1.33,
+        "none": 0.0
+      },
+      "first_p_damaged_ticks": {
+        "ours": {
+          "n": 35,
+          "mean": 442.429,
+          "std": 196.23,
+          "min": 212.0,
+          "q1": 272.0,
+          "median": 420.0,
+          "q3": 560.5,
+          "iqr": 288.5,
+          "max": 981.0
+        },
+        "theirs": {
+          "n": 39,
+          "mean": 465.154,
+          "std": 206.808,
+          "min": 332.0,
+          "q1": 350.0,
+          "median": 361.0,
+          "q3": 505.5,
+          "iqr": 155.5,
+          "max": 1221.0
+        },
+        "simultaneous": {
+          "n": 1,
+          "mean": 347.0,
+          "std": 0.0,
+          "min": 347.0,
+          "q1": 347.0,
+          "median": 347.0,
+          "q3": 347.0,
+          "iqr": 0.0,
+          "max": 347.0
+        }
+      },
+      "first_any_damaged_counts": {
+        "ours": 35,
+        "theirs": 39,
+        "simultaneous": 1,
+        "none": 0
+      },
+      "n_lt_20_plays": 0,
+      "first20_elixir_game_mean": {
+        "n": 75,
+        "mean": 6.839,
+        "std": 0.737,
+        "min": 4.854,
+        "q1": 6.337,
+        "median": 6.846,
+        "q3": 7.326,
+        "iqr": 0.989,
+        "max": 8.382
+      },
+      "first20_elixir_play_weighted": {
+        "n": 1500,
+        "mean": 6.839,
+        "std": 2.294,
+        "min": 1.04,
+        "q1": 5.018,
+        "median": 7.095,
+        "q3": 9.02,
+        "iqr": 4.002,
+        "max": 10.0
+      },
+      "tick_20th_play": {
+        "n": 75,
+        "mean": 2525.547,
+        "std": 336.848,
+        "min": 2130.0,
+        "q1": 2405.0,
+        "median": 2510.0,
+        "q3": 2595.0,
+        "iqr": 190.0,
+        "max": 5179.0
+      },
+      "first_play_tick": {
+        "n": 75,
+        "mean": 203.747,
+        "std": 10.395,
+        "min": 152.0,
+        "q1": 202.0,
+        "median": 202.0,
+        "q3": 212.0,
+        "iqr": 10.0,
+        "max": 221.0
+      },
+      "cards_lt1000": {
+        "n": 75,
+        "mean": 7.4,
+        "std": 1.305,
+        "min": 5.0,
+        "q1": 6.0,
+        "median": 7.0,
+        "q3": 8.0,
+        "iqr": 2.0,
+        "max": 10.0
+      },
+      "cards_le1000": {
+        "n": 75,
+        "mean": 7.413,
+        "std": 1.285,
+        "min": 5.0,
+        "q1": 6.0,
+        "median": 7.0,
+        "q3": 8.0,
+        "iqr": 2.0,
+        "max": 10.0
+      },
+      "attempted_lt1000": {
+        "n": 75,
+        "mean": 7.4,
+        "std": 1.305,
+        "min": 5.0,
+        "q1": 6.0,
+        "median": 7.0,
+        "q3": 8.0,
+        "iqr": 2.0,
+        "max": 10.0
+      },
+      "refused_lt1000_sum": 0,
+      "refused_total_sum": 97,
+      "elixir_spent_lt1000": {
+        "n": 75,
+        "mean": 18.16,
+        "std": 2.589,
+        "min": 14.0,
+        "q1": 16.0,
+        "median": 18.0,
+        "q3": 20.0,
+        "iqr": 4.0,
+        "max": 23.0
+      },
+      "open_elixir_at_play_game_mean": {
+        "n": 75,
+        "mean": 7.701,
+        "std": 1.046,
+        "min": 5.159,
+        "q1": 7.286,
+        "median": 7.862,
+        "q3": 8.319,
+        "iqr": 1.033,
+        "max": 9.426
+      },
+      "open_elixir_at_play_play_weighted": {
+        "n": 555,
+        "mean": 7.631,
+        "std": 2.156,
+        "min": 1.38,
+        "q1": 6.125,
+        "median": 8.24,
+        "q3": 9.58,
+        "iqr": 3.455,
+        "max": 10.0
+      },
+      "frame_tw_elixir_lt1000": {
+        "n": 75,
+        "mean": 6.948,
+        "std": 0.953,
+        "min": 4.413,
+        "q1": 6.21,
+        "median": 7.173,
+        "q3": 7.677,
+        "iqr": 1.467,
+        "max": 8.41
+      },
+      "cap_ticks_9950_lt1000": {
+        "n": 75,
+        "mean": 34.6,
+        "std": 23.191,
+        "min": 0.0,
+        "q1": 19.0,
+        "median": 29.0,
+        "q3": 49.5,
+        "iqr": 30.5,
+        "max": 128.0
+      },
+      "elixir_leaked_cap_lt1000": {
+        "n": 75,
+        "mean": 0.618,
+        "std": 0.414,
+        "min": 0.0,
+        "q1": 0.339,
+        "median": 0.518,
+        "q3": 0.884,
+        "iqr": 0.545,
+        "max": 2.286
+      },
+      "elixir_leaked_mb_lt1000": {
+        "n": 75,
+        "mean": 0.333,
+        "std": 0.359,
+        "min": 0.0,
+        "q1": 0.056,
+        "median": 0.204,
+        "q3": 0.499,
+        "iqr": 0.444,
+        "max": 1.788
+      },
+      "opp_frame_tw_elixir_lt1000": {
+        "n": 75,
+        "mean": 6.195,
+        "std": 1.007,
+        "min": 3.986,
+        "q1": 5.432,
+        "median": 6.185,
+        "q3": 7.003,
+        "iqr": 1.571,
+        "max": 8.062
+      },
+      "opp_cap_ticks_9950_lt1000": {
+        "n": 75,
+        "mean": 42.893,
+        "std": 55.451,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 30.0,
+        "q3": 60.5,
+        "iqr": 60.5,
+        "max": 318.0
+      },
+      "opp_elixir_spent_proxy_lt1000": {
+        "n": 75,
+        "mean": 17.804,
+        "std": 2.605,
+        "min": 10.912,
+        "q1": 16.272,
+        "median": 17.913,
+        "q3": 19.849,
+        "iqr": 3.577,
+        "max": 23.004
+      },
+      "our_elixir_spent_proxy_lt1000": {
+        "n": 75,
+        "mean": 17.331,
+        "std": 2.38,
+        "min": 13.648,
+        "q1": 14.976,
+        "median": 16.969,
+        "q3": 19.085,
+        "iqr": 4.11,
+        "max": 21.821
+      },
+      "opp_first_spend_tick": {
+        "n": 75,
+        "mean": 242.827,
+        "std": 55.47,
+        "min": 152.0,
+        "q1": 202.0,
+        "median": 232.0,
+        "q3": 281.0,
+        "iqr": 79.0,
+        "max": 441.0
+      },
+      "hog_total": {
+        "n": 75,
+        "mean": 6.627,
+        "std": 2.803,
+        "min": 2.0,
+        "q1": 5.0,
+        "median": 6.0,
+        "q3": 8.0,
+        "iqr": 3.0,
+        "max": 15.0
+      },
+      "hog_lt1000": {
+        "n": 75,
+        "mean": 1.24,
+        "std": 0.654,
+        "min": 0.0,
+        "q1": 1.0,
+        "median": 1.0,
+        "q3": 2.0,
+        "iqr": 1.0,
+        "max": 2.0
+      },
+      "hog_ge1_lt1000_count": 66,
+      "hog_ge1_lt1000_pct": 88.0,
+      "hog_0_all_game_count": 0,
+      "hog_per_1000_ticks": {
+        "n": 75,
+        "mean": 1.449,
+        "std": 0.42,
+        "min": 0.51,
+        "q1": 1.182,
+        "median": 1.385,
+        "q3": 1.689,
+        "iqr": 0.507,
+        "max": 2.438
+      },
+      "first_hog_tick": {
+        "n": 75,
+        "mean": 464.747,
+        "std": 447.502,
+        "min": 152.0,
+        "q1": 202.0,
+        "median": 251.0,
+        "q3": 591.0,
+        "iqr": 389.0,
+        "max": 3100.0
+      },
+      "avg_hog_tick_game_mean": {
+        "n": 75,
+        "mean": 2464.082,
+        "std": 630.7,
+        "min": 1335.0,
+        "q1": 2023.583,
+        "median": 2321.875,
+        "q3": 2748.972,
+        "iqr": 725.389,
+        "max": 4330.0
+      },
+      "avg_hog_tick_play_weighted": {
+        "n": 497,
+        "mean": 2640.946,
+        "std": 1535.824,
+        "min": 152.0,
+        "q1": 1342.0,
+        "median": 2710.0,
+        "q3": 3680.0,
+        "iqr": 2338.0,
+        "max": 5940.0
+      },
+      "avg_hog_tick_lt1000_game_mean": {
+        "n": 66,
+        "mean": 458.03,
+        "std": 190.303,
+        "min": 152.0,
+        "q1": 273.75,
+        "median": 489.0,
+        "q3": 554.5,
+        "iqr": 280.75,
+        "max": 952.0
+      },
+      "avg_hog_tick_lt1000_play_weighted": {
+        "n": 93,
+        "mean": 473.344,
+        "std": 278.683,
+        "min": 152.0,
+        "q1": 202.0,
+        "median": 391.0,
+        "q3": 752.0,
+        "iqr": 550.0,
+        "max": 991.0
+      },
+      "mean_hog_gap": {
+        "n": 75,
+        "mean": 736.294,
+        "std": 313.794,
+        "min": 394.214,
+        "q1": 570.05,
+        "median": 671.0,
+        "q3": 826.0,
+        "iqr": 255.95,
+        "max": 2244.0
+      },
+      "hog_first_play_count": 37,
+      "hog_first_play_pct": 49.33,
+      "hog_in_first2_count": 42,
+      "hog_in_first2_pct": 56.0,
+      "open_cards_total": {
+        "HogRider": 93,
+        "Musketeer": 77,
+        "Cannon": 59,
+        "Fireball": 17,
+        "Log": 53,
+        "IceGolemite": 75,
+        "IceSpirits": 89,
+        "Skeletons": 92
+      },
+      "open_cards_per_game": {
+        "HogRider": 1.24,
+        "Musketeer": 1.0267,
+        "Cannon": 0.7867,
+        "Fireball": 0.2267,
+        "Log": 0.7067,
+        "IceGolemite": 1.0,
+        "IceSpirits": 1.1867,
+        "Skeletons": 1.2267
+      },
+      "open_cards_share_pct": {
+        "HogRider": 16.76,
+        "Musketeer": 13.87,
+        "Cannon": 10.63,
+        "Fireball": 3.06,
+        "Log": 9.55,
+        "IceGolemite": 13.51,
+        "IceSpirits": 16.04,
+        "Skeletons": 16.58
+      },
+      "open_total_plays_per_game": 7.4,
+      "all_cards_total": {
+        "HogRider": 497,
+        "Musketeer": 464,
+        "Cannon": 405,
+        "Fireball": 234,
+        "Log": 439,
+        "IceGolemite": 559,
+        "IceSpirits": 640,
+        "Skeletons": 612
+      },
+      "all_cards_per_game": {
+        "HogRider": 6.6267,
+        "Musketeer": 6.1867,
+        "Cannon": 5.4,
+        "Fireball": 3.12,
+        "Log": 5.8533,
+        "IceGolemite": 7.4533,
+        "IceSpirits": 8.5333,
+        "Skeletons": 8.16
+      },
+      "all_cards_per_1000_ticks": {
+        "HogRider": 1.4767,
+        "Musketeer": 1.3787,
+        "Cannon": 1.2034,
+        "Fireball": 0.6953,
+        "Log": 1.3044,
+        "IceGolemite": 1.661,
+        "IceSpirits": 1.9016,
+        "Skeletons": 1.8184
+      },
+      "all_cards_share_pct": {
+        "HogRider": 12.91,
+        "Musketeer": 12.05,
+        "Cannon": 10.52,
+        "Fireball": 6.08,
+        "Log": 11.4,
+        "IceGolemite": 14.52,
+        "IceSpirits": 16.62,
+        "Skeletons": 15.9
+      },
+      "all_total_plays_per_game": 51.3333
+    },
+    "draws_summary": null,
+    "draws_detail": [],
+    "card_cmp_open_lt1000": {
+      "HogRider": {
+        "w_per_game": 1.349,
+        "l_per_game": 1.24,
+        "diff_w_minus_l": 0.109,
+        "pct_diff_vs_l": 8.8,
+        "w_share_pct": 17.38,
+        "l_share_pct": 16.76,
+        "share_pp_diff": 0.62,
+        "mw_p": 0.335121
+      },
+      "Musketeer": {
+        "w_per_game": 0.97,
+        "l_per_game": 1.027,
+        "diff_w_minus_l": -0.057,
+        "pct_diff_vs_l": -5.6,
+        "w_share_pct": 12.5,
+        "l_share_pct": 13.87,
+        "share_pp_diff": -1.37,
+        "mw_p": 0.529423
+      },
+      "Cannon": {
+        "w_per_game": 0.651,
+        "l_per_game": 0.787,
+        "diff_w_minus_l": -0.135,
+        "pct_diff_vs_l": -17.2,
+        "w_share_pct": 8.4,
+        "l_share_pct": 10.63,
+        "share_pp_diff": -2.23,
+        "mw_p": 0.144824
+      },
+      "Fireball": {
+        "w_per_game": 0.151,
+        "l_per_game": 0.227,
+        "diff_w_minus_l": -0.075,
+        "pct_diff_vs_l": -33.2,
+        "w_share_pct": 1.95,
+        "l_share_pct": 3.06,
+        "share_pp_diff": -1.11,
+        "mw_p": 0.260755
+      },
+      "Log": {
+        "w_per_game": 0.697,
+        "l_per_game": 0.707,
+        "diff_w_minus_l": -0.01,
+        "pct_diff_vs_l": -1.4,
+        "w_share_pct": 8.98,
+        "l_share_pct": 9.55,
+        "share_pp_diff": -0.57,
+        "mw_p": 0.816126
+      },
+      "IceGolemite": {
+        "w_per_game": 1.091,
+        "l_per_game": 1.0,
+        "diff_w_minus_l": 0.091,
+        "pct_diff_vs_l": 9.1,
+        "w_share_pct": 14.06,
+        "l_share_pct": 13.51,
+        "share_pp_diff": 0.55,
+        "mw_p": 0.379266
+      },
+      "IceSpirits": {
+        "w_per_game": 1.394,
+        "l_per_game": 1.187,
+        "diff_w_minus_l": 0.207,
+        "pct_diff_vs_l": 17.5,
+        "w_share_pct": 17.97,
+        "l_share_pct": 16.04,
+        "share_pp_diff": 1.93,
+        "mw_p": 0.031374
+      },
+      "Skeletons": {
+        "w_per_game": 1.454,
+        "l_per_game": 1.227,
+        "diff_w_minus_l": 0.228,
+        "pct_diff_vs_l": 18.6,
+        "w_share_pct": 18.75,
+        "l_share_pct": 16.58,
+        "share_pp_diff": 2.17,
+        "mw_p": 0.026161
+      }
+    },
+    "card_cmp_all_game": {
+      "HogRider": {
+        "w_per_game": 6.348,
+        "l_per_game": 6.627,
+        "diff_w_minus_l": -0.278,
+        "pct_diff_vs_l": -4.2,
+        "w_per_1k": 1.575,
+        "l_per_1k": 1.477,
+        "pct_diff_per_1k": 6.7,
+        "w_share_pct": 14.62,
+        "l_share_pct": 12.91
+      },
+      "Musketeer": {
+        "w_per_game": 4.909,
+        "l_per_game": 6.187,
+        "diff_w_minus_l": -1.278,
+        "pct_diff_vs_l": -20.7,
+        "w_per_1k": 1.218,
+        "l_per_1k": 1.379,
+        "pct_diff_per_1k": -11.7,
+        "w_share_pct": 11.3,
+        "l_share_pct": 12.05
+      },
+      "Cannon": {
+        "w_per_game": 4.333,
+        "l_per_game": 5.4,
+        "diff_w_minus_l": -1.067,
+        "pct_diff_vs_l": -19.8,
+        "w_per_1k": 1.075,
+        "l_per_1k": 1.203,
+        "pct_diff_per_1k": -10.7,
+        "w_share_pct": 9.98,
+        "l_share_pct": 10.52
+      },
+      "Fireball": {
+        "w_per_game": 3.0,
+        "l_per_game": 3.12,
+        "diff_w_minus_l": -0.12,
+        "pct_diff_vs_l": -3.8,
+        "w_per_1k": 0.744,
+        "l_per_1k": 0.695,
+        "pct_diff_per_1k": 7.0,
+        "w_share_pct": 6.91,
+        "l_share_pct": 6.08
+      },
+      "Log": {
+        "w_per_game": 4.394,
+        "l_per_game": 5.853,
+        "diff_w_minus_l": -1.459,
+        "pct_diff_vs_l": -24.9,
+        "w_per_1k": 1.09,
+        "l_per_1k": 1.304,
+        "pct_diff_per_1k": -16.4,
+        "w_share_pct": 10.12,
+        "l_share_pct": 11.4
+      },
+      "IceGolemite": {
+        "w_per_game": 6.212,
+        "l_per_game": 7.453,
+        "diff_w_minus_l": -1.241,
+        "pct_diff_vs_l": -16.7,
+        "w_per_1k": 1.541,
+        "l_per_1k": 1.661,
+        "pct_diff_per_1k": -7.2,
+        "w_share_pct": 14.31,
+        "l_share_pct": 14.52
+      },
+      "IceSpirits": {
+        "w_per_game": 7.121,
+        "l_per_game": 8.533,
+        "diff_w_minus_l": -1.412,
+        "pct_diff_vs_l": -16.5,
+        "w_per_1k": 1.767,
+        "l_per_1k": 1.902,
+        "pct_diff_per_1k": -7.1,
+        "w_share_pct": 16.4,
+        "l_share_pct": 16.62
+      },
+      "Skeletons": {
+        "w_per_game": 7.106,
+        "l_per_game": 8.16,
+        "diff_w_minus_l": -1.054,
+        "pct_diff_vs_l": -12.9,
+        "w_per_1k": 1.763,
+        "l_per_1k": 1.818,
+        "pct_diff_per_1k": -3.0,
+        "w_share_pct": 16.36,
+        "l_share_pct": 15.9
+      }
+    },
+    "conditioned_wr": {
+      "took_p_dmg_lt1000": {
+        "n": 111,
+        "w": 48,
+        "l": 63,
+        "d": 0,
+        "wr_all_pct": 43.24,
+        "wilson90": [
+          35.76,
+          51.05
+        ]
+      },
+      "no_p_dmg_lt1000": {
+        "n": 30,
+        "w": 18,
+        "l": 12,
+        "d": 0,
+        "wr_all_pct": 60.0,
+        "wilson90": [
+          45.06,
+          73.29
+        ]
+      },
+      "dealt_p_dmg_lt1000": {
+        "n": 118,
+        "w": 58,
+        "l": 60,
+        "d": 0,
+        "wr_all_pct": 49.15,
+        "wilson90": [
+          41.69,
+          56.66
+        ]
+      },
+      "no_opp_p_dmg_lt1000": {
+        "n": 23,
+        "w": 8,
+        "l": 15,
+        "d": 0,
+        "wr_all_pct": 34.78,
+        "wilson90": [
+          20.85,
+          51.92
+        ]
+      },
+      "first_damaged_ours": {
+        "n": 61,
+        "w": 26,
+        "l": 35,
+        "d": 0,
+        "wr_all_pct": 42.62,
+        "wilson90": [
+          32.74,
+          53.13
+        ]
+      },
+      "first_damaged_theirs": {
+        "n": 79,
+        "w": 40,
+        "l": 39,
+        "d": 0,
+        "wr_all_pct": 50.63,
+        "wilson90": [
+          41.51,
+          59.71
+        ]
+      },
+      "first_damaged_sim_or_none": {
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "d": 0,
+        "wr_all_pct": 0.0,
+        "wilson90": [
+          0.0,
+          73.01
+        ]
+      },
+      "hog_ge1_lt1000": {
+        "n": 127,
+        "w": 61,
+        "l": 66,
+        "d": 0,
+        "wr_all_pct": 48.03,
+        "wilson90": [
+          40.86,
+          55.29
+        ]
+      },
+      "hog_0_lt1000": {
+        "n": 14,
+        "w": 5,
+        "l": 9,
+        "d": 0,
+        "wr_all_pct": 35.71,
+        "wilson90": [
+          18.61,
+          57.45
+        ]
+      },
+      "hog_ge2_lt1000": {
+        "n": 55,
+        "w": 28,
+        "l": 27,
+        "d": 0,
+        "wr_all_pct": 50.91,
+        "wilson90": [
+          40.04,
+          61.69
+        ]
+      },
+      "cards_lt1000_le3": {
+        "n": 0,
+        "w": 0,
+        "l": 0,
+        "d": 0,
+        "wr_all_pct": 0.0,
+        "wilson90": [
+          0.0,
+          0.0
+        ]
+      },
+      "cards_lt1000_4_5": {
+        "n": 4,
+        "w": 1,
+        "l": 3,
+        "d": 0,
+        "wr_all_pct": 25.0,
+        "wilson90": [
+          5.79,
+          64.38
+        ]
+      },
+      "cards_lt1000_ge6": {
+        "n": 137,
+        "w": 65,
+        "l": 72,
+        "d": 0,
+        "wr_all_pct": 47.45,
+        "wilson90": [
+          40.55,
+          54.44
+        ]
+      }
+    },
+    "tests": {
+      "first_our_p_dmg_tick_mw_p": 0.029527,
+      "first_our_p_dmg_lt1000_z_p": 0.10268,
+      "our_p_dmg_by_1000_mw_p": 0.001672,
+      "opp_p_dmg_by_1000_mw_p": 0.243069,
+      "first_opp_p_dmg_tick_mw_p": 0.451967,
+      "first_damaged_ours_z_p": 0.384431,
+      "cards_lt1000_mw_p": 0.083585,
+      "elixir_spent_lt1000_mw_p": 0.684891,
+      "frame_tw_elixir_lt1000_mw_p": 0.468367,
+      "first20_elixir_game_mean_mw_p": 0.547717,
+      "tick_20th_play_mw_p": 0.421864,
+      "hog_total_mw_p": 0.675288,
+      "hog_per_1000_ticks_mw_p": 0.087028,
+      "hog_lt1000_mw_p": 0.335121,
+      "first_hog_tick_mw_p": 0.440728,
+      "avg_hog_tick_game_mean_mw_p": 0.027792,
+      "opp_elixir_spent_proxy_lt1000_mw_p": 0.120267,
+      "ticks_mw_p": 0.0008
+    },
+    "by_archetype_early_dmg": {
+      "Bridge Spam / Pekka": {
+        "n": 29,
+        "w": 15,
+        "l": 14,
+        "d": 0,
+        "early_dmg_all": 22,
+        "early_dmg_pct": 75.86,
+        "early_dmg_losses": 11,
+        "early_dmg_losses_pct": 78.57,
+        "early_dmg_wins": 11,
+        "early_dmg_wins_pct": 73.33
+      },
+      "Golem": {
+        "n": 15,
+        "w": 9,
+        "l": 6,
+        "d": 0,
+        "early_dmg_all": 10,
+        "early_dmg_pct": 66.67,
+        "early_dmg_losses": 5,
+        "early_dmg_losses_pct": 83.33,
+        "early_dmg_wins": 5,
+        "early_dmg_wins_pct": 55.56
+      },
+      "Other / Off-Meta": {
+        "n": 15,
+        "w": 6,
+        "l": 9,
+        "d": 0,
+        "early_dmg_all": 11,
+        "early_dmg_pct": 73.33,
+        "early_dmg_losses": 7,
+        "early_dmg_losses_pct": 77.78,
+        "early_dmg_wins": 4,
+        "early_dmg_wins_pct": 66.67
+      },
+      "Log Bait": {
+        "n": 14,
+        "w": 7,
+        "l": 7,
+        "d": 0,
+        "early_dmg_all": 13,
+        "early_dmg_pct": 92.86,
+        "early_dmg_losses": 6,
+        "early_dmg_losses_pct": 85.71,
+        "early_dmg_wins": 7,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Royal Hogs": {
+        "n": 12,
+        "w": 4,
+        "l": 8,
+        "d": 0,
+        "early_dmg_all": 9,
+        "early_dmg_pct": 75.0,
+        "early_dmg_losses": 7,
+        "early_dmg_losses_pct": 87.5,
+        "early_dmg_wins": 2,
+        "early_dmg_wins_pct": 50.0
+      },
+      "Hog Cycle": {
+        "n": 10,
+        "w": 8,
+        "l": 2,
+        "d": 0,
+        "early_dmg_all": 8,
+        "early_dmg_pct": 80.0,
+        "early_dmg_losses": 2,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 6,
+        "early_dmg_wins_pct": 75.0
+      },
+      "Siege (X-Bow/Mortar)": {
+        "n": 9,
+        "w": 4,
+        "l": 5,
+        "d": 0,
+        "early_dmg_all": 6,
+        "early_dmg_pct": 66.67,
+        "early_dmg_losses": 5,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 25.0
+      },
+      "Giant Beatdown": {
+        "n": 8,
+        "w": 4,
+        "l": 4,
+        "d": 0,
+        "early_dmg_all": 7,
+        "early_dmg_pct": 87.5,
+        "early_dmg_losses": 3,
+        "early_dmg_losses_pct": 75.0,
+        "early_dmg_wins": 4,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Sparky": {
+        "n": 7,
+        "w": 2,
+        "l": 5,
+        "d": 0,
+        "early_dmg_all": 5,
+        "early_dmg_pct": 71.43,
+        "early_dmg_losses": 3,
+        "early_dmg_losses_pct": 60.0,
+        "early_dmg_wins": 2,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Graveyard": {
+        "n": 6,
+        "w": 1,
+        "l": 5,
+        "d": 0,
+        "early_dmg_all": 6,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 5,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Elixir Golem": {
+        "n": 4,
+        "w": 1,
+        "l": 3,
+        "d": 0,
+        "early_dmg_all": 2,
+        "early_dmg_pct": 50.0,
+        "early_dmg_losses": 2,
+        "early_dmg_losses_pct": 66.67,
+        "early_dmg_wins": 0,
+        "early_dmg_wins_pct": 0.0
+      },
+      "Goblin Drill": {
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "d": 0,
+        "early_dmg_all": 3,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 2,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 100.0
+      },
+      "LumberLoon / Balloon": {
+        "n": 3,
+        "w": 2,
+        "l": 1,
+        "d": 0,
+        "early_dmg_all": 3,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 1,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 2,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Miner Control": {
+        "n": 3,
+        "w": 1,
+        "l": 2,
+        "d": 0,
+        "early_dmg_all": 3,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 2,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Lava Hound": {
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "d": 0,
+        "early_dmg_all": 2,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 1,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Royal Giant": {
+        "n": 1,
+        "w": 0,
+        "l": 1,
+        "d": 0,
+        "early_dmg_all": 1,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 1,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 0,
+        "early_dmg_wins_pct": 0.0
+      }
+    },
+    "strat_open_cards_by_early_dmg": {
+      "took_dmg_lt1000": {
+        "n": 111,
+        "cards": {
+          "HogRider": 1.306,
+          "Musketeer": 1.009,
+          "Cannon": 0.739,
+          "Fireball": 0.153,
+          "Log": 0.748,
+          "IceGolemite": 1.045,
+          "IceSpirits": 1.234,
+          "Skeletons": 1.36
+        }
+      },
+      "no_dmg_lt1000": {
+        "n": 30,
+        "cards": {
+          "HogRider": 1.233,
+          "Musketeer": 0.967,
+          "Cannon": 0.667,
+          "Fireball": 0.333,
+          "Log": 0.533,
+          "IceGolemite": 1.033,
+          "IceSpirits": 1.467,
+          "Skeletons": 1.233
+        }
+      }
+    }
+  },
+  "combined": {
+    "name": "combined",
+    "games": 291,
+    "wins": 142,
+    "losses": 148,
+    "draws": 1,
+    "wr_pct": 48.8,
+    "seats": {
+      "0": 147,
+      "1": 144
+    },
+    "decode_errors": 0,
+    "ctx_fallback_total": 169,
+    "wins_summary": {
+      "n": 142,
+      "ticks": {
+        "n": 142,
+        "mean": 4069.296,
+        "std": 1032.871,
+        "min": 1840.0,
+        "q1": 3602.75,
+        "median": 3615.5,
+        "q3": 4590.0,
+        "iqr": 987.25,
+        "max": 6150.0
+      },
+      "ot_count": 116,
+      "ot_pct": 81.69,
+      "tie_at_3600_count": 70,
+      "tie_at_3600_pct": 49.3,
+      "reached_lt1000_count": 142,
+      "reached_lt1000_pct": 100.0,
+      "first_our_p_dmg_tick": {
+        "n": 136,
+        "mean": 895.882,
+        "std": 589.73,
+        "min": 232.0,
+        "q1": 512.0,
+        "median": 755.0,
+        "q3": 1131.75,
+        "iqr": 619.75,
+        "max": 3950.0
+      },
+      "first_our_p_dmg_lt1000_count": 97,
+      "first_our_p_dmg_lt1000_pct_all": 68.31,
+      "first_our_p_dmg_lt1000_pct_damaged": 71.32,
+      "first_our_p_dmg_le1000_count": 97,
+      "first_our_p_dmg_le1000_pct_all": 68.31,
+      "no_our_p_dmg_count": 6,
+      "no_our_p_dmg_pct": 4.23,
+      "our_p_dmg_buckets": {
+        "0-499": 30,
+        "500-999": 67,
+        "1000-1999": 33,
+        "2000-3599": 5,
+        ">=3600": 1,
+        "never": 6
+      },
+      "our_p_dmg_lt1000_source_hints": {
+        "unit_only": 74,
+        "both_unit_and_spell": 19,
+        "neither_visible": 3,
+        "spell_only": 1
+      },
+      "first_our_any_dmg_tick": {
+        "n": 137,
+        "mean": 894.898,
+        "std": 587.671,
+        "min": 232.0,
+        "q1": 512.0,
+        "median": 760.0,
+        "q3": 1122.0,
+        "iqr": 610.0,
+        "max": 3950.0
+      },
+      "our_p_dmg_by_1000": {
+        "n": 142,
+        "mean": 500.458,
+        "std": 659.166,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 242.5,
+        "q3": 763.25,
+        "iqr": 763.25,
+        "max": 4258.0
+      },
+      "first_opp_p_dmg_tick": {
+        "n": 142,
+        "mean": 673.915,
+        "std": 371.092,
+        "min": 332.0,
+        "q1": 380.5,
+        "median": 521.5,
+        "q3": 868.25,
+        "iqr": 487.75,
+        "max": 2251.0
+      },
+      "first_opp_p_dmg_lt1000_count": 117,
+      "first_opp_p_dmg_lt1000_pct_all": 82.39,
+      "no_opp_p_dmg_count": 0,
+      "no_opp_p_dmg_pct": 0.0,
+      "opp_p_dmg_by_1000": {
+        "n": 142,
+        "mean": 822.352,
+        "std": 979.576,
+        "min": 0.0,
+        "q1": 51.0,
+        "median": 461.0,
+        "q3": 1125.0,
+        "iqr": 1074.0,
+        "max": 4424.0
+      },
+      "first_p_damaged_counts": {
+        "ours": 49,
+        "theirs": 93,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "first_p_damaged_pct": {
+        "ours": 34.51,
+        "theirs": 65.49,
+        "simultaneous": 0.0,
+        "none": 0.0
+      },
+      "first_p_damaged_ticks": {
+        "ours": {
+          "n": 49,
+          "mean": 499.469,
+          "std": 221.353,
+          "min": 232.0,
+          "q1": 312.0,
+          "median": 451.0,
+          "q3": 688.0,
+          "iqr": 376.0,
+          "max": 1110.0
+        },
+        "theirs": {
+          "n": 93,
+          "mean": 535.473,
+          "std": 236.176,
+          "min": 332.0,
+          "q1": 351.0,
+          "median": 450.0,
+          "q3": 620.0,
+          "iqr": 269.0,
+          "max": 1320.0
+        },
+        "simultaneous": {
+          "n": 0,
+          "mean": null,
+          "std": null,
+          "min": null,
+          "q1": null,
+          "median": null,
+          "q3": null,
+          "iqr": null,
+          "max": null
+        }
+      },
+      "first_any_damaged_counts": {
+        "ours": 49,
+        "theirs": 93,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "n_lt_20_plays": 7,
+      "first20_elixir_game_mean": {
+        "n": 142,
+        "mean": 6.941,
+        "std": 0.742,
+        "min": 4.876,
+        "q1": 6.501,
+        "median": 6.908,
+        "q3": 7.436,
+        "iqr": 0.935,
+        "max": 8.579
+      },
+      "first20_elixir_play_weighted": {
+        "n": 2807,
+        "mean": 6.936,
+        "std": 2.29,
+        "min": 1.01,
+        "q1": 5.06,
+        "median": 7.22,
+        "q3": 9.1,
+        "iqr": 4.04,
+        "max": 10.0
+      },
+      "tick_20th_play": {
+        "n": 135,
+        "mean": 2499.444,
+        "std": 113.542,
+        "min": 2110.0,
+        "q1": 2420.0,
+        "median": 2509.0,
+        "q3": 2580.0,
+        "iqr": 160.0,
+        "max": 2731.0
+      },
+      "first_play_tick": {
+        "n": 142,
+        "mean": 203.592,
+        "std": 12.577,
+        "min": 132.0,
+        "q1": 201.0,
+        "median": 202.0,
+        "q3": 212.0,
+        "iqr": 11.0,
+        "max": 222.0
+      },
+      "cards_lt1000": {
+        "n": 142,
+        "mean": 7.627,
+        "std": 1.241,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 12.0
+      },
+      "cards_le1000": {
+        "n": 142,
+        "mean": 7.683,
+        "std": 1.217,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 12.0
+      },
+      "attempted_lt1000": {
+        "n": 142,
+        "mean": 7.627,
+        "std": 1.241,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 12.0
+      },
+      "refused_lt1000_sum": 0,
+      "refused_total_sum": 13,
+      "elixir_spent_lt1000": {
+        "n": 142,
+        "mean": 18.38,
+        "std": 2.321,
+        "min": 14.0,
+        "q1": 17.0,
+        "median": 19.0,
+        "q3": 20.0,
+        "iqr": 3.0,
+        "max": 27.0
+      },
+      "open_elixir_at_play_game_mean": {
+        "n": 142,
+        "mean": 7.837,
+        "std": 1.116,
+        "min": 5.385,
+        "q1": 6.974,
+        "median": 7.998,
+        "q3": 8.717,
+        "iqr": 1.743,
+        "max": 9.677
+      },
+      "open_elixir_at_play_play_weighted": {
+        "n": 1083,
+        "mean": 7.742,
+        "std": 2.174,
+        "min": 1.01,
+        "q1": 6.22,
+        "median": 8.6,
+        "q3": 9.58,
+        "iqr": 3.36,
+        "max": 10.0
+      },
+      "frame_tw_elixir_lt1000": {
+        "n": 142,
+        "mean": 7.048,
+        "std": 0.911,
+        "min": 4.93,
+        "q1": 6.437,
+        "median": 7.2,
+        "q3": 7.763,
+        "iqr": 1.326,
+        "max": 8.698
+      },
+      "cap_ticks_9950_lt1000": {
+        "n": 142,
+        "mean": 38.69,
+        "std": 24.655,
+        "min": 0.0,
+        "q1": 20.0,
+        "median": 35.0,
+        "q3": 50.75,
+        "iqr": 30.75,
+        "max": 108.0
+      },
+      "elixir_leaked_cap_lt1000": {
+        "n": 142,
+        "mean": 0.691,
+        "std": 0.44,
+        "min": 0.0,
+        "q1": 0.357,
+        "median": 0.625,
+        "q3": 0.906,
+        "iqr": 0.549,
+        "max": 1.929
+      },
+      "elixir_leaked_mb_lt1000": {
+        "n": 142,
+        "mean": 0.347,
+        "std": 0.329,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.254,
+        "q3": 0.592,
+        "iqr": 0.592,
+        "max": 1.254
+      },
+      "opp_frame_tw_elixir_lt1000": {
+        "n": 142,
+        "mean": 6.386,
+        "std": 1.102,
+        "min": 3.66,
+        "q1": 5.579,
+        "median": 6.564,
+        "q3": 7.153,
+        "iqr": 1.574,
+        "max": 9.557
+      },
+      "opp_cap_ticks_9950_lt1000": {
+        "n": 142,
+        "mean": 60.493,
+        "std": 87.985,
+        "min": 0.0,
+        "q1": 10.0,
+        "median": 30.0,
+        "q3": 89.75,
+        "iqr": 79.75,
+        "max": 778.0
+      },
+      "opp_elixir_spent_proxy_lt1000": {
+        "n": 142,
+        "mean": 17.316,
+        "std": 3.031,
+        "min": 0.0,
+        "q1": 15.707,
+        "median": 17.861,
+        "q3": 19.003,
+        "iqr": 3.296,
+        "max": 22.892
+      },
+      "our_elixir_spent_proxy_lt1000": {
+        "n": 142,
+        "mean": 17.274,
+        "std": 2.417,
+        "min": 12.147,
+        "q1": 15.431,
+        "median": 17.591,
+        "q3": 18.844,
+        "iqr": 3.413,
+        "max": 24.971
+      },
+      "opp_first_spend_tick": {
+        "n": 141,
+        "mean": 253.773,
+        "std": 66.29,
+        "min": 132.0,
+        "q1": 212.0,
+        "median": 241.0,
+        "q3": 291.0,
+        "iqr": 79.0,
+        "max": 632.0
+      },
+      "hog_total": {
+        "n": 142,
+        "mean": 6.408,
+        "std": 2.56,
+        "min": 2.0,
+        "q1": 5.0,
+        "median": 6.0,
+        "q3": 7.75,
+        "iqr": 2.75,
+        "max": 15.0
+      },
+      "hog_lt1000": {
+        "n": 142,
+        "mean": 1.324,
+        "std": 0.602,
+        "min": 0.0,
+        "q1": 1.0,
+        "median": 1.0,
+        "q3": 2.0,
+        "iqr": 1.0,
+        "max": 2.0
+      },
+      "hog_ge1_lt1000_count": 132,
+      "hog_ge1_lt1000_pct": 92.96,
+      "hog_0_all_game_count": 0,
+      "hog_per_1000_ticks": {
+        "n": 142,
+        "mean": 1.548,
+        "std": 0.346,
+        "min": 0.831,
+        "q1": 1.385,
+        "median": 1.552,
+        "q3": 1.751,
+        "iqr": 0.366,
+        "max": 2.446
+      },
+      "first_hog_tick": {
+        "n": 142,
+        "mean": 426.472,
+        "std": 314.061,
+        "min": 162.0,
+        "q1": 202.0,
+        "median": 280.0,
+        "q3": 526.0,
+        "iqr": 324.0,
+        "max": 1910.0
+      },
+      "avg_hog_tick_game_mean": {
+        "n": 142,
+        "mean": 2258.52,
+        "std": 684.139,
+        "min": 820.667,
+        "q1": 1816.817,
+        "median": 2132.017,
+        "q3": 2600.729,
+        "iqr": 783.912,
+        "max": 3916.2
+      },
+      "avg_hog_tick_play_weighted": {
+        "n": 910,
+        "mean": 2487.518,
+        "std": 1463.928,
+        "min": 162.0,
+        "q1": 1269.25,
+        "median": 2540.0,
+        "q3": 3460.0,
+        "iqr": 2190.75,
+        "max": 5982.0
+      },
+      "avg_hog_tick_lt1000_game_mean": {
+        "n": 132,
+        "mean": 495.485,
+        "std": 189.281,
+        "min": 192.0,
+        "q1": 360.75,
+        "median": 511.0,
+        "q3": 597.25,
+        "iqr": 236.5,
+        "max": 970.0
+      },
+      "avg_hog_tick_lt1000_play_weighted": {
+        "n": 188,
+        "mean": 512.298,
+        "std": 293.786,
+        "min": 162.0,
+        "q1": 211.0,
+        "median": 431.5,
+        "q3": 813.25,
+        "iqr": 602.25,
+        "max": 990.0
+      },
+      "mean_hog_gap": {
+        "n": 142,
+        "mean": 652.914,
+        "std": 140.93,
+        "min": 372.286,
+        "q1": 550.792,
+        "median": 638.1,
+        "q3": 737.125,
+        "iqr": 186.333,
+        "max": 1105.0
+      },
+      "hog_first_play_count": 53,
+      "hog_first_play_pct": 37.32,
+      "hog_in_first2_count": 72,
+      "hog_in_first2_pct": 50.7,
+      "open_cards_total": {
+        "HogRider": 188,
+        "Musketeer": 142,
+        "Cannon": 111,
+        "Fireball": 25,
+        "Log": 88,
+        "IceGolemite": 152,
+        "IceSpirits": 180,
+        "Skeletons": 197
+      },
+      "open_cards_per_game": {
+        "HogRider": 1.3239,
+        "Musketeer": 1.0,
+        "Cannon": 0.7817,
+        "Fireball": 0.1761,
+        "Log": 0.6197,
+        "IceGolemite": 1.0704,
+        "IceSpirits": 1.2676,
+        "Skeletons": 1.3873
+      },
+      "open_cards_share_pct": {
+        "HogRider": 17.36,
+        "Musketeer": 13.11,
+        "Cannon": 10.25,
+        "Fireball": 2.31,
+        "Log": 8.13,
+        "IceGolemite": 14.04,
+        "IceSpirits": 16.62,
+        "Skeletons": 18.19
+      },
+      "open_total_plays_per_game": 7.6268,
+      "all_cards_total": {
+        "HogRider": 910,
+        "Musketeer": 764,
+        "Cannon": 632,
+        "Fireball": 411,
+        "Log": 605,
+        "IceGolemite": 909,
+        "IceSpirits": 1014,
+        "Skeletons": 1014
+      },
+      "all_cards_per_game": {
+        "HogRider": 6.4085,
+        "Musketeer": 5.3803,
+        "Cannon": 4.4507,
+        "Fireball": 2.8944,
+        "Log": 4.2606,
+        "IceGolemite": 6.4014,
+        "IceSpirits": 7.1408,
+        "Skeletons": 7.1408
+      },
+      "all_cards_per_1000_ticks": {
+        "HogRider": 1.5748,
+        "Musketeer": 1.3222,
+        "Cannon": 1.0937,
+        "Fireball": 0.7113,
+        "Log": 1.047,
+        "IceGolemite": 1.5731,
+        "IceSpirits": 1.7548,
+        "Skeletons": 1.7548
+      },
+      "all_cards_share_pct": {
+        "HogRider": 14.54,
+        "Musketeer": 12.21,
+        "Cannon": 10.1,
+        "Fireball": 6.57,
+        "Log": 9.67,
+        "IceGolemite": 14.52,
+        "IceSpirits": 16.2,
+        "Skeletons": 16.2
+      },
+      "all_total_plays_per_game": 44.0775
+    },
+    "losses_summary": {
+      "n": 148,
+      "ticks": {
+        "n": 148,
+        "mean": 4360.209,
+        "std": 879.181,
+        "min": 2381.0,
+        "q1": 3610.0,
+        "median": 4177.5,
+        "q3": 4993.0,
+        "iqr": 1383.0,
+        "max": 6160.0
+      },
+      "ot_count": 139,
+      "ot_pct": 93.92,
+      "tie_at_3600_count": 77,
+      "tie_at_3600_pct": 52.03,
+      "reached_lt1000_count": 65,
+      "reached_lt1000_pct": 43.92,
+      "first_our_p_dmg_tick": {
+        "n": 148,
+        "mean": 776.209,
+        "std": 514.479,
+        "min": 212.0,
+        "q1": 488.0,
+        "median": 621.0,
+        "q3": 914.0,
+        "iqr": 426.0,
+        "max": 3110.0
+      },
+      "first_our_p_dmg_lt1000_count": 118,
+      "first_our_p_dmg_lt1000_pct_all": 79.73,
+      "first_our_p_dmg_lt1000_pct_damaged": 79.73,
+      "first_our_p_dmg_le1000_count": 118,
+      "first_our_p_dmg_le1000_pct_all": 79.73,
+      "no_our_p_dmg_count": 0,
+      "no_our_p_dmg_pct": 0.0,
+      "our_p_dmg_buckets": {
+        "0-499": 39,
+        "500-999": 79,
+        "1000-1999": 25,
+        "2000-3599": 5,
+        ">=3600": 0,
+        "never": 0
+      },
+      "our_p_dmg_lt1000_source_hints": {
+        "unit_only": 78,
+        "both_unit_and_spell": 34,
+        "neither_visible": 6
+      },
+      "first_our_any_dmg_tick": {
+        "n": 148,
+        "mean": 776.209,
+        "std": 514.479,
+        "min": 212.0,
+        "q1": 488.0,
+        "median": 621.0,
+        "q3": 914.0,
+        "iqr": 426.0,
+        "max": 3110.0
+      },
+      "our_p_dmg_by_1000": {
+        "n": 148,
+        "mean": 970.203,
+        "std": 1112.101,
+        "min": 0.0,
+        "q1": 95.5,
+        "median": 625.0,
+        "q3": 1367.25,
+        "iqr": 1271.75,
+        "max": 4844.0
+      },
+      "first_opp_p_dmg_tick": {
+        "n": 148,
+        "mean": 684.115,
+        "std": 517.05,
+        "min": 292.0,
+        "q1": 351.0,
+        "median": 462.0,
+        "q3": 801.25,
+        "iqr": 450.25,
+        "max": 3200.0
+      },
+      "first_opp_p_dmg_lt1000_count": 123,
+      "first_opp_p_dmg_lt1000_pct_all": 83.11,
+      "no_opp_p_dmg_count": 0,
+      "no_opp_p_dmg_pct": 0.0,
+      "opp_p_dmg_by_1000": {
+        "n": 148,
+        "mean": 672.203,
+        "std": 773.194,
+        "min": 0.0,
+        "q1": 51.0,
+        "median": 461.0,
+        "q3": 922.0,
+        "iqr": 871.0,
+        "max": 4013.0
+      },
+      "first_p_damaged_counts": {
+        "ours": 55,
+        "theirs": 91,
+        "simultaneous": 2,
+        "none": 0
+      },
+      "first_p_damaged_pct": {
+        "ours": 37.16,
+        "theirs": 61.49,
+        "simultaneous": 1.35,
+        "none": 0.0
+      },
+      "first_p_damaged_ticks": {
+        "ours": {
+          "n": 55,
+          "mean": 471.109,
+          "std": 211.925,
+          "min": 212.0,
+          "q1": 288.0,
+          "median": 422.0,
+          "q3": 576.0,
+          "iqr": 288.0,
+          "max": 1050.0
+        },
+        "theirs": {
+          "n": 91,
+          "mean": 462.484,
+          "std": 214.471,
+          "min": 332.0,
+          "q1": 342.0,
+          "median": 380.0,
+          "q3": 520.5,
+          "iqr": 178.5,
+          "max": 1740.0
+        },
+        "simultaneous": {
+          "n": 2,
+          "mean": 638.5,
+          "std": 412.243,
+          "min": 347.0,
+          "q1": 492.75,
+          "median": 638.5,
+          "q3": 784.25,
+          "iqr": 291.5,
+          "max": 930.0
+        }
+      },
+      "first_any_damaged_counts": {
+        "ours": 54,
+        "theirs": 92,
+        "simultaneous": 2,
+        "none": 0
+      },
+      "n_lt_20_plays": 2,
+      "first20_elixir_game_mean": {
+        "n": 148,
+        "mean": 6.745,
+        "std": 0.882,
+        "min": 4.292,
+        "q1": 6.168,
+        "median": 6.786,
+        "q3": 7.357,
+        "iqr": 1.189,
+        "max": 8.866
+      },
+      "first20_elixir_play_weighted": {
+        "n": 2955,
+        "mean": 6.745,
+        "std": 2.373,
+        "min": 1.0,
+        "q1": 4.82,
+        "median": 7.04,
+        "q3": 8.99,
+        "iqr": 4.17,
+        "max": 10.0
+      },
+      "tick_20th_play": {
+        "n": 146,
+        "mean": 2512.582,
+        "std": 256.307,
+        "min": 2130.0,
+        "q1": 2421.0,
+        "median": 2520.0,
+        "q3": 2597.5,
+        "iqr": 176.5,
+        "max": 5179.0
+      },
+      "first_play_tick": {
+        "n": 148,
+        "mean": 202.892,
+        "std": 11.287,
+        "min": 142.0,
+        "q1": 202.0,
+        "median": 202.0,
+        "q3": 211.0,
+        "iqr": 9.0,
+        "max": 222.0
+      },
+      "cards_lt1000": {
+        "n": 148,
+        "mean": 7.554,
+        "std": 1.311,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 12.0
+      },
+      "cards_le1000": {
+        "n": 148,
+        "mean": 7.568,
+        "std": 1.3,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 12.0
+      },
+      "attempted_lt1000": {
+        "n": 148,
+        "mean": 7.561,
+        "std": 1.316,
+        "min": 5.0,
+        "q1": 7.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 1.0,
+        "max": 12.0
+      },
+      "refused_lt1000_sum": 1,
+      "refused_total_sum": 157,
+      "elixir_spent_lt1000": {
+        "n": 148,
+        "mean": 18.514,
+        "std": 2.573,
+        "min": 14.0,
+        "q1": 16.0,
+        "median": 19.0,
+        "q3": 20.0,
+        "iqr": 4.0,
+        "max": 23.0
+      },
+      "open_elixir_at_play_game_mean": {
+        "n": 148,
+        "mean": 7.648,
+        "std": 1.116,
+        "min": 4.794,
+        "q1": 6.876,
+        "median": 7.808,
+        "q3": 8.428,
+        "iqr": 1.552,
+        "max": 9.725
+      },
+      "open_elixir_at_play_play_weighted": {
+        "n": 1118,
+        "mean": 7.556,
+        "std": 2.256,
+        "min": 1.01,
+        "q1": 6.062,
+        "median": 8.21,
+        "q3": 9.56,
+        "iqr": 3.498,
+        "max": 10.0
+      },
+      "frame_tw_elixir_lt1000": {
+        "n": 148,
+        "mean": 6.935,
+        "std": 0.939,
+        "min": 4.413,
+        "q1": 6.195,
+        "median": 7.147,
+        "q3": 7.668,
+        "iqr": 1.473,
+        "max": 8.41
+      },
+      "cap_ticks_9950_lt1000": {
+        "n": 148,
+        "mean": 34.122,
+        "std": 23.2,
+        "min": 0.0,
+        "q1": 19.0,
+        "median": 30.0,
+        "q3": 50.0,
+        "iqr": 31.0,
+        "max": 128.0
+      },
+      "elixir_leaked_cap_lt1000": {
+        "n": 148,
+        "mean": 0.609,
+        "std": 0.414,
+        "min": 0.0,
+        "q1": 0.339,
+        "median": 0.536,
+        "q3": 0.893,
+        "iqr": 0.554,
+        "max": 2.286
+      },
+      "elixir_leaked_mb_lt1000": {
+        "n": 148,
+        "mean": 0.307,
+        "std": 0.34,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.203,
+        "q3": 0.499,
+        "iqr": 0.499,
+        "max": 1.788
+      },
+      "opp_frame_tw_elixir_lt1000": {
+        "n": 148,
+        "mean": 6.325,
+        "std": 1.036,
+        "min": 3.986,
+        "q1": 5.617,
+        "median": 6.281,
+        "q3": 7.159,
+        "iqr": 1.543,
+        "max": 8.881
+      },
+      "opp_cap_ticks_9950_lt1000": {
+        "n": 148,
+        "mean": 54.73,
+        "std": 69.645,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 33.5,
+        "q3": 78.0,
+        "iqr": 78.0,
+        "max": 368.0
+      },
+      "opp_elixir_spent_proxy_lt1000": {
+        "n": 148,
+        "mean": 17.663,
+        "std": 2.817,
+        "min": 9.753,
+        "q1": 16.002,
+        "median": 17.94,
+        "q3": 19.756,
+        "iqr": 3.755,
+        "max": 24.598
+      },
+      "our_elixir_spent_proxy_lt1000": {
+        "n": 148,
+        "mean": 17.503,
+        "std": 2.445,
+        "min": 12.303,
+        "q1": 15.625,
+        "median": 17.56,
+        "q3": 19.596,
+        "iqr": 3.971,
+        "max": 21.97
+      },
+      "opp_first_spend_tick": {
+        "n": 148,
+        "mean": 248.784,
+        "std": 60.0,
+        "min": 142.0,
+        "q1": 212.0,
+        "median": 241.0,
+        "q3": 282.0,
+        "iqr": 70.0,
+        "max": 541.0
+      },
+      "hog_total": {
+        "n": 148,
+        "mean": 6.392,
+        "std": 2.837,
+        "min": 1.0,
+        "q1": 5.0,
+        "median": 6.0,
+        "q3": 8.0,
+        "iqr": 3.0,
+        "max": 15.0
+      },
+      "hog_lt1000": {
+        "n": 148,
+        "mean": 1.297,
+        "std": 0.654,
+        "min": 0.0,
+        "q1": 1.0,
+        "median": 1.0,
+        "q3": 2.0,
+        "iqr": 1.0,
+        "max": 2.0
+      },
+      "hog_ge1_lt1000_count": 132,
+      "hog_ge1_lt1000_pct": 89.19,
+      "hog_0_all_game_count": 0,
+      "hog_per_1000_ticks": {
+        "n": 148,
+        "mean": 1.431,
+        "std": 0.445,
+        "min": 0.369,
+        "q1": 1.114,
+        "median": 1.385,
+        "q3": 1.726,
+        "iqr": 0.612,
+        "max": 2.45
+      },
+      "first_hog_tick": {
+        "n": 148,
+        "mean": 447.932,
+        "std": 453.172,
+        "min": 152.0,
+        "q1": 202.0,
+        "median": 212.5,
+        "q3": 559.25,
+        "iqr": 357.25,
+        "max": 3100.0
+      },
+      "avg_hog_tick_game_mean": {
+        "n": 148,
+        "mean": 2346.303,
+        "std": 658.946,
+        "min": 761.5,
+        "q1": 1928.5,
+        "median": 2265.617,
+        "q3": 2673.893,
+        "iqr": 745.393,
+        "max": 4330.0
+      },
+      "avg_hog_tick_play_weighted": {
+        "n": 946,
+        "mean": 2542.392,
+        "std": 1503.257,
+        "min": 152.0,
+        "q1": 1297.75,
+        "median": 2625.0,
+        "q3": 3587.5,
+        "iqr": 2289.75,
+        "max": 5942.0
+      },
+      "avg_hog_tick_lt1000_game_mean": {
+        "n": 132,
+        "mean": 452.057,
+        "std": 182.44,
+        "min": 152.0,
+        "q1": 267.75,
+        "median": 486.25,
+        "q3": 561.0,
+        "iqr": 293.25,
+        "max": 960.0
+      },
+      "avg_hog_tick_lt1000_play_weighted": {
+        "n": 192,
+        "mean": 474.005,
+        "std": 285.518,
+        "min": 152.0,
+        "q1": 202.0,
+        "median": 327.0,
+        "q3": 754.0,
+        "iqr": 552.0,
+        "max": 991.0
+      },
+      "mean_hog_gap": {
+        "n": 147,
+        "mean": 732.033,
+        "std": 283.2,
+        "min": 373.714,
+        "q1": 557.379,
+        "median": 664.75,
+        "q3": 826.0,
+        "iqr": 268.621,
+        "max": 2244.0
+      },
+      "hog_first_play_count": 75,
+      "hog_first_play_pct": 50.68,
+      "hog_in_first2_count": 88,
+      "hog_in_first2_pct": 59.46,
+      "open_cards_total": {
+        "HogRider": 192,
+        "Musketeer": 150,
+        "Cannon": 111,
+        "Fireball": 38,
+        "Log": 108,
+        "IceGolemite": 152,
+        "IceSpirits": 180,
+        "Skeletons": 187
+      },
+      "open_cards_per_game": {
+        "HogRider": 1.2973,
+        "Musketeer": 1.0135,
+        "Cannon": 0.75,
+        "Fireball": 0.2568,
+        "Log": 0.7297,
+        "IceGolemite": 1.027,
+        "IceSpirits": 1.2162,
+        "Skeletons": 1.2635
+      },
+      "open_cards_share_pct": {
+        "HogRider": 17.17,
+        "Musketeer": 13.42,
+        "Cannon": 9.93,
+        "Fireball": 3.4,
+        "Log": 9.66,
+        "IceGolemite": 13.6,
+        "IceSpirits": 16.1,
+        "Skeletons": 16.73
+      },
+      "open_total_plays_per_game": 7.5541,
+      "all_cards_total": {
+        "HogRider": 946,
+        "Musketeer": 910,
+        "Cannon": 731,
+        "Fireball": 420,
+        "Log": 834,
+        "IceGolemite": 1059,
+        "IceSpirits": 1219,
+        "Skeletons": 1152
+      },
+      "all_cards_per_game": {
+        "HogRider": 6.3919,
+        "Musketeer": 6.1486,
+        "Cannon": 4.9392,
+        "Fireball": 2.8378,
+        "Log": 5.6351,
+        "IceGolemite": 7.1554,
+        "IceSpirits": 8.2365,
+        "Skeletons": 7.7838
+      },
+      "all_cards_per_1000_ticks": {
+        "HogRider": 1.466,
+        "Musketeer": 1.4102,
+        "Cannon": 1.1328,
+        "Fireball": 0.6508,
+        "Log": 1.2924,
+        "IceGolemite": 1.6411,
+        "IceSpirits": 1.889,
+        "Skeletons": 1.7852
+      },
+      "all_cards_share_pct": {
+        "HogRider": 13.01,
+        "Musketeer": 12.52,
+        "Cannon": 10.05,
+        "Fireball": 5.78,
+        "Log": 11.47,
+        "IceGolemite": 14.56,
+        "IceSpirits": 16.77,
+        "Skeletons": 15.84
+      },
+      "all_total_plays_per_game": 49.1284
+    },
+    "draws_summary": {
+      "n": 1,
+      "ticks": {
+        "n": 1,
+        "mean": 6070.0,
+        "std": 0.0,
+        "min": 6070.0,
+        "q1": 6070.0,
+        "median": 6070.0,
+        "q3": 6070.0,
+        "iqr": 0.0,
+        "max": 6070.0
+      },
+      "ot_count": 1,
+      "ot_pct": 100.0,
+      "tie_at_3600_count": 1,
+      "tie_at_3600_pct": 100.0,
+      "reached_lt1000_count": 1,
+      "reached_lt1000_pct": 100.0,
+      "first_our_p_dmg_tick": {
+        "n": 1,
+        "mean": 442.0,
+        "std": 0.0,
+        "min": 442.0,
+        "q1": 442.0,
+        "median": 442.0,
+        "q3": 442.0,
+        "iqr": 0.0,
+        "max": 442.0
+      },
+      "first_our_p_dmg_lt1000_count": 1,
+      "first_our_p_dmg_lt1000_pct_all": 100.0,
+      "first_our_p_dmg_lt1000_pct_damaged": 100.0,
+      "first_our_p_dmg_le1000_count": 1,
+      "first_our_p_dmg_le1000_pct_all": 100.0,
+      "no_our_p_dmg_count": 0,
+      "no_our_p_dmg_pct": 0.0,
+      "our_p_dmg_buckets": {
+        "0-499": 1,
+        "500-999": 0,
+        "1000-1999": 0,
+        "2000-3599": 0,
+        ">=3600": 0,
+        "never": 0
+      },
+      "our_p_dmg_lt1000_source_hints": {
+        "spell_only": 1
+      },
+      "first_our_any_dmg_tick": {
+        "n": 1,
+        "mean": 442.0,
+        "std": 0.0,
+        "min": 442.0,
+        "q1": 442.0,
+        "median": 442.0,
+        "q3": 442.0,
+        "iqr": 0.0,
+        "max": 442.0
+      },
+      "our_p_dmg_by_1000": {
+        "n": 1,
+        "mean": 240.0,
+        "std": 0.0,
+        "min": 240.0,
+        "q1": 240.0,
+        "median": 240.0,
+        "q3": 240.0,
+        "iqr": 0.0,
+        "max": 240.0
+      },
+      "first_opp_p_dmg_tick": {
+        "n": 1,
+        "mean": 582.0,
+        "std": 0.0,
+        "min": 582.0,
+        "q1": 582.0,
+        "median": 582.0,
+        "q3": 582.0,
+        "iqr": 0.0,
+        "max": 582.0
+      },
+      "first_opp_p_dmg_lt1000_count": 1,
+      "first_opp_p_dmg_lt1000_pct_all": 100.0,
+      "no_opp_p_dmg_count": 0,
+      "no_opp_p_dmg_pct": 0.0,
+      "opp_p_dmg_by_1000": {
+        "n": 1,
+        "mean": 461.0,
+        "std": 0.0,
+        "min": 461.0,
+        "q1": 461.0,
+        "median": 461.0,
+        "q3": 461.0,
+        "iqr": 0.0,
+        "max": 461.0
+      },
+      "first_p_damaged_counts": {
+        "ours": 1,
+        "theirs": 0,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "first_p_damaged_pct": {
+        "ours": 100.0,
+        "theirs": 0.0,
+        "simultaneous": 0.0,
+        "none": 0.0
+      },
+      "first_p_damaged_ticks": {
+        "ours": {
+          "n": 1,
+          "mean": 442.0,
+          "std": 0.0,
+          "min": 442.0,
+          "q1": 442.0,
+          "median": 442.0,
+          "q3": 442.0,
+          "iqr": 0.0,
+          "max": 442.0
+        },
+        "theirs": {
+          "n": 0,
+          "mean": null,
+          "std": null,
+          "min": null,
+          "q1": null,
+          "median": null,
+          "q3": null,
+          "iqr": null,
+          "max": null
+        },
+        "simultaneous": {
+          "n": 0,
+          "mean": null,
+          "std": null,
+          "min": null,
+          "q1": null,
+          "median": null,
+          "q3": null,
+          "iqr": null,
+          "max": null
+        }
+      },
+      "first_any_damaged_counts": {
+        "ours": 1,
+        "theirs": 0,
+        "simultaneous": 0,
+        "none": 0
+      },
+      "n_lt_20_plays": 0,
+      "first20_elixir_game_mean": {
+        "n": 1,
+        "mean": 7.197,
+        "std": 0.0,
+        "min": 7.197,
+        "q1": 7.197,
+        "median": 7.197,
+        "q3": 7.197,
+        "iqr": 0.0,
+        "max": 7.197
+      },
+      "first20_elixir_play_weighted": {
+        "n": 20,
+        "mean": 7.197,
+        "std": 2.175,
+        "min": 2.33,
+        "q1": 5.812,
+        "median": 7.39,
+        "q3": 8.987,
+        "iqr": 3.175,
+        "max": 9.67
+      },
+      "tick_20th_play": {
+        "n": 1,
+        "mean": 2592.0,
+        "std": 0.0,
+        "min": 2592.0,
+        "q1": 2592.0,
+        "median": 2592.0,
+        "q3": 2592.0,
+        "iqr": 0.0,
+        "max": 2592.0
+      },
+      "first_play_tick": {
+        "n": 1,
+        "mean": 202.0,
+        "std": 0.0,
+        "min": 202.0,
+        "q1": 202.0,
+        "median": 202.0,
+        "q3": 202.0,
+        "iqr": 0.0,
+        "max": 202.0
+      },
+      "cards_lt1000": {
+        "n": 1,
+        "mean": 8.0,
+        "std": 0.0,
+        "min": 8.0,
+        "q1": 8.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 0.0,
+        "max": 8.0
+      },
+      "cards_le1000": {
+        "n": 1,
+        "mean": 8.0,
+        "std": 0.0,
+        "min": 8.0,
+        "q1": 8.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 0.0,
+        "max": 8.0
+      },
+      "attempted_lt1000": {
+        "n": 1,
+        "mean": 8.0,
+        "std": 0.0,
+        "min": 8.0,
+        "q1": 8.0,
+        "median": 8.0,
+        "q3": 8.0,
+        "iqr": 0.0,
+        "max": 8.0
+      },
+      "refused_lt1000_sum": 0,
+      "refused_total_sum": 0,
+      "elixir_spent_lt1000": {
+        "n": 1,
+        "mean": 20.0,
+        "std": 0.0,
+        "min": 20.0,
+        "q1": 20.0,
+        "median": 20.0,
+        "q3": 20.0,
+        "iqr": 0.0,
+        "max": 20.0
+      },
+      "open_elixir_at_play_game_mean": {
+        "n": 1,
+        "mean": 7.907,
+        "std": 0.0,
+        "min": 7.907,
+        "q1": 7.907,
+        "median": 7.907,
+        "q3": 7.907,
+        "iqr": 0.0,
+        "max": 7.907
+      },
+      "open_elixir_at_play_play_weighted": {
+        "n": 8,
+        "mean": 7.907,
+        "std": 1.663,
+        "min": 5.38,
+        "q1": 6.79,
+        "median": 7.84,
+        "q3": 9.547,
+        "iqr": 2.757,
+        "max": 9.67
+      },
+      "frame_tw_elixir_lt1000": {
+        "n": 1,
+        "mean": 7.587,
+        "std": 0.0,
+        "min": 7.587,
+        "q1": 7.587,
+        "median": 7.587,
+        "q3": 7.587,
+        "iqr": 0.0,
+        "max": 7.587
+      },
+      "cap_ticks_9950_lt1000": {
+        "n": 1,
+        "mean": 52.0,
+        "std": 0.0,
+        "min": 52.0,
+        "q1": 52.0,
+        "median": 52.0,
+        "q3": 52.0,
+        "iqr": 0.0,
+        "max": 52.0
+      },
+      "elixir_leaked_cap_lt1000": {
+        "n": 1,
+        "mean": 0.929,
+        "std": 0.0,
+        "min": 0.929,
+        "q1": 0.929,
+        "median": 0.929,
+        "q3": 0.929,
+        "iqr": 0.0,
+        "max": 0.929
+      },
+      "elixir_leaked_mb_lt1000": {
+        "n": 1,
+        "mean": 0.0,
+        "std": 0.0,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 0.0,
+        "iqr": 0.0,
+        "max": 0.0
+      },
+      "opp_frame_tw_elixir_lt1000": {
+        "n": 1,
+        "mean": 6.719,
+        "std": 0.0,
+        "min": 6.719,
+        "q1": 6.719,
+        "median": 6.719,
+        "q3": 6.719,
+        "iqr": 0.0,
+        "max": 6.719
+      },
+      "opp_cap_ticks_9950_lt1000": {
+        "n": 1,
+        "mean": 30.0,
+        "std": 0.0,
+        "min": 30.0,
+        "q1": 30.0,
+        "median": 30.0,
+        "q3": 30.0,
+        "iqr": 0.0,
+        "max": 30.0
+      },
+      "opp_elixir_spent_proxy_lt1000": {
+        "n": 1,
+        "mean": 16.878,
+        "std": 0.0,
+        "min": 16.878,
+        "q1": 16.878,
+        "median": 16.878,
+        "q3": 16.878,
+        "iqr": 0.0,
+        "max": 16.878
+      },
+      "our_elixir_spent_proxy_lt1000": {
+        "n": 1,
+        "mean": 15.468,
+        "std": 0.0,
+        "min": 15.468,
+        "q1": 15.468,
+        "median": 15.468,
+        "q3": 15.468,
+        "iqr": 0.0,
+        "max": 15.468
+      },
+      "opp_first_spend_tick": {
+        "n": 1,
+        "mean": 182.0,
+        "std": 0.0,
+        "min": 182.0,
+        "q1": 182.0,
+        "median": 182.0,
+        "q3": 182.0,
+        "iqr": 0.0,
+        "max": 182.0
+      },
+      "hog_total": {
+        "n": 1,
+        "mean": 12.0,
+        "std": 0.0,
+        "min": 12.0,
+        "q1": 12.0,
+        "median": 12.0,
+        "q3": 12.0,
+        "iqr": 0.0,
+        "max": 12.0
+      },
+      "hog_lt1000": {
+        "n": 1,
+        "mean": 2.0,
+        "std": 0.0,
+        "min": 2.0,
+        "q1": 2.0,
+        "median": 2.0,
+        "q3": 2.0,
+        "iqr": 0.0,
+        "max": 2.0
+      },
+      "hog_ge1_lt1000_count": 1,
+      "hog_ge1_lt1000_pct": 100.0,
+      "hog_0_all_game_count": 0,
+      "hog_per_1000_ticks": {
+        "n": 1,
+        "mean": 1.977,
+        "std": 0.0,
+        "min": 1.977,
+        "q1": 1.977,
+        "median": 1.977,
+        "q3": 1.977,
+        "iqr": 0.0,
+        "max": 1.977
+      },
+      "first_hog_tick": {
+        "n": 1,
+        "mean": 442.0,
+        "std": 0.0,
+        "min": 442.0,
+        "q1": 442.0,
+        "median": 442.0,
+        "q3": 442.0,
+        "iqr": 0.0,
+        "max": 442.0
+      },
+      "avg_hog_tick_game_mean": {
+        "n": 1,
+        "mean": 3590.583,
+        "std": 0.0,
+        "min": 3590.583,
+        "q1": 3590.583,
+        "median": 3590.583,
+        "q3": 3590.583,
+        "iqr": 0.0,
+        "max": 3590.583
+      },
+      "avg_hog_tick_play_weighted": {
+        "n": 12,
+        "mean": 3590.583,
+        "std": 1757.252,
+        "min": 442.0,
+        "q1": 2532.0,
+        "median": 3987.0,
+        "q3": 5021.0,
+        "iqr": 2489.0,
+        "max": 5601.0
+      },
+      "avg_hog_tick_lt1000_game_mean": {
+        "n": 1,
+        "mean": 706.5,
+        "std": 0.0,
+        "min": 706.5,
+        "q1": 706.5,
+        "median": 706.5,
+        "q3": 706.5,
+        "iqr": 0.0,
+        "max": 706.5
+      },
+      "avg_hog_tick_lt1000_play_weighted": {
+        "n": 2,
+        "mean": 706.5,
+        "std": 374.059,
+        "min": 442.0,
+        "q1": 574.25,
+        "median": 706.5,
+        "q3": 838.75,
+        "iqr": 264.5,
+        "max": 971.0
+      },
+      "mean_hog_gap": {
+        "n": 1,
+        "mean": 469.0,
+        "std": 0.0,
+        "min": 469.0,
+        "q1": 469.0,
+        "median": 469.0,
+        "q3": 469.0,
+        "iqr": 0.0,
+        "max": 469.0
+      },
+      "hog_first_play_count": 0,
+      "hog_first_play_pct": 0.0,
+      "hog_in_first2_count": 0,
+      "hog_in_first2_pct": 0.0,
+      "open_cards_total": {
+        "HogRider": 2,
+        "Musketeer": 1,
+        "Cannon": 1,
+        "Fireball": 0,
+        "Log": 0,
+        "IceGolemite": 1,
+        "IceSpirits": 2,
+        "Skeletons": 1
+      },
+      "open_cards_per_game": {
+        "HogRider": 2.0,
+        "Musketeer": 1.0,
+        "Cannon": 1.0,
+        "Fireball": 0.0,
+        "Log": 0.0,
+        "IceGolemite": 1.0,
+        "IceSpirits": 2.0,
+        "Skeletons": 1.0
+      },
+      "open_cards_share_pct": {
+        "HogRider": 25.0,
+        "Musketeer": 12.5,
+        "Cannon": 12.5,
+        "Fireball": 0.0,
+        "Log": 0.0,
+        "IceGolemite": 12.5,
+        "IceSpirits": 25.0,
+        "Skeletons": 12.5
+      },
+      "open_total_plays_per_game": 8.0,
+      "all_cards_total": {
+        "HogRider": 12,
+        "Musketeer": 9,
+        "Cannon": 7,
+        "Fireball": 5,
+        "Log": 9,
+        "IceGolemite": 11,
+        "IceSpirits": 16,
+        "Skeletons": 13
+      },
+      "all_cards_per_game": {
+        "HogRider": 12.0,
+        "Musketeer": 9.0,
+        "Cannon": 7.0,
+        "Fireball": 5.0,
+        "Log": 9.0,
+        "IceGolemite": 11.0,
+        "IceSpirits": 16.0,
+        "Skeletons": 13.0
+      },
+      "all_cards_per_1000_ticks": {
+        "HogRider": 1.9769,
+        "Musketeer": 1.4827,
+        "Cannon": 1.1532,
+        "Fireball": 0.8237,
+        "Log": 1.4827,
+        "IceGolemite": 1.8122,
+        "IceSpirits": 2.6359,
+        "Skeletons": 2.1417
+      },
+      "all_cards_share_pct": {
+        "HogRider": 14.63,
+        "Musketeer": 10.98,
+        "Cannon": 8.54,
+        "Fireball": 6.1,
+        "Log": 10.98,
+        "IceGolemite": 13.41,
+        "IceSpirits": 19.51,
+        "Skeletons": 15.85
+      },
+      "all_total_plays_per_game": 82.0
+    },
+    "draws_detail": [
+      {
+        "session": "r5_live_arm1_b4",
+        "id": "M20261228T195928_93378_0008",
+        "archetype": "Other / Off-Meta",
+        "ticks": 6070,
+        "first_our_p_dmg": 442,
+        "first_opp_p_dmg": 582,
+        "first_p_damaged": "ours",
+        "cards_lt1000": 8,
+        "elixir_spent_lt1000": 20,
+        "hog_total": 12,
+        "hog_lt1000": 2,
+        "first_hog_tick": 442
+      }
+    ],
+    "card_cmp_open_lt1000": {
+      "HogRider": {
+        "w_per_game": 1.324,
+        "l_per_game": 1.297,
+        "diff_w_minus_l": 0.027,
+        "pct_diff_vs_l": 2.1,
+        "w_share_pct": 17.36,
+        "l_share_pct": 17.17,
+        "share_pp_diff": 0.19,
+        "mw_p": 0.837072
+      },
+      "Musketeer": {
+        "w_per_game": 1.0,
+        "l_per_game": 1.014,
+        "diff_w_minus_l": -0.014,
+        "pct_diff_vs_l": -1.3,
+        "w_share_pct": 13.11,
+        "l_share_pct": 13.42,
+        "share_pp_diff": -0.31,
+        "mw_p": 0.815283
+      },
+      "Cannon": {
+        "w_per_game": 0.782,
+        "l_per_game": 0.75,
+        "diff_w_minus_l": 0.032,
+        "pct_diff_vs_l": 4.2,
+        "w_share_pct": 10.25,
+        "l_share_pct": 9.93,
+        "share_pp_diff": 0.32,
+        "mw_p": 0.728732
+      },
+      "Fireball": {
+        "w_per_game": 0.176,
+        "l_per_game": 0.257,
+        "diff_w_minus_l": -0.081,
+        "pct_diff_vs_l": -31.4,
+        "w_share_pct": 2.31,
+        "l_share_pct": 3.4,
+        "share_pp_diff": -1.09,
+        "mw_p": 0.09649
+      },
+      "Log": {
+        "w_per_game": 0.62,
+        "l_per_game": 0.73,
+        "diff_w_minus_l": -0.11,
+        "pct_diff_vs_l": -15.1,
+        "w_share_pct": 8.13,
+        "l_share_pct": 9.66,
+        "share_pp_diff": -1.53,
+        "mw_p": 0.081993
+      },
+      "IceGolemite": {
+        "w_per_game": 1.07,
+        "l_per_game": 1.027,
+        "diff_w_minus_l": 0.043,
+        "pct_diff_vs_l": 4.2,
+        "w_share_pct": 14.04,
+        "l_share_pct": 13.6,
+        "share_pp_diff": 0.44,
+        "mw_p": 0.518119
+      },
+      "IceSpirits": {
+        "w_per_game": 1.268,
+        "l_per_game": 1.216,
+        "diff_w_minus_l": 0.051,
+        "pct_diff_vs_l": 4.2,
+        "w_share_pct": 16.62,
+        "l_share_pct": 16.1,
+        "share_pp_diff": 0.52,
+        "mw_p": 0.354836
+      },
+      "Skeletons": {
+        "w_per_game": 1.387,
+        "l_per_game": 1.264,
+        "diff_w_minus_l": 0.124,
+        "pct_diff_vs_l": 9.8,
+        "w_share_pct": 18.19,
+        "l_share_pct": 16.73,
+        "share_pp_diff": 1.46,
+        "mw_p": 0.097606
+      }
+    },
+    "card_cmp_all_game": {
+      "HogRider": {
+        "w_per_game": 6.409,
+        "l_per_game": 6.392,
+        "diff_w_minus_l": 0.017,
+        "pct_diff_vs_l": 0.3,
+        "w_per_1k": 1.575,
+        "l_per_1k": 1.466,
+        "pct_diff_per_1k": 7.4,
+        "w_share_pct": 14.54,
+        "l_share_pct": 13.01
+      },
+      "Musketeer": {
+        "w_per_game": 5.38,
+        "l_per_game": 6.149,
+        "diff_w_minus_l": -0.768,
+        "pct_diff_vs_l": -12.5,
+        "w_per_1k": 1.322,
+        "l_per_1k": 1.41,
+        "pct_diff_per_1k": -6.2,
+        "w_share_pct": 12.21,
+        "l_share_pct": 12.52
+      },
+      "Cannon": {
+        "w_per_game": 4.451,
+        "l_per_game": 4.939,
+        "diff_w_minus_l": -0.488,
+        "pct_diff_vs_l": -9.9,
+        "w_per_1k": 1.094,
+        "l_per_1k": 1.133,
+        "pct_diff_per_1k": -3.5,
+        "w_share_pct": 10.1,
+        "l_share_pct": 10.05
+      },
+      "Fireball": {
+        "w_per_game": 2.894,
+        "l_per_game": 2.838,
+        "diff_w_minus_l": 0.057,
+        "pct_diff_vs_l": 2.0,
+        "w_per_1k": 0.711,
+        "l_per_1k": 0.651,
+        "pct_diff_per_1k": 9.3,
+        "w_share_pct": 6.57,
+        "l_share_pct": 5.78
+      },
+      "Log": {
+        "w_per_game": 4.261,
+        "l_per_game": 5.635,
+        "diff_w_minus_l": -1.375,
+        "pct_diff_vs_l": -24.4,
+        "w_per_1k": 1.047,
+        "l_per_1k": 1.292,
+        "pct_diff_per_1k": -19.0,
+        "w_share_pct": 9.67,
+        "l_share_pct": 11.47
+      },
+      "IceGolemite": {
+        "w_per_game": 6.401,
+        "l_per_game": 7.155,
+        "diff_w_minus_l": -0.754,
+        "pct_diff_vs_l": -10.5,
+        "w_per_1k": 1.573,
+        "l_per_1k": 1.641,
+        "pct_diff_per_1k": -4.1,
+        "w_share_pct": 14.52,
+        "l_share_pct": 14.56
+      },
+      "IceSpirits": {
+        "w_per_game": 7.141,
+        "l_per_game": 8.236,
+        "diff_w_minus_l": -1.096,
+        "pct_diff_vs_l": -13.3,
+        "w_per_1k": 1.755,
+        "l_per_1k": 1.889,
+        "pct_diff_per_1k": -7.1,
+        "w_share_pct": 16.2,
+        "l_share_pct": 16.77
+      },
+      "Skeletons": {
+        "w_per_game": 7.141,
+        "l_per_game": 7.784,
+        "diff_w_minus_l": -0.643,
+        "pct_diff_vs_l": -8.3,
+        "w_per_1k": 1.755,
+        "l_per_1k": 1.785,
+        "pct_diff_per_1k": -1.7,
+        "w_share_pct": 16.2,
+        "l_share_pct": 15.84
+      }
+    },
+    "conditioned_wr": {
+      "took_p_dmg_lt1000": {
+        "n": 216,
+        "w": 97,
+        "l": 118,
+        "d": 1,
+        "wr_all_pct": 44.91,
+        "wilson90": [
+          39.44,
+          50.5
+        ]
+      },
+      "no_p_dmg_lt1000": {
+        "n": 75,
+        "w": 45,
+        "l": 30,
+        "d": 0,
+        "wr_all_pct": 60.0,
+        "wilson90": [
+          50.5,
+          68.8
+        ]
+      },
+      "dealt_p_dmg_lt1000": {
+        "n": 241,
+        "w": 117,
+        "l": 123,
+        "d": 1,
+        "wr_all_pct": 48.55,
+        "wilson90": [
+          43.3,
+          53.83
+        ]
+      },
+      "no_opp_p_dmg_lt1000": {
+        "n": 50,
+        "w": 25,
+        "l": 25,
+        "d": 0,
+        "wr_all_pct": 50.0,
+        "wilson90": [
+          38.67,
+          61.33
+        ]
+      },
+      "first_damaged_ours": {
+        "n": 105,
+        "w": 49,
+        "l": 55,
+        "d": 1,
+        "wr_all_pct": 46.67,
+        "wilson90": [
+          38.84,
+          54.66
+        ]
+      },
+      "first_damaged_theirs": {
+        "n": 184,
+        "w": 93,
+        "l": 91,
+        "d": 0,
+        "wr_all_pct": 50.54,
+        "wilson90": [
+          44.52,
+          56.55
+        ]
+      },
+      "first_damaged_sim_or_none": {
+        "n": 2,
+        "w": 0,
+        "l": 2,
+        "d": 0,
+        "wr_all_pct": 0.0,
+        "wilson90": [
+          0.0,
+          57.5
+        ]
+      },
+      "hog_ge1_lt1000": {
+        "n": 265,
+        "w": 132,
+        "l": 132,
+        "d": 1,
+        "wr_all_pct": 49.81,
+        "wilson90": [
+          44.79,
+          54.84
+        ]
+      },
+      "hog_0_lt1000": {
+        "n": 26,
+        "w": 10,
+        "l": 16,
+        "d": 0,
+        "wr_all_pct": 38.46,
+        "wilson90": [
+          24.57,
+          54.52
+        ]
+      },
+      "hog_ge2_lt1000": {
+        "n": 117,
+        "w": 56,
+        "l": 60,
+        "d": 1,
+        "wr_all_pct": 47.86,
+        "wilson90": [
+          40.4,
+          55.42
+        ]
+      },
+      "cards_lt1000_le3": {
+        "n": 0,
+        "w": 0,
+        "l": 0,
+        "d": 0,
+        "wr_all_pct": 0.0,
+        "wilson90": [
+          0.0,
+          0.0
+        ]
+      },
+      "cards_lt1000_4_5": {
+        "n": 8,
+        "w": 3,
+        "l": 5,
+        "d": 0,
+        "wr_all_pct": 37.5,
+        "wilson90": [
+          16.12,
+          65.2
+        ]
+      },
+      "cards_lt1000_ge6": {
+        "n": 283,
+        "w": 139,
+        "l": 143,
+        "d": 1,
+        "wr_all_pct": 49.12,
+        "wilson90": [
+          44.26,
+          53.99
+        ]
+      }
+    },
+    "tests": {
+      "first_our_p_dmg_tick_mw_p": 0.034281,
+      "first_our_p_dmg_lt1000_z_p": 0.026408,
+      "our_p_dmg_by_1000_mw_p": 0.000172,
+      "opp_p_dmg_by_1000_mw_p": 0.429479,
+      "first_opp_p_dmg_tick_mw_p": 0.1209,
+      "first_damaged_ours_z_p": 0.637436,
+      "cards_lt1000_mw_p": 0.663593,
+      "elixir_spent_lt1000_mw_p": 0.615946,
+      "frame_tw_elixir_lt1000_mw_p": 0.347617,
+      "first20_elixir_game_mean_mw_p": 0.073648,
+      "tick_20th_play_mw_p": 0.8878,
+      "hog_total_mw_p": 0.705368,
+      "hog_per_1000_ticks_mw_p": 0.015181,
+      "hog_lt1000_mw_p": 0.837072,
+      "first_hog_tick_mw_p": 0.228667,
+      "avg_hog_tick_game_mean_mw_p": 0.144205,
+      "opp_elixir_spent_proxy_lt1000_mw_p": 0.353385,
+      "ticks_mw_p": 0.002796
+    },
+    "by_archetype_early_dmg": {
+      "Bridge Spam / Pekka": {
+        "n": 48,
+        "w": 25,
+        "l": 23,
+        "d": 0,
+        "early_dmg_all": 31,
+        "early_dmg_pct": 64.58,
+        "early_dmg_losses": 17,
+        "early_dmg_losses_pct": 73.91,
+        "early_dmg_wins": 14,
+        "early_dmg_wins_pct": 56.0
+      },
+      "Golem": {
+        "n": 31,
+        "w": 17,
+        "l": 14,
+        "d": 0,
+        "early_dmg_all": 20,
+        "early_dmg_pct": 64.52,
+        "early_dmg_losses": 11,
+        "early_dmg_losses_pct": 78.57,
+        "early_dmg_wins": 9,
+        "early_dmg_wins_pct": 52.94
+      },
+      "Other / Off-Meta": {
+        "n": 30,
+        "w": 11,
+        "l": 18,
+        "d": 1,
+        "early_dmg_all": 21,
+        "early_dmg_pct": 70.0,
+        "early_dmg_losses": 13,
+        "early_dmg_losses_pct": 72.22,
+        "early_dmg_wins": 7,
+        "early_dmg_wins_pct": 63.64
+      },
+      "Hog Cycle": {
+        "n": 28,
+        "w": 17,
+        "l": 11,
+        "d": 0,
+        "early_dmg_all": 21,
+        "early_dmg_pct": 75.0,
+        "early_dmg_losses": 10,
+        "early_dmg_losses_pct": 90.91,
+        "early_dmg_wins": 11,
+        "early_dmg_wins_pct": 64.71
+      },
+      "Royal Hogs": {
+        "n": 22,
+        "w": 11,
+        "l": 11,
+        "d": 0,
+        "early_dmg_all": 17,
+        "early_dmg_pct": 77.27,
+        "early_dmg_losses": 10,
+        "early_dmg_losses_pct": 90.91,
+        "early_dmg_wins": 7,
+        "early_dmg_wins_pct": 63.64
+      },
+      "Log Bait": {
+        "n": 20,
+        "w": 11,
+        "l": 9,
+        "d": 0,
+        "early_dmg_all": 19,
+        "early_dmg_pct": 95.0,
+        "early_dmg_losses": 8,
+        "early_dmg_losses_pct": 88.89,
+        "early_dmg_wins": 11,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Giant Beatdown": {
+        "n": 18,
+        "w": 9,
+        "l": 9,
+        "d": 0,
+        "early_dmg_all": 13,
+        "early_dmg_pct": 72.22,
+        "early_dmg_losses": 5,
+        "early_dmg_losses_pct": 55.56,
+        "early_dmg_wins": 8,
+        "early_dmg_wins_pct": 88.89
+      },
+      "Graveyard": {
+        "n": 17,
+        "w": 3,
+        "l": 14,
+        "d": 0,
+        "early_dmg_all": 15,
+        "early_dmg_pct": 88.24,
+        "early_dmg_losses": 12,
+        "early_dmg_losses_pct": 85.71,
+        "early_dmg_wins": 3,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Siege (X-Bow/Mortar)": {
+        "n": 17,
+        "w": 10,
+        "l": 7,
+        "d": 0,
+        "early_dmg_all": 12,
+        "early_dmg_pct": 70.59,
+        "early_dmg_losses": 6,
+        "early_dmg_losses_pct": 85.71,
+        "early_dmg_wins": 6,
+        "early_dmg_wins_pct": 60.0
+      },
+      "Sparky": {
+        "n": 14,
+        "w": 4,
+        "l": 10,
+        "d": 0,
+        "early_dmg_all": 10,
+        "early_dmg_pct": 71.43,
+        "early_dmg_losses": 7,
+        "early_dmg_losses_pct": 70.0,
+        "early_dmg_wins": 3,
+        "early_dmg_wins_pct": 75.0
+      },
+      "LumberLoon / Balloon": {
+        "n": 10,
+        "w": 5,
+        "l": 5,
+        "d": 0,
+        "early_dmg_all": 7,
+        "early_dmg_pct": 70.0,
+        "early_dmg_losses": 4,
+        "early_dmg_losses_pct": 80.0,
+        "early_dmg_wins": 3,
+        "early_dmg_wins_pct": 60.0
+      },
+      "Elixir Golem": {
+        "n": 8,
+        "w": 5,
+        "l": 3,
+        "d": 0,
+        "early_dmg_all": 6,
+        "early_dmg_pct": 75.0,
+        "early_dmg_losses": 2,
+        "early_dmg_losses_pct": 66.67,
+        "early_dmg_wins": 4,
+        "early_dmg_wins_pct": 80.0
+      },
+      "Goblin Drill": {
+        "n": 8,
+        "w": 3,
+        "l": 5,
+        "d": 0,
+        "early_dmg_all": 8,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 5,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 3,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Lava Hound": {
+        "n": 7,
+        "w": 3,
+        "l": 4,
+        "d": 0,
+        "early_dmg_all": 6,
+        "early_dmg_pct": 85.71,
+        "early_dmg_losses": 4,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 2,
+        "early_dmg_wins_pct": 66.67
+      },
+      "Miner Control": {
+        "n": 7,
+        "w": 3,
+        "l": 4,
+        "d": 0,
+        "early_dmg_all": 6,
+        "early_dmg_pct": 85.71,
+        "early_dmg_losses": 3,
+        "early_dmg_losses_pct": 75.0,
+        "early_dmg_wins": 3,
+        "early_dmg_wins_pct": 100.0
+      },
+      "Mega Knight": {
+        "n": 4,
+        "w": 4,
+        "l": 0,
+        "d": 0,
+        "early_dmg_all": 2,
+        "early_dmg_pct": 50.0,
+        "early_dmg_losses": 0,
+        "early_dmg_losses_pct": 0.0,
+        "early_dmg_wins": 2,
+        "early_dmg_wins_pct": 50.0
+      },
+      "Royal Giant": {
+        "n": 2,
+        "w": 1,
+        "l": 1,
+        "d": 0,
+        "early_dmg_all": 2,
+        "early_dmg_pct": 100.0,
+        "early_dmg_losses": 1,
+        "early_dmg_losses_pct": 100.0,
+        "early_dmg_wins": 1,
+        "early_dmg_wins_pct": 100.0
+      }
+    },
+    "strat_open_cards_by_early_dmg": {
+      "took_dmg_lt1000": {
+        "n": 216,
+        "cards": {
+          "HogRider": 1.333,
+          "Musketeer": 0.986,
+          "Cannon": 0.796,
+          "Fireball": 0.204,
+          "Log": 0.718,
+          "IceGolemite": 1.056,
+          "IceSpirits": 1.264,
+          "Skeletons": 1.347
+        }
+      },
+      "no_dmg_lt1000": {
+        "n": 75,
+        "cards": {
+          "HogRider": 1.253,
+          "Musketeer": 1.067,
+          "Cannon": 0.68,
+          "Fireball": 0.253,
+          "Log": 0.547,
+          "IceGolemite": 1.027,
+          "IceSpirits": 1.187,
+          "Skeletons": 1.253
+        }
+      }
+    }
+  },
+  "arm1_slices": {
+    "first20_losses_dmg_lt1000": 17,
+    "first20_losses_n": 20,
+    "b1_b2_losses_dmg_lt1000": 4,
+    "b1_b2_losses_n": 5,
+    "b3_b15_losses_dmg_lt1000": 51,
+    "b3_b15_losses_n": 68,
+    "never_reached_losses_n": 45,
+    "never_reached_losses_dmg_lt1000": 33,
+    "by_session": {
+      "r5_live_arm1_b1": {
+        "w": 7,
+        "l": 3,
+        "d": 0,
+        "l_dmg_lt1000": 2,
+        "w_dmg_lt1000": 4
+      },
+      "r5_live_arm1_b2": {
+        "w": 8,
+        "l": 2,
+        "d": 0,
+        "l_dmg_lt1000": 2,
+        "w_dmg_lt1000": 6
+      },
+      "r5_live_arm1_b3": {
+        "w": 4,
+        "l": 6,
+        "d": 0,
+        "l_dmg_lt1000": 6,
+        "w_dmg_lt1000": 2
+      },
+      "r5_live_arm1_b4": {
+        "w": 6,
+        "l": 3,
+        "d": 1,
+        "l_dmg_lt1000": 3,
+        "w_dmg_lt1000": 4
+      },
+      "r5_live_arm1_b5": {
+        "w": 6,
+        "l": 4,
+        "d": 0,
+        "l_dmg_lt1000": 3,
+        "w_dmg_lt1000": 5
+      },
+      "r5_live_arm1_b6": {
+        "w": 5,
+        "l": 5,
+        "d": 0,
+        "l_dmg_lt1000": 3,
+        "w_dmg_lt1000": 3
+      },
+      "r5_live_arm1_b7": {
+        "w": 4,
+        "l": 6,
+        "d": 0,
+        "l_dmg_lt1000": 3,
+        "w_dmg_lt1000": 2
+      },
+      "r5_live_arm1_b8": {
+        "w": 5,
+        "l": 5,
+        "d": 0,
+        "l_dmg_lt1000": 3,
+        "w_dmg_lt1000": 3
+      },
+      "r5_live_arm1_b9": {
+        "w": 3,
+        "l": 7,
+        "d": 0,
+        "l_dmg_lt1000": 5,
+        "w_dmg_lt1000": 2
+      },
+      "r5_live_arm1_b10": {
+        "w": 6,
+        "l": 4,
+        "d": 0,
+        "l_dmg_lt1000": 3,
+        "w_dmg_lt1000": 5
+      },
+      "r5_live_arm1_b11": {
+        "w": 6,
+        "l": 4,
+        "d": 0,
+        "l_dmg_lt1000": 3,
+        "w_dmg_lt1000": 4
+      },
+      "r5_live_arm1_b12": {
+        "w": 1,
+        "l": 9,
+        "d": 0,
+        "l_dmg_lt1000": 4,
+        "w_dmg_lt1000": 1
+      },
+      "r5_live_arm1_b13": {
+        "w": 5,
+        "l": 5,
+        "d": 0,
+        "l_dmg_lt1000": 5,
+        "w_dmg_lt1000": 3
+      },
+      "r5_live_arm1_b14": {
+        "w": 7,
+        "l": 3,
+        "d": 0,
+        "l_dmg_lt1000": 3,
+        "w_dmg_lt1000": 5
+      },
+      "r5_live_arm1_b15": {
+        "w": 3,
+        "l": 7,
+        "d": 0,
+        "l_dmg_lt1000": 7,
+        "w_dmg_lt1000": 0
+      }
+    }
+  },
+  "r3_slices": {
+    "never_reached_losses_n": 38,
+    "never_reached_losses_dmg_lt1000": 31
+  },
+  "king_damaged_before_princess": [
+    {
+      "cohort": "arm1",
+      "session": "r5_live_arm1_b6",
+      "id": "M20261228T210033_95903_0003",
+      "outcome": "win",
+      "first_k": 761,
+      "first_p": null
+    }
+  ],
+  "notes": {
+    "elixir_regen_1x": "1 elixir / 56 ticks (2.8 s at 20 ticks/s)",
+    "opening_window": "tick < 1000 (0..49.95 s)",
+    "play_filter": "accepted plays only (play_result.ok == True)",
+    "tower_damage_def": "tower_hp[i] < tower_max_hp[i] for princess indices i in (1, 2)"
+  }
+}

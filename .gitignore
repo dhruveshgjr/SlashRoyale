@@ -39,3 +39,9 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Conductor / Ultra Mode runtime state (PLAN.md, REVIEW_RECORD.md)
+.opencode/state/
+
+# Conductor / Ultra Mode ephemeral parallel worktrees
+.opencode/worktrees/

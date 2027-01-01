@@ -49,6 +49,10 @@ def load_matches(path: str) -> list[list[Frame]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bot", default="everlight")
+    parser.add_argument("--gate-bias", type=float, default=None,
+                        help="FirstLight ACT-gate logit bias (e.g. 0.50)")
+    parser.add_argument("--anti-leak-ticks", type=int, default=40,
+                        help="consecutive full-elixir frames before overriding WAIT (0 disables)")
     parser.add_argument("--session", default="artifacts/fl_everlight_session.jsonl")
     parser.add_argument("--matches", default="", help="comma list, 1-based; empty = all")
     parser.add_argument("--hide-opp-deck", action="store_true",
@@ -58,7 +62,8 @@ def main() -> int:
 
     matches = load_matches(args.session)
     wanted = {int(x) for x in args.matches.split(",") if x} or set(range(1, len(matches) + 1))
-    bridge = FirstLightBridge(args.bot)
+    bridge = FirstLightBridge(args.bot, gate_bias=args.gate_bias,
+                              anti_leak_ticks=int(args.anti_leak_ticks))
     results: list[dict] = []
     try:
         for idx, frames in enumerate(matches, start=1):

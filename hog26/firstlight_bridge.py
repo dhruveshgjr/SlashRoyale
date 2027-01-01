@@ -31,7 +31,10 @@ subprocess in the matching FirstLight tree and translates RoyaleViser
 * entities whose card/form cannot be resolved in FirstLight's catalog
   (``native_data_global_id``) are dropped and logged instead of crashing
   the production tensorizer; hero ability outputs are dropped and logged
-  (GameLink has no ability-press op yet);
+  (GameLink has no ability-press op yet), unless ``enable_hero_abilities``
+  is set, which synthesizes local Hero presence into ``ability_state`` and
+  exposes native ``activate_ability`` emissions via ``ability_emits`` for
+  the opt-in async ADB tapper;
 * Sprint-2: opponent spell projectiles (Goblin Barrel / Fireball /
   Rocket) are tracked across frames and emitted at LAUNCH as native
   FL projectile entities (``projectile_state`` + native projectile
@@ -83,6 +86,7 @@ import time
 import traceback
 from collections import Counter
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from pathlib import Path
 from typing import Any
 
@@ -91,6 +95,18 @@ MAIN_TREE = ROOT / "refs" / "FirstLight_CR"
 YES_TREE = ROOT / "refs" / "FirstLight_CR_yes_delay"
 FIRST_DECISION_TICK = 90
 DECISION_TICKS = 5
+# Bridge-pressure override.  Live audit (18 games, hero_audit_30) showed the
+# bot's natural play cadence is ~61 ticks (~6 s), while a threat deployed at
+# the bridge crosses the river and hits a tower in ~30-40 ticks.  Slow
+# beatdowns from the back were handled fine (14% late, ~174 dmg); bridge
+# pressure was not (46% late, ~858 dmg).  This guard does NOT choose a card or
+# a tile: it fires the model's own forced-ACT argmax the moment a fresh enemy
+# troop reaches the bridge zone.  Default 15 ticks = max one override per
+# 0.75 s; 0 disables it.
+BRIDGE_DEFENSE_COOLDOWN_TICKS = 15
+BRIDGE_DEFENSE_PER_THREAT_TICKS = 60
+BRIDGE_DEFENSE_ZONE_MARGIN = 4000
+BRIDGE_DEFENSE_MIN_ELIXIR = 2.0
 # Sprint-2 (t2 audit): hand-change lag after a made play is a median of
 # exactly 40 ticks in fl_everlight_t2_live.jsonl (p99 = 41).  The old flat
 # 60-tick timeout could false-timeout a made play whose hand update was
@@ -99,6 +115,10 @@ DECISION_TICKS = 5
 # (lost play_result) keep a shorter 70-tick lock.
 PENDING_TIMEOUT_TICKS = 70
 PENDING_TIMEOUT_CONFIRMED_TICKS = 100
+# A refused hand slot is masked out for a short cooldown so a deterministic
+# policy cannot re-submit the same refused card every 10-tick decision
+# (Game-12: 13 straight IceSpirits refusals t=3471-3589).
+REFUSAL_SLOT_COOLDOWN_TICKS = 30
 # Enemy spells synthesized from opponent hand changes (Sprint-2 #3):
 # cards whose plays already arrive via spawn synthesis (Graveyard,
 # Clone) or whose event card is a copy of another card (Mirror) are
@@ -176,7 +196,7 @@ FORM_ALIASES: dict[str, str] = {
     "ArcherQueen_Chess": "ArcherQueen",
     "EliteArcher_Chess": "EliteArcher",
     "Bomber_Chess": "Bomber",
-    "Recruit_Chess": "RoyalRecruit",
+    "Recruit_Chess": "Recruit",
     "SkeletonWarrior_SpookyChess": "SkeletonWarrior",
     "SuperArcher": "Archer",
     "SuperEliteArcher": "EliteArcher",
@@ -192,7 +212,6 @@ FORM_ALIASES: dict[str, str] = {
     "Giant_EV1": "Giant",
     "Ghost_EV1_Summon_Base": "Ghost",
     "GoblinCannon": "GoblinCage",
-    "FirespiritHut": "GoblinHut_Rework",
     "GoblinPartyHut": "GoblinHut_Rework",
     "MagicBomb": "GiantSkeletonBomb",
     "CommonBomb": "GiantSkeletonBomb",
@@ -203,17 +222,24 @@ FORM_ALIASES: dict[str, str] = {
     "TowerKnifeThrower": "Cannon",
     "GoblinQueenTower": "Cannon",
     "GoblinQueenTowerTopCharacter": "Cannon",
-    "Neutral_RageBarbarians": "RageBarbarians",
     "Event_VoodooHog": "HogRider",
     "ElixirCollectorNeutral": "ElixirCollector",
     "DarkElixirCollector": "ElixirCollector",
     "Mortar_Unowned": "Mortar",
     "BushGoblin": "Goblin",
-    "MegaMonk": "Monk",
-    "MinionGiant": "Balloon",
+    # MegaMonk (royalesim 0.1.73): hp=3800, dmg=140, speed=45,
+    # target_only_buildings=True (boss tank), vs Monk hp=865/speed=60/all-targets.
+    "MegaMonk": "Golem",
+    # MinionGiant (16.635, card 26000107, not in FL's 122 supported cards):
+    # 4-el flying, building-targeting, ranged homing projectile (hp=710,
+    # dmg=60, hit_speed_ms=1700, speed=60), NO bomb / NO death damage.
+    # Balloon (melee bomb dmg=250, no projectile) caused wrong reactions;
+    # LavaHound is the only ranged building-targeting flying troop in FL.
+    "MinionGiant": "LavaHound",
     "PrinceBuff": "Prince",
     "TriWizard": "Wizard",
-    "BarbarianLauncher": "Barbarian",
+    # BarbarianLauncher (royalesim 0.1.73): 5-el building (hp=575, lifetime=30s).
+    "BarbarianLauncher": "BarbarianHut",
     "Neutral_RageBarbarians": "RageBarbarian",
     "CapturableSparky": "ZapMachine",
     "CapturableArcherQueen": "ArcherQueen",
@@ -222,9 +248,47 @@ FORM_ALIASES: dict[str, str] = {
     "Mortar_Owned": "Mortar",
     "Tombstone_Skeleton": "Skeleton",
     "Tombstone_Skeleton_SK": "Skeleton",
+    # League-1 (92873 M4/M8/M10, 615 alias fallbacks): TombstoneHero and the
+    # Voodoo event spawn forms.  Every one of these names *is* a native
+    # FirstLight archetype (TombstoneHeroSkeleton 1545925260,
+    # TombstoneHero_Monster_Passive 2709822912, VoodooHog 34000081,
+    # Goblin_dummy 1215270468), but their live ``extra.card_id``
+    # (#203000088 / #203000002 / -1) names no card spec, so card resolution
+    # failed first and the entity fell through to the Knight/Cannon
+    # last-resort archetype.  These aliases only supply the owning card; the
+    # exact native gid still wins via _form_candidates exact-first ordering.
+    "TombstoneHeroSkeleton": "Skeleton",
+    "TombstoneHero_Monster_Passive": "Tombstone",
+    "TombstoneHero_Monster_Active": "Tombstone",
+    # VoodooHog (246 base HP, 1200 ms hits, range 750, mass 2, targets
+    # buildings) is literally a weakened hog: its FL form exists, its card is
+    # the Hog Rider it was cursed from (same mapping as Event_VoodooHog).
+    "VoodooHog": "HogRider",
+    "Goblin_dummy": "Goblin",
+    # 16.635 ability/subform units seen in the other recorded runs (the same
+    # class of unnamed ``#130.../ #203...`` card ids as League 1).  Each name
+    # is a native FirstLight archetype already, so the exact gid still wins;
+    # the alias only supplies the owning card for the entity's card_id.
+    #   Furnace_EV1            = Evo FirespiritHut (deck card FirespiritHut)
+    #   electro_dragon_ev1     = Evo Electro Dragon
+    #   SpearGoblinGiant_EV1   = Goblin Giant's spear-goblin rider
+    #   SkeletonTrooper        = Balloon Hero death spawn (756 live HP, ground
+    #                            melee; RoyalRecruits is the closest ground
+    #                            troop HP, 547 L11 vs 473 expected)
+    #   WizardHero_air         = Wizard Hero's airborne subform
+    #   BerserkerHero_BearForm = Berserker Hero ability transform
+    #   Wallbreaker_mini       = Evo Wallbreakers' small bomb carrier
+    "Furnace_EV1": "FirespiritHut",
+    "electro_dragon_ev1": "ElectroDragon",
+    "SpearGoblinGiant_EV1": "SpearGoblins",
+    "SkeletonTrooper": "RoyalRecruits",
+    "WizardHero_air": "Wizard",
+    "BerserkerHero_BearForm": "Berserker",
+    "Wallbreaker_mini": "Wallbreaker",
     "SkeletonContainer": "Skeleton",
     "SkeletonContainerNew": "Skeleton",
-    "ElixirBarrel": "Goblin_Stab",
+    # ElixirBarrel (royalesim 0.1.73): hp=977 stationary passive elixir structure.
+    "ElixirBarrel": "ElixirCollector",
     "SuperMiniPekkaPancakes": "MiniPekka",
     "VinesBottle": "RageBottle",
     "DarkElixir_Bottle": "RageBottle",
@@ -235,7 +299,6 @@ FORM_ALIASES: dict[str, str] = {
     "SpellCauldron_effect": "RageBottle",
     "Cannoneer": "Cannon",
     "DaggerDuchess": "Cannon",
-    "RoyalDelivery": "Cannon",
     "GoblinRocketSilo": "InfernoTower",
     "GoblinRocketSilo1": "InfernoTower",
     "GoblinRocketSilo2": "InfernoTower",
@@ -243,6 +306,12 @@ FORM_ALIASES: dict[str, str] = {
     # the base troop (exact native Evo/Hero gids, where the FL catalog has
     # them, still win via _form_candidates exact-first ordering).
     "ElectroWizardHero": "ElectroWizard",
+    # Hero Ice Wizard (u75 live M11): FloatingCube is the hero's attached
+    # display cube (SpawnAttach, follows parent, same HP, no attack/target);
+    # IceCube is the ability's immobile ground cube (NO_MOVE/NO_ATTACK,
+    # 5s life, targetable occluder) -> stationary Cannon building proxy.
+    "IceWizardHeroFloatingCube": "IceWizard",
+    "IceWizardHero_IceCube": "Cannon",
     "Witch_EV1_Healing_Skeleton": "Skeleton",
     "Witch_EV1_Skeleton_Interval": "Skeleton",
     # Phase-2 hotfix (t4 Match 2): Evo RageBarbarian death ghost is a
@@ -250,6 +319,20 @@ FORM_ALIASES: dict[str, str] = {
     # it is a death spawn, never a direct play (see _entity_resolution).
     "RageBarbarianEvoGhost": "RageBarbarian",
 }
+
+# Pure visual props that must never become entities.  TombstoneHero deploys
+# two 3,719,996-HP ``*_visual_dummy`` sprites (plus a ``broken`` variant) that
+# sit at the deploy point forever: no movement, no target, no attack, no card
+# (``extra.card_id`` #203000088 names nothing).  Before League 1 they were
+# resolved through the Knight/Cannon last-resort archetype, which injected
+# phantom 3.7M-HP troops into every observation (615 alias fallbacks across
+# M4/M8/M10) and poisoned both the policy and the ``unknown_cards`` audit.
+VISUAL_DUMMY_MARKER = "visual_dummy"
+
+
+def _is_visual_dummy(name: Any) -> bool:
+    """True for live render-only dummy entities (TombstoneHero props)."""
+    return VISUAL_DUMMY_MARKER in str(name or "").lower()
 
 # UC Phase-1 (t3 audit, 1,996 alias fallbacks over 7 live matches): Null
 # reports runtime form names (Cannon_EV1, MegaKnight_EV1, BalloonHero,
@@ -304,6 +387,22 @@ def _variant_stems(name: str | None) -> list[str]:
             add(stem[:-1])
         add(stem + "s")
     return out
+
+
+def _is_musketeer_form(name: Any) -> bool:
+    """True for live Musketeer units including the Hero/spawned form names.
+
+    Null's frames report ``MusketeerHero`` (and occasionally form suffixes)
+    rather than the card name ``Musketeer``.  Matching the card name only made
+    ``enable_hero_abilities`` synthesize no ``ability_state`` and emit no
+    ``activate_ability`` for a deployed Hero Musketeer.
+    """
+    base = str(name or "").split("_", 1)[0]
+    if base.endswith("Hero") and len(base) > 4:
+        base = base[:-4]
+    return base == "Musketeer"
+
+
 # Live form -> FirstLight *card* overrides for the entity's card_id.  Only
 # spell-spawn cases differ from the parent card in extra.card_id.
 ENTITY_CARD_ALIASES: dict[str, str] = {
@@ -333,78 +432,265 @@ CARD_ALIASES: dict[str, str] = {
     "TriWizards": "Wizard",
     "RoyalRecruits_Chess": "RoyalRecruits",
     "SkeletonWarriors_SpookyChess": "SkeletonWarriors",
-    "MergeMaiden_Normal": "Witch",
-    "MergeMaiden_Mounted": "BabyDragon",
-    "MinionGiant": "Balloon",
-    "BarbarianLauncher": "Barbarians",
+    # MergeMaiden (28000025) is natively supported in FL; both subforms are
+    # native FL forms (410228246 / 503243775) so exact gid wins while card_id
+    # maps to their true owning card instead of Witch / BabyDragon.
+    "MergeMaiden_Normal": "MergeMaiden",
+    "MergeMaiden_Mounted": "MergeMaiden",
+    # MinionGiant: 4-el flying ranged building-targeter (see FORM_ALIASES).
+    "MinionGiant": "LavaHound",
+    # BarbarianLauncher: 5-el building (hp=575, lifetime=30s) -> BarbarianHut.
+    "BarbarianLauncher": "BarbarianHut",
     "GoblinPartyHut": "GoblinHut",
-    "GoblinRocketSilo": "Rocket",
+    # Consistent with FORM_ALIASES["GoblinRocketSilo*"] = "InfernoTower" (building).
+    "GoblinRocketSilo": "InfernoTower",
     "GlobalClone": "Clone",
     "GoblinPartyRocket": "Rocket",
-    "WarmSpell": "Fireball",
-    "GlobalLightning": "Lightning",
-    "DarkWitch": "DarkWitch",
-    "GoblinDemolisher": "GoblinDemolisher",
+    # WarmSpell (28000021): 1-el zero-damage buff/healing spell -> Heal
+    # (28000016, supported in FL), NOT 4-el 269-damage Fireball.
+    "WarmSpell": "Heal",
+    # GlobalLightning (royalesim 0.1.73): 1-el dmg=10 event spell, NOT 6-el Lightning.
+    "GlobalLightning": "Zap",
 }
 # Level-11 canonical tower HP (FirstLight tensorizer training scale;
 # royalesim STAT_BASE_LEVEL provenance: princess 3052 / king 4824 at L11).
 TOWER_L11_HP = {"king": 4824.0, "princess_left": 3052.0, "princess_right": 3052.0}
-# Common-ladder ratio L11/L16 = 256/409 from royalesim rarities table.
+# Live calibrated ladder multipliers: L11 = 256%, live own cards/towers are L15 = 372%
+# (measured live own tower max_hp [king 7032, princess 4424, princess 4424] and card
+# max_hp: Hog 2466, Musketeer 1049, IceGolemite 1785, Skeletons 119, Cannon 1197,
+# IceSpirits 312).  The old fixed 256/409 L16 ratio under-scaled live L15 forms by
+# 372/409 and mismatched L11 sim frames; fallback uses the live L15 ratio.
+HP_L11_OVER_L15 = 256.0 / 372.0
+# Kept for backwards-compatible references; no longer the default fallback.
 HP_L11_OVER_L16 = 256.0 / 409.0
 _l11_hp_table: dict[str, float] | None = None
+_l11_hp_table_version: str | None = None
+
+# Live form aliases for forms absent as exact keys in the 16.635 card table.
+L11_FORM_ALIASES: dict[str, str] = {
+    "TombstoneHeroSkeleton": "Skeleton",
+    "BerserkerHero_BearForm": "Berserker_hero",
+}
 
 
 def l11_hp_table() -> dict[str, float]:
-    """Level-11 HP per unit/card/evo form from royalesim's 15.535 table.
+    """Level-11 HP per unit/card/evo/hero form from royalesim's 16.635 table.
 
-    Stats are unified level-1 bases; L11 = floor(base * 256 / 100) on the
-    Common object ladder (royalesim STAT_BASE_LEVEL).  Keyed by form name.
+    Uses ``royalesim.EMBEDDED_CARDS_160635007_20261103_JSON`` (the live/engine
+    16.635 table), NOT the stale 15.535 ``EMBEDDED_CARDS_JSON``.  Includes
+    nested ``tables`` carried on hero_forms/evolutions (hero variants such as
+    DarkPrinceHero_Walking, MusketeerTurret, TombstoneHero_Monster_Active,
+    GoblinHero, SkeletonTrooper, etc.) and canonical camelCase hero aliases
+    (IceGolemite_hero -> IceGolemiteHero).  L11 = floor(base * 256 / 100).
     """
-    global _l11_hp_table
+    global _l11_hp_table, _l11_hp_table_version
     if _l11_hp_table is not None:
         return _l11_hp_table
     table: dict[str, float] = {}
+    version = ""
     try:
         import royalesim
 
-        data = json.loads(royalesim.EMBEDDED_CARDS_JSON)
-        for name, unit in (data.get("units") or {}).items():
-            hp = unit.get("hitpoints")
-            if hp:
-                table[str(name)] = float(int(hp) * 256 // 100)
-        for card in data.get("cards") or []:
-            hp = card.get("hitpoints")
-            if hp and card.get("name") not in table:
-                table[str(card["name"])] = float(int(hp) * 256 // 100)
-        for evo in data.get("evolutions") or []:
-            hp = evo.get("hitpoints")
-            if hp:
-                table[str(evo["name"])] = float(int(hp) * 256 // 100)
-                sc = evo.get("summon_character")
-                if sc and sc not in table:
-                    table[str(sc)] = float(int(hp) * 256 // 100)
+        raw = getattr(royalesim, "EMBEDDED_CARDS_160635007_20261103_JSON", None)
+        if not raw:
+            raise AttributeError(
+                "royalesim missing EMBEDDED_CARDS_160635007_20261103_JSON (16.635 table)"
+            )
+        data = json.loads(raw)
+        version = str(data.get("version") or "")
+
+        def _l11(hp: Any) -> float:
+            return float(int(hp) * 256 // 100)
+
+        def add_units(units: Any) -> None:
+            if not isinstance(units, dict):
+                return
+            for name, unit in units.items():
+                if not isinstance(unit, dict):
+                    continue
+                hp = unit.get("hitpoints")
+                if hp:
+                    table.setdefault(str(name), _l11(hp))
+
+        def add_cards(cards: Any) -> None:
+            if not isinstance(cards, list):
+                return
+            for card in cards:
+                if not isinstance(card, dict):
+                    continue
+                hp = card.get("hitpoints")
+                if not hp:
+                    continue
+                nm = card.get("name")
+                if nm:
+                    table.setdefault(str(nm), _l11(hp))
+                sc = card.get("summon_character")
+                if sc:
+                    table.setdefault(str(sc), _l11(hp))
+                sc2 = card.get("second_summon")
+                if sc2:
+                    table.setdefault(str(sc2), _l11(hp))
+
+        def add_evos(evos: Any) -> None:
+            if not isinstance(evos, list):
+                return
+            for evo in evos:
+                if not isinstance(evo, dict):
+                    continue
+                hp = evo.get("hitpoints")
+                name = str(evo.get("name") or "")
+                base = str(evo.get("form_of") or "")
+                if hp:
+                    val = _l11(hp)
+                    keys = [name, f"{base}_EV1" if base else "", evo.get("summon_character")]
+                    for k in keys:
+                        if k:
+                            table.setdefault(str(k), val)
+                nested = evo.get("tables") or {}
+                if isinstance(nested, dict):
+                    add_units(nested.get("units"))
+                    add_cards(nested.get("cards"))
+                    add_evos(nested.get("evolutions"))
+                    add_heroes(nested.get("hero_forms"))
+
+        def add_heroes(heroes: Any) -> None:
+            if not isinstance(heroes, list):
+                return
+            for hero in heroes:
+                if not isinstance(hero, dict):
+                    continue
+                hp = hero.get("hitpoints")
+                name = str(hero.get("name") or "")
+                base = str(hero.get("form_of") or "")
+                if hp:
+                    val = _l11(hp)
+                    keys = {
+                        name,
+                        name.replace("_hero", "Hero") if "_hero" in name else "",
+                        base + "Hero" if base else "",
+                        base + "_hero" if base else "",
+                        base + "Hero_Base" if base else "",
+                    }
+                    for k in keys:
+                        if k:
+                            table.setdefault(k, val)
+                nested = hero.get("tables") or {}
+                if isinstance(nested, dict):
+                    add_units(nested.get("units"))
+                    add_cards(nested.get("cards"))
+                    add_evos(nested.get("evolutions"))
+                    add_heroes(nested.get("hero_forms"))
+
+        add_units(data.get("units"))
+        add_cards(data.get("cards"))
+        add_evos(data.get("evolutions"))
+        add_heroes(data.get("hero_forms"))
     except Exception:
         table = {}
+        version = ""
     _l11_hp_table = table
+    _l11_hp_table_version = version
     return table
 
+
+def l11_hp_for_form(form_name: str | None) -> float | None:
+    """Return the 16.635 Level-11 HP reference for a live/engine form name."""
+    if not form_name:
+        return None
+    table = l11_hp_table()
+    name = str(form_name)
+    for cand in (
+        name,
+        L11_FORM_ALIASES.get(name),
+        FORM_ALIASES.get(name),
+        L11_FORM_ALIASES.get(FORM_ALIASES.get(name, "")),
+    ):
+        if cand and cand in table:
+            return table[cand]
+    return None
+
 _catalog_cache: dict[str, dict[str, Any]] = {}
+_ckpt_meta_cache: dict[tuple[str, int, int], Path | None] = {}
 
 
-def resolve_checkpoint(spec: str) -> tuple[Path, Path]:
+def _tree_from_hint(hint: Any) -> Path | None:
+    if hint is None:
+        return None
+    if isinstance(hint, Path):
+        return hint
+    text = str(hint).strip()
+    if not text:
+        return None
+    low = text.lower()
+    if low in ("yes", "yes_delay", "yes-delay", "everlight", "firstlight_cr_yes_delay"):
+        return YES_TREE
+    if low in ("main", "firstlight_cr", "no_delay", "no-delay"):
+        return MAIN_TREE
+    if "FirstLight_CR_yes_delay" in text or "Everlight" in text:
+        return YES_TREE
+    cand = Path(text).expanduser()
+    if cand.is_dir() and (cand / "native_runner").is_dir():
+        return cand
+    return None
+
+
+def _tree_from_sidecar(path: Path) -> Path | None:
+    """Check lightweight JSON sidecar metadata without calling torch.load."""
+    candidates = (
+        path.with_suffix(".meta.json"),
+        path.parent / "checkpoint_meta.json",
+        path.parent / "run_config.json",
+    )
+    for meta_path in candidates:
+        try:
+            st = meta_path.stat()
+        except OSError:
+            continue
+        cache_key = (str(meta_path), int(st.st_mtime_ns), int(st.st_size))
+        if cache_key in _ckpt_meta_cache:
+            hit = _ckpt_meta_cache[cache_key]
+            if hit is not None:
+                return hit
+            continue
+        resolved: Path | None = None
+        try:
+            raw = json.loads(meta_path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                for field_name in ("tree", "firstlight_tree", "tree_root"):
+                    resolved = _tree_from_hint(raw.get(field_name))
+                    if resolved is not None:
+                        break
+        except Exception:
+            resolved = None
+        if len(_ckpt_meta_cache) > 512:
+            _ckpt_meta_cache.clear()
+        _ckpt_meta_cache[cache_key] = resolved
+        if resolved is not None:
+            return resolved
+    return None
+
+
+def resolve_checkpoint(spec: str, *, tree: str | Path | None = None) -> tuple[Path, Path]:
     """Return (tree_root, checkpoint_path) for an alias or a .pt path."""
     key = spec.strip()
     if key in ALIASES:
-        tree, rel = ALIASES[key]
-        return tree, tree / rel
+        alias_tree, rel = ALIASES[key]
+        explicit = _tree_from_hint(tree)
+        return (explicit or alias_tree), (explicit or alias_tree) / rel
     if key.startswith("firstlight:"):
-        return resolve_checkpoint(key.split(":", 1)[1])
+        return resolve_checkpoint(key.split(":", 1)[1], tree=tree)
     path = Path(key).expanduser()
     if not path.is_absolute():
         path = (ROOT / path).resolve()
+    explicit = _tree_from_hint(tree)
+    if explicit is not None:
+        return explicit, path
+    sidecar = _tree_from_sidecar(path)
+    if sidecar is not None:
+        return sidecar, path
     text = str(path)
-    tree = YES_TREE if ("FirstLight_CR_yes_delay" in text or "Everlight" in text) else MAIN_TREE
-    return tree, path
+    inferred = YES_TREE if ("FirstLight_CR_yes_delay" in text or "Everlight" in text) else MAIN_TREE
+    return inferred, path
 
 
 _CATALOG_SNIPPET = r"""
@@ -644,6 +930,473 @@ class SessionRecorder:
             pass
 
 
+def _as_int_list(value: Any) -> list[int | None]:
+    """Normalize crowns-like fields: live ``Player.crowns`` is an int, sim/Frame
+    crowns is a list.  Iterating an int raised TypeError, silently dropping
+    the whole decision context live (Task 19.5)."""
+    if value is None:
+        return []
+    if isinstance(value, (int, float)):
+        return [int(value)]
+    try:
+        return [int(c) if c is not None else None for c in value]  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return []
+
+
+def decision_context(frame: Any) -> dict[str, Any]:
+    """Training context at a decision frame: both players' hands/resources + board."""
+    def as_int(value: Any) -> int | None:
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None
+
+    players = []
+    for p in (getattr(frame, "players", []) or []):
+        milli = as_int(getattr(p, "elixir_milli", None))
+        players.append({
+            "team": as_int(getattr(p, "team", -1)),
+            "elixir": round(milli / 1000, 2) if milli is not None else None,
+            "hand": [str(c) for c in (getattr(p, "hand", []) or [])],
+            "deck": [str(c) for c in (getattr(p, "deck", []) or [])],
+            "next": str(getattr(p, "next_card", "") or "") or None,
+            "cycle": [str(c) for c in (getattr(p, "cycle", []) or [])],
+            "crowns": _as_int_list(getattr(p, "crowns", [])),
+            "tower_hp": [as_int(v) for v in (getattr(p, "tower_hp", []) or [])],
+        })
+    tick = int(getattr(frame, "tick", 0) or 0)
+    try:
+        from hog26.match_clock import phase_at_tick
+
+        phase = phase_at_tick(tick)
+    except Exception:
+        phase = "overtime" if tick >= 3600 else "regulation"
+    return {
+        "players": players,
+        "units": len(getattr(frame, "units", []) or []),
+        "spells": len(getattr(frame, "spells", []) or []),
+        "tick": tick,
+        "phase": phase,
+        "overtime": bool(getattr(frame, "overtime", False)) or tick >= 3600,
+        "crowns": _as_int_list(getattr(frame, "crowns", [])),
+    }
+
+
+class MatchRecorder:
+    """Store every live battle as its own training-ready JSONL file.
+
+    Layout under ``root`` (default ``<project>/artifacts/matches``)::
+
+        index.jsonl              one summary line per finished battle
+        matches/<id>.jsonl       raw frames + plays for each battle
+        losses/<id>.jsonl        link/copy of the battles we lost
+
+    Every battle stays in ``matches/`` so a training loader can read all games
+    from one place; ``losses/`` is only a review shortcut — the "study your
+    losses like a pro" folder.  Files are flushed per line so a crash during
+    a match cannot lose frames already seen.
+    """
+
+    def __init__(self, root: str | Path | None = None,
+                 run_config: dict[str, Any] | None = None) -> None:
+        self.root = Path(root) if root is not None else ROOT / "artifacts" / "matches"
+        self.all_dir = self.root / "matches"
+        self.loss_dir = self.root / "losses"
+        self.index_path = self.root / "index.jsonl"
+        for d in (self.root, self.all_dir, self.loss_dir):
+            d.mkdir(parents=True, exist_ok=True)
+        self._fh: Any = None
+        self._path: Path | None = None
+        self._id: str | None = None
+        self._seq = 0
+        self._frames = 0
+        self._plays = 0
+        self._play_ok = 0
+        self._play_failures = 0
+        self._decisions_logged = 0
+        self._opp_plays_detected = 0
+        self._frame_events_seen = 0
+        self._our_team: int | None = None
+        self._prev_snap: dict[str, Any] | None = None
+        self._forms_seen: dict[int, dict[str, set[str]]] = {}
+        self._player_decks: dict[str, list[str]] = {}
+        self._start = ""
+        self._seen_sigs: set[tuple] = set()
+        # Task 19.5: every session carries its run config (sidecar file +
+        # first line of each match file + index summary) and final stats.
+        self._run_config: dict[str, Any] | None = dict(run_config) if run_config else None
+        self._final_stats: dict[str, Any] | None = None
+        self.run_config_path = self.root / "run_config.json"
+        if self._run_config:
+            self.write_run_config_sidecar()
+
+    def set_run_config(self, config: dict[str, Any]) -> Path:
+        self._run_config = dict(config)
+        return self.write_run_config_sidecar()
+
+    def write_run_config_sidecar(self) -> Path:
+        """Persist ``run_config.json`` next to this session's index (Task 19.5)."""
+        self.root.mkdir(parents=True, exist_ok=True)
+        self.run_config_path.write_text(
+            json.dumps(self._run_config or {}, indent=2, default=str) + "\n", encoding="utf-8")
+        return self.run_config_path
+
+    def set_our_team(self, team: int | None) -> None:
+        """Hint which seat is ours so inline opp_play deltas track the opponent."""
+        self._our_team = int(team) if team in (0, 1) else None
+
+    def set_final_stats(self, stats: dict[str, Any] | None) -> None:
+        if stats:
+            self._final_stats = {str(k): int(v) for k, v in dict(stats).items()}
+
+    @property
+    def active(self) -> bool:
+        return self._fh is not None
+
+    def start_match(self) -> None:
+        """Begin a new battle file (called at the first in-battle frame)."""
+        self.close_current()
+        self._seq += 1
+        stamp = time.strftime("%Y%m%dT%H%M%S", time.gmtime())
+        self._id = f"M{stamp}_{os.getpid()}_{self._seq:04d}"
+        self._path = self.all_dir / f"{self._id}.partial.jsonl"
+        self._fh = self._path.open("w", encoding="utf-8")
+        self._frames = self._plays = 0
+        self._play_ok = self._play_failures = 0
+        self._play_failure_reasons: dict[str, int] = {}
+        self._decisions_logged = self._opp_plays_detected = 0
+        self._frame_events_seen = 0
+        self._prev_snap = None
+        self._forms_seen = {}
+        self._player_decks = {}
+        self._tower_troops: dict[str, set[str]] = {}
+        self._card_levels: dict[str, Any] = {}
+        self._start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        self._seen_sigs.clear()
+        if self._run_config:
+            try:
+                self._fh.write(json.dumps(
+                    {"kind": "run_config", "config": self._run_config}, default=str) + "\n")
+                self._fh.flush()
+            except Exception:
+                pass
+
+    def _track_frame_deltas(self, frame: Any) -> None:
+        """Extract inline opp_play deltas, Evo/Hero unit evidence, and frame.events."""
+        tick = int(getattr(frame, "tick", 0) or 0)
+        events = list(getattr(frame, "events", None) or ())
+        if events:
+            self._frame_events_seen += len(events)
+            self._fh.write(json.dumps({"kind": "frame_events", "tick": tick, "events": events}, default=str) + "\n")
+            self._fh.flush()
+
+        # Deck & Evo/Hero form evidence (wire players[].evo/heroes are empty on live APK).
+        classify_unit = None
+        try:
+            from hog26 import live_pool_v2 as _lpv2
+
+            classify_unit = _lpv2.classify_unit
+        except Exception:
+            pass
+        players_now: dict[int, dict[str, Any]] = {}
+        for p in (getattr(frame, "players", None) or ()):
+            t = int(getattr(p, "team", -1))
+            if t not in (0, 1):
+                continue
+            deck = [str(c) for c in (getattr(p, "deck", None) or ())]
+            if deck and str(t) not in self._player_decks:
+                self._player_decks[str(t)] = deck
+            clevels = getattr(p, "card_levels", None) or getattr(p, "levels", None)
+            if clevels is not None and str(t) not in self._card_levels:
+                self._card_levels[str(t)] = [int(v) for v in clevels] if isinstance(clevels, (list, tuple)) else clevels
+            milli = getattr(p, "elixir_milli", None)
+            players_now[t] = {
+                "hand": [str(c) for c in (getattr(p, "hand", None) or ())],
+                "cycle": [str(c) for c in (getattr(p, "cycle", None) or ())],
+                "next": str(getattr(p, "next_card", "") or ""),
+                "elixir": round(int(milli) / 1000.0, 3) if milli is not None else None,
+            }
+
+        units_now: dict[Any, dict[str, Any]] = {}
+        for u in (getattr(frame, "units", None) or ()):
+            uid = getattr(u, "uid", None)
+            t = int(getattr(u, "team", -1))
+            name = str(getattr(u, "name", "") or "")
+            if uid is not None:
+                units_now[uid] = {
+                    "team": t, "name": name,
+                    "x": int(getattr(u, "x", 0) or 0),
+                    "y": int(getattr(u, "y", 0) or 0),
+                }
+            if t in (0, 1) and name and int(getattr(u, "kind", -1)) in (2, 3):
+                self._tower_troops.setdefault(str(t), set()).add(name)
+            if t in (0, 1) and name and classify_unit is not None:
+                kind = classify_unit(name)
+                if kind is not None:
+                    form, _base = kind
+                    bucket = self._forms_seen.setdefault(t, {"evolved": set(), "heroes": set()})
+                    bucket["heroes" if form == "hero" else "evolved"].add(name)
+
+        spells_now: dict[Any, dict[str, Any]] = {}
+        for sp in (getattr(frame, "spells", None) or ()):
+            sid = getattr(sp, "uid", None)
+            if sid is None:
+                sid = (int(getattr(sp, "team", -1)), str(getattr(sp, "name", "") or ""),
+                       int(getattr(sp, "x", 0) or 0), int(getattr(sp, "y", 0) or 0))
+            spells_now[sid] = {
+                "team": int(getattr(sp, "team", -1)),
+                "name": str(getattr(sp, "name", "") or ""),
+                "x": int(getattr(sp, "x", 0) or 0),
+                "y": int(getattr(sp, "y", 0) or 0),
+            }
+
+        prev = self._prev_snap
+        self._prev_snap = {
+            "tick": tick, "players": players_now, "units": units_now, "spells": spells_now,
+        }
+        if prev is None:
+            return
+        opp_teams = (
+            [1 - int(self._our_team)] if self._our_team in (0, 1) else [0, 1]
+        )
+        prev_units = prev["units"]
+        prev_spells = prev["spells"]
+        for t in opp_teams:
+            pp = prev["players"].get(t)
+            cp = players_now.get(t)
+            if not pp or not cp:
+                continue
+            hand_changed = (pp["hand"] != cp["hand"] or pp["cycle"] != cp["cycle"]
+                            or pp["next"] != cp["next"])
+            new_u = [info for uid, info in units_now.items() if uid not in prev_units and info["team"] == t]
+            new_s = [info for sid, info in spells_now.items() if sid not in prev_spells and info["team"] == t]
+            if not (hand_changed or new_s):
+                continue
+            prev_hand_set = set(pp["hand"])
+            curr_hand_set = set(cp["hand"])
+            left_hand = [c for c in pp["hand"] if c not in curr_hand_set]
+            entered_hand = [c for c in cp["hand"] if c not in prev_hand_set]
+            evt = {
+                "kind": "opp_play",
+                "prev_tick": prev["tick"],
+                "tick": tick,
+                "team": t,
+                "elixir_before": pp["elixir"],
+                "elixir_after": cp["elixir"],
+                "card_left_hand": left_hand,
+                "card_entered_hand": entered_hand,
+                "hand_changed": hand_changed,
+                "new_units": new_u[:16],
+                "new_spells": new_s[:8],
+            }
+            self._fh.write(json.dumps(evt) + "\n")
+            self._fh.flush()
+            self._opp_plays_detected += 1
+
+    def _forms_seen_summary(self) -> dict[str, dict[str, list[str]]]:
+        return {
+            str(t): {
+                "evolved": sorted(b.get("evolved", ())),
+                "heroes": sorted(b.get("heroes", ())),
+            }
+            for t, b in sorted(self._forms_seen.items())
+        }
+
+    def record_frame(self, frame: Any) -> bool:
+        """Append a raw frame to the active battle (skips reconnect replays)."""
+        if self._fh is None:
+            return False
+        try:
+            sig = frame_signature(frame)
+            if sig in self._seen_sigs:
+                return False
+            if len(self._seen_sigs) > 40000:
+                self._seen_sigs.clear()
+            self._seen_sigs.add(sig)
+        except Exception:
+            pass
+        try:
+            import msgspec
+            from royaleviser.model import encode_frame, scalar_of
+
+            raw = encode_frame(frame)
+            obj = {"kind": "frame", "tick": int(frame.tick),
+                   "msgpack_b64": base64.b64encode(raw).decode()}
+            self._fh.write(msgspec.json.encode(obj, enc_hook=scalar_of).decode() + "\n")
+            self._fh.flush()
+            self._frames += 1
+        except Exception:
+            return False
+        try:
+            self._track_frame_deltas(frame)
+        except Exception:
+            pass
+        return True
+
+    def record_play(self, play: Any, frame: Any = None, play_id: int | None = None,
+                    decision: dict[str, Any] | None = None) -> None:
+        """Record a decision with the full board context and optional policy telemetry."""
+        if self._fh is None:
+            return
+        row: dict[str, Any] = {
+            "kind": "play", "id": play_id, "tick": int(play.tick), "card": str(play.card),
+            "hand_slot": int(play.hand_slot), "x": int(play.x), "y": int(play.y),
+        }
+        if frame is not None:
+            try:
+                row["context"] = decision_context(frame)
+            except Exception:
+                pass
+        if decision is not None:
+            row["decision"] = decision
+        try:
+            self._fh.write(json.dumps(row) + "\n")
+            self._fh.flush()
+            self._plays += 1
+        except Exception:
+            pass
+
+    def record_decision(self, decision: dict[str, Any]) -> None:
+        """Record a notable non-play decision (e.g., model ACT dropped/vetoed)."""
+        if self._fh is None or not decision:
+            return
+        try:
+            row = {"kind": "decision", **decision}
+            self._fh.write(json.dumps(row) + "\n")
+            self._fh.flush()
+            self._decisions_logged += 1
+        except Exception:
+            pass
+
+    def confirm_play(self, play_id: int | None, ok: bool, reason: str = "",
+                     *, commit_mode: str | None = None) -> None:
+        """Append the engine's play_result: failed plays can be dropped at training time."""
+        if self._fh is None or play_id is None:
+            return
+        row: dict[str, Any] = {
+            "kind": "play_result", "id": int(play_id), "ok": bool(ok),
+            "reason": str(reason),
+        }
+        if commit_mode is not None:
+            row["commit_mode"] = str(commit_mode)
+        try:
+            self._fh.write(json.dumps(row) + "\n")
+            self._fh.flush()
+            if ok:
+                self._play_ok += 1
+            else:
+                self._play_failures += 1
+                rk = str(reason or "unknown")
+                self._play_failure_reasons[rk] = self._play_failure_reasons.get(rk, 0) + 1
+        except Exception:
+            pass
+
+    def end_match(self, winner: str, crowns: Any = None, ticks: int | None = None,
+                  our_team: int | None = None, winner_id: int | None = None,
+                  stats: dict[str, Any] | None = None,
+                  run_config: dict[str, Any] | None = None) -> None:
+        """Finish the active battle: index it, and file a copy of a loss."""
+        if self._fh is None or self._path is None or self._id is None:
+            return
+        forms_seen = self._forms_seen_summary()
+        tower_troops = {k: sorted(v) for k, v in getattr(self, "_tower_troops", {}).items()}
+        card_levels = dict(getattr(self, "_card_levels", {}))
+        play_failure_reasons = dict(getattr(self, "_play_failure_reasons", {}))
+        try:
+            self._fh.write(json.dumps({
+                "kind": "match_meta",
+                "our_team": our_team,
+                "winner_id": winner_id,
+                "outcome": "win" if winner == "us" else "loss" if winner == "them" else "draw",
+                "player_decks": self._player_decks,
+                "forms_seen": forms_seen,
+                "tower_troops": tower_troops,
+                "card_levels": card_levels,
+                "opp_plays_detected": self._opp_plays_detected,
+                "decisions_logged": self._decisions_logged,
+                "play_ok": self._play_ok,
+                "play_failures": self._play_failures,
+                "play_failure_reasons": play_failure_reasons,
+                "frame_events_seen": self._frame_events_seen,
+            }) + "\n")
+            self._fh.flush()
+        except Exception:
+            pass
+        self._fh.close()
+        self._fh = None
+        final = self.all_dir / f"{self._id}.jsonl"
+        try:
+            os.replace(self._path, final)  # complete matches only get the final name
+            self._path = final
+        except OSError:
+            pass
+        _stats = stats if stats is not None else self._final_stats
+        summary = {
+            "id": self._id,
+            "started_utc": self._start,
+            "ended_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "winner": winner,  # "us" | "them" | "nobody"
+            "winner_id": winner_id,  # native engine seat that won, when known
+            "our_team": our_team,  # native engine seat the bot played on
+            "outcome": "win" if winner == "us" else "loss" if winner == "them" else "draw",
+            "frames": self._frames,
+            "plays": self._plays,
+            "play_ok": self._play_ok,
+            "play_failures": self._play_failures,
+            "play_failure_reasons": play_failure_reasons,
+            "opp_plays_detected": self._opp_plays_detected,
+            "decisions_logged": self._decisions_logged,
+            "frame_events_seen": self._frame_events_seen,
+            "player_decks": self._player_decks,
+            "forms_seen": forms_seen,
+            "tower_troops": tower_troops,
+            "card_levels": card_levels,
+            "crowns": [int(c) for c in _as_int_list(crowns) if c is not None],
+            "ticks": int(ticks) if ticks is not None else None,
+            "file": str(self._path.relative_to(self.root)),
+            "run_config": run_config if run_config is not None else self._run_config,
+            "final_stats": ({str(k): int(v) for k, v in dict(_stats).items()}
+                            if _stats else None),
+        }
+        try:
+            with self.index_path.open("a", encoding="utf-8") as idx:
+                idx.write(json.dumps(summary) + "\n")
+        except Exception:
+            pass
+        if winner == "them":
+            try:
+                dst = self.loss_dir / self._path.name
+                try:
+                    os.link(self._path, dst)  # zero-copy where supported
+                except (OSError, AttributeError):
+                    import shutil
+                    shutil.copy2(self._path, dst)
+            except Exception:
+                pass
+        self._path = self._id = None
+
+    def close_current(self) -> None:
+        """Close an in-progress battle without an outcome (e.g. disconnect)."""
+        if self._fh is not None:
+            self._fh.close()
+            self._fh = None
+        self._path = self._id = None
+
+    def close(self) -> None:
+        self.close_current()
+
+
+def write_run_config_json(path: str | Path, config: dict[str, Any]) -> Path:
+    """Write a session ``run_config.json`` sidecar (Task 19.5 preamble)."""
+    p = Path(path)
+    if p.suffix != ".json":
+        p = p / "run_config.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(config, indent=2, default=str) + "\n", encoding="utf-8")
+    return p
+
+
 def inspect_session(path: str | Path) -> dict[str, Any]:
     """Replay a recorded session and report what the live source populated."""
     import msgspec
@@ -685,11 +1438,173 @@ def inspect_session(path: str | Path) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------
 
+class AntiLeakGuard:
+    """Pure state tracker for the post-lockout full-elixir freeze guard.
+
+    Counts consecutive *frames* (50 ms each in live play) on which our elixir
+    is at a full bar (>= 9.8) and the model reports at least one legal
+    candidate, once the early lockout (tick < 120) is over.  When the count
+    reaches ``ticks`` (default 40 = 2.0 s of leaking) and the gate selected
+    WAIT, the caller forces the model's own argmax ACT.  Kept free of any
+    FirstLight/serve dependency so it can be unit-tested in isolation.
+    """
+
+    def __init__(self, ticks: int, *, threshold_milli: int = 9800,
+                 start_tick: int = 120) -> None:
+        self.ticks = int(ticks)
+        self.threshold_milli = int(threshold_milli)
+        self.start_tick = int(start_tick)
+        self.count = 0
+        self._last_n_legal = 0
+        self._last_tick: int | None = None
+
+    def observe(self, *, tick: int, elixir_milli: int,
+                n_legal: int | None = None) -> None:
+        """Update the consecutive-leak counter for one frame.
+
+        Counts *match ticks* (50 ms each), not frames: live frames are one
+        tick apart but recorded sessions are typically sampled every ~10
+        ticks.  Accumulating ``tick`` deltas keeps 40 == 2.0 s in both.
+        """
+        if n_legal is not None:
+            self._last_n_legal = int(n_legal)
+        dt = 1 if self._last_tick is None else max(1, int(tick) - int(self._last_tick))
+        self._last_tick = int(tick)
+        if (self.ticks <= 0 or int(tick) < self.start_tick
+                or int(elixir_milli) < self.threshold_milli
+                or self._last_n_legal < 1):
+            self.count = 0
+            return
+        self.count += dt
+
+    def set_n_legal(self, n_legal: int) -> None:
+        """Record the legal-candidate count reported by the most recent act."""
+        self._last_n_legal = int(n_legal)
+
+    def should_force(self, *, gate_wait: bool) -> bool:
+        """True (and reset) when the guard must override a WAIT gate."""
+        if self.ticks <= 0 or self.count < self.ticks:
+            return False
+        if not gate_wait:
+            # The model already acted on its own: no longer leaking, and the
+            # next frame's elixir spend would reset us anyway.  Reset now so
+            # the counter can never fire from a stale pre-ACT run.
+            self.count = 0
+            return False
+        self.count = 0
+        return True
+
+    def reset(self) -> None:
+        self.count = 0
+        self._last_n_legal = 0
+        self._last_tick = None
+
+
+def bridge_threat_uids(frame: Any, team: int, *, margin: int = BRIDGE_DEFENSE_ZONE_MARGIN) -> list[Any]:
+    """Enemy *troops* that have reached the bridge approach zone.
+
+    The river is at y=16000 in wire units.  Team 0 is the top seat (own towers
+    at low y) and team 1 the bottom seat (own towers at high y), so an enemy
+    approach is "y <= 16000 + margin" for team 0 and "y >= 16000 - margin" for
+    team 1.  Deployable enemy *buildings* count too: Goblin Drill is kind=1 and
+    spawns Goblins straight onto our tower (live: 9 plays, 9 tower hits, 3572
+    damage), so excluding it left the guard blind until the Goblins appeared.
+    Only towers (kind 2/3) are excluded.
+    """
+    out: list[Any] = []
+    mine = int(team)
+    for u in (getattr(frame, "units", []) or []):
+        try:
+            if int(getattr(u, "team", -1)) == mine:
+                continue
+            if int(getattr(u, "kind", 0) or 0) not in (0, 1):
+                continue
+            hp = getattr(u, "hp", None)
+            if hp is not None and int(hp) <= 0:
+                continue
+            y = float(getattr(u, "y", -1))
+        except (TypeError, ValueError):
+            continue
+        reached = (y <= 16000 + margin) if mine == 0 else (y >= 16000 - margin)
+        if reached:
+            out.append(getattr(u, "uid", id(u)))
+    return out
+
+
+class BridgeDefenseGuard:
+    """Fire the model's own forced-ACT the moment a fresh bridge threat lands.
+
+    Pure state tracker (no FirstLight/serve dependency, so it is unit-testable
+    in isolation).  ``observe`` is fed every frame; ``should_force`` is polled
+    only on act ticks.  A threat uid is "armed" the first frame it appears in
+    the zone and consumed once the caller fires; a per-threat re-arm delay
+    allows a persistent tank to ask for help again later.  A global cooldown
+    bounds the extra play rate, and a small elixir floor avoids firing a
+    useless 0-2 elixir candidate.
+    """
+
+    def __init__(self, cooldown_ticks: int = BRIDGE_DEFENSE_COOLDOWN_TICKS, *,
+                 per_threat_ticks: int = BRIDGE_DEFENSE_PER_THREAT_TICKS,
+                 min_elixir: float = BRIDGE_DEFENSE_MIN_ELIXIR,
+                 min_gap_since_play: int = 10) -> None:
+        self.cooldown_ticks = int(cooldown_ticks)
+        self.per_threat_ticks = int(per_threat_ticks)
+        self.min_elixir = float(min_elixir)
+        self.min_gap_since_play = int(min_gap_since_play)
+        self.reset()
+
+    def reset(self) -> None:
+        self._armed: dict[Any, int] = {}
+        self._present: set[Any] = set()
+        self._elixir_ok = True
+        self._last_fire_tick: int | None = None
+
+    def observe(self, *, tick: int, uids: Any, elixir_milli: int) -> None:
+        t = int(tick)
+        present = set(uids or ())
+        self._present = present
+        self._elixir_ok = int(elixir_milli) / 1000.0 >= self.min_elixir
+        for uid in present:
+            self._armed.setdefault(uid, t)
+        # Drop stale per-threat state (killed / left the zone long ago).
+        if len(self._armed) > 128:
+            for uid in [k for k, v in self._armed.items() if v < t - 600]:
+                del self._armed[uid]
+
+    def should_force(self, *, tick: int, gate_wait: bool,
+                     last_play_tick: int | None = None) -> bool:
+        if self.cooldown_ticks <= 0 or not gate_wait or not self._elixir_ok:
+            return False
+        t = int(tick)
+        if self._last_fire_tick is not None and t - self._last_fire_tick < self.cooldown_ticks:
+            return False
+        # Never stack a second card on top of a just-submitted one: the hand
+        # slot may still be pending and the client would refuse a double send.
+        if (last_play_tick is not None
+                and t - int(last_play_tick) < self.min_gap_since_play):
+            return False
+        return any(self._armed.get(uid, t + 1) <= t for uid in self._present)
+
+    def mark_fired(self, *, tick: int) -> None:
+        t = int(tick)
+        for uid in self._present:
+            self._armed[uid] = t + self.per_threat_ticks
+        self._last_fire_tick = t
+
+
 class FirstLightBridge:
     """RoyaleBot-Bridge-compatible driver around a FirstLight serve subprocess."""
 
     def __init__(self, spec: str, *, team: int | None = None, device: str = "cpu",
-                 gate_bias: float | None = None, sample: bool | None = None) -> None:
+                 gate_bias: float | None = None, ot_gate_bias: float | None = None,
+                 sample: bool | None = None,
+                 enable_hero_abilities: bool = False,
+                 anti_leak_ticks: int = 40,
+                 bridge_defense_ticks: int = BRIDGE_DEFENSE_COOLDOWN_TICKS,
+                 counter_efficiency: bool = False,
+                 commit_sync: bool = False,
+                 hero_coding: bool | str = False,
+                 equipped_evo: Any | None = None) -> None:
         # Path-1 live decode calibration: the stock serve_policy gate is a
         # binary WAIT/ACT argmax whose p(WAIT) sits at ~0.77 (everlight) to
         # ~0.93 (specialist2) on live frames, freezing at full elixir.
@@ -701,8 +1616,60 @@ class FirstLightBridge:
         if sample is None:
             sample = os.environ.get("FIRSTLIGHT_SAMPLE", "") not in ("", "0", "false", "False")
         self.gate_bias = float(gate_bias)
+        # Task 19 (Phase 2A Proposal B): OT-specific ACT-gate bias, used from
+        # tick>=3600 (or an explicit frame overtime flag) via active_gate_bias.
+        self.ot_gate_bias = None if ot_gate_bias is None else float(ot_gate_bias)
         self.sample = bool(sample)
-        self._enhanced_server = bool(self.gate_bias or self.sample)
+        # Task 19.1/19.2: counter rules-engine stays OFF by default (prior
+        # ablations failed); diag_eval_compat pops this kwarg for sim/diag
+        # entrypoints.  commit_sync is honoured by SyncedFirstLightBridge
+        # (play_live selects it); on the stock bridge it only forces the
+        # enhanced server so a later class swap keeps commit_action available.
+        self.counter_efficiency = bool(counter_efficiency)
+        self.commit_sync = bool(commit_sync)
+        # Task 19.4: hero/evo coding mode: False/"off" = historical coding,
+        # "shadow" = compute corrected coding, log divergence, send historical,
+        # "on"/True = send corrected coding.  Default off; shadow first.
+        _hc = str(hero_coding).lower() if isinstance(hero_coding, str) else hero_coding
+        if _hc is True or _hc == "on":
+            self.hero_coding = "on"
+        elif _hc == "shadow":
+            self.hero_coding = "shadow"
+        elif _hc in (False, "off", "", "false"):
+            self.hero_coding = "off"
+        else:
+            raise ValueError(f"hero_coding must be off|shadow|on, got {hero_coding!r}")
+        # Opt-in Hero abilities: synthesize local Hero presence + 22s cooldown
+        # into ability_state so the V4 policy can natively select a Hero
+        # ability candidate.  OFF by default (existing CLI behaviour is exact).
+        self.enable_hero_abilities = bool(enable_hero_abilities)
+        # Optional caller-supplied equipped evolutions (normalized card names).
+        # None preserves the historical Hog 2.6 fallback {"Cannon", "Skeletons"}.
+        if equipped_evo is None:
+            self._equipped_evo_override: set[str] | None = None
+        else:
+            self._equipped_evo_override = {
+                str(c).replace(" ", "") for c in equipped_evo if str(c).strip()
+            }
+        # Anti-leak freeze guard: 0 disables it entirely.  It needs the debug
+        # server (gate / legal-candidate counts + forced-ACT decode), so any
+        # positive value opts into the enhanced subprocess too.
+        self.anti_leak_ticks = int(anti_leak_ticks)
+        self._anti_leak_guard = AntiLeakGuard(self.anti_leak_ticks)
+        # Bridge-pressure timing override: 0 disables.  Uses the same
+        # forced-ACT decode as the anti-leak guard, so it needs the enhanced
+        # debug server too.
+        self.bridge_defense_ticks = int(bridge_defense_ticks)
+        self._bridge_guard = BridgeDefenseGuard(self.bridge_defense_ticks)
+        self._enhanced_server = bool(self.gate_bias or self.ot_gate_bias is not None
+                                     or self.sample or self.commit_sync
+                                     or self.anti_leak_ticks > 0
+                                     or self.bridge_defense_ticks > 0)
+        self._counter_logger = None
+        self._recent_def_card: str | None = None
+        self._recent_def_cost = 0.0
+        self._recent_def_tick: int | None = None
+        self._hero_shadow_last: dict[str, Any] = {}
         self.spec = spec
         self.tree, self.checkpoint = resolve_checkpoint(spec)
         if not self.checkpoint.is_file():
@@ -743,6 +1710,8 @@ class FirstLightBridge:
         self._mask_cards: dict[str, Any] = {}
         self._mask_failed = False
         self.stats: Counter = Counter()
+        self.stats["alias_resolutions"] = 0
+        self.alias_counts: Counter = Counter()
         self._error_log_count = 0
         # Persistent across reset()/sessions: reconnect-buffer replays must
         # stay recognizable after a tick-reset (Sprint-2 #2).  reset()
@@ -797,12 +1766,39 @@ class FirstLightBridge:
         )
         self.stats["launches"] += 1
 
+    def active_gate_bias(self, frame: Any) -> float:
+        """Gate bias in effect for ``frame``: OT bias from tick>=3600 onward.
+
+        Tick-derived (Task 19.3): live frames never set ``overtime``, so the
+        tick is authoritative; an explicit flag only advances regulation->OT.
+        """
+        ot = getattr(self, "ot_gate_bias", None)
+        if ot is not None:
+            try:
+                tick = int(getattr(frame, "tick", 0) or 0)
+            except Exception:
+                tick = 0
+            if tick >= 3600 or bool(getattr(frame, "overtime", False)):
+                return float(ot)
+        return float(getattr(self, "gate_bias", 0.0) or 0.0)
+
+    def _active_gate_bias_for_payload(self, payload: dict[str, Any]) -> float:
+        obs = payload.get("observation") or {}
+        probe = SimpleNamespace(
+            tick=obs.get("tick", 0), overtime=obs.get("phase") == "overtime"
+            or obs.get("phase") == "tiebreak")
+        return self.active_gate_bias(probe)
+
     def _request(self, payload: dict[str, Any]) -> dict[str, Any] | None:
-        if payload.get("op") == "act" and self._enhanced_server:
+        if payload.get("op") == "act" and getattr(self, "_enhanced_server", False):
             payload = dict(payload)
-            if self.gate_bias:
-                payload["gate_bias"] = self.gate_bias
-            if self.sample:
+            # Preserve an explicit gate_bias (incl. 0.0); otherwise inject the
+            # bias active for this observation (regulation vs OT).
+            if "gate_bias" not in payload:
+                _ab = self._active_gate_bias_for_payload(payload)
+                if _ab:
+                    payload["gate_bias"] = _ab
+            if getattr(self, "sample", False):
                 payload["sample"] = True
         for _attempt in range(2):
             try:
@@ -987,8 +1983,12 @@ class FirstLightBridge:
         self._entity_ids: dict[Any, int] = {}
         self._next_entity_id = 1000
         self._first_seen: dict[Any, int] = {}
+        self._evo_uids: dict[Any, bool] = {}
+        self._equipped_evo_by_team: dict[int, set[str]] = {}
         self._pending: list[_Pending] = []
+        self._last_play_tick: int | None = None
         self._queued: list[dict[str, Any]] = []
+        self._refused_slot_until: dict[int, int] = {}
         self._pending_events: list[dict[str, Any]] = []
         self._opp_played_tick: dict[int, int] = {}
         self._revealed_opp: list[int] = []
@@ -1010,6 +2010,11 @@ class FirstLightBridge:
         self._end_printed = False
         self._last_valid_hand: list[str] | None = None
         self._last_mask_entries: dict[str, Any] = {}
+        # Opt-in Hero ability tracking (emitted actions are exposed to
+        # hog26.play_live / hero_ability instead of being silently dropped).
+        self.ability_emits: list[dict[str, Any]] = []
+        self._hero_ability_uid: Any = None
+        self._hero_ability_last_tick: int | None = None
         # Sprint-2 #1/#3: opponent projectile tracks + hand-change spell
         # synthesis state (per battle; _seen_sigs intentionally survives).
         self._proj_tracks: list[dict[str, Any]] = []
@@ -1017,7 +2022,22 @@ class FirstLightBridge:
         self._next_proj_id = 1
         self._prev_opp_hand: list[str] | None = None
         self._dropped_names: Counter = Counter()
+        self.alias_counts: Counter = Counter()
         self._dropped_uids: set[Any] = set()
+        self._visual_dummy_uids: set[Any] = set()
+        self._anti_leak_guard.reset()
+        self._bridge_guard.reset()
+        # Task 19.3: tick-derived phase latch (recreated per battle).
+        try:
+            from hog26.match_clock import MatchPhaseTracker
+
+            self._phase_tracker = MatchPhaseTracker()
+        except Exception:
+            self._phase_tracker = None  # type: ignore[assignment]
+        self._recent_def_card = None
+        self._recent_def_cost = 0.0
+        self._recent_def_tick = None
+        self._hero_shadow_last = {}
         self._stats_at_reset: dict[str, int] = dict(getattr(self, "stats", {}) or {})
         if not self._fixed_team:
             self.team = None
@@ -1052,6 +2072,10 @@ class FirstLightBridge:
             self._pending.remove(target)
             self.stats["refused_rollback"] += 1
             self.stats[f"refused:{target.card_name}"] += 1
+            tick = max(int(getattr(play, "tick", 0) or 0), int(self._last_tick or 0))
+            slot = int(getattr(play, "hand_slot", target.slot))
+            self._refused_slot_until[slot] = tick + REFUSAL_SLOT_COOLDOWN_TICKS
+            self.stats["refusal_cooldown_armed"] += 1
 
     # -- helpers ---------------------------------------------------------------
 
@@ -1076,24 +2100,52 @@ class FirstLightBridge:
         name = self._live_name(int(cid)) if cid is not None and int(cid) >= 0 else None
         return name or (str(u.name) if getattr(u, "name", None) else None)
 
+    def _note_alias_resolution(self, raw_name: Any, target: str | None = None) -> None:
+        """Record a unit/card/name resolved through an alias table.
+
+        Visibility only: never changes which id is returned.  ``stats`` is
+        cumulative across battles; ``alias_counts`` is per-battle (reset()).
+        """
+        try:
+            stats = getattr(self, "stats", None)
+            if stats is None:
+                stats = Counter()
+                self.stats = stats
+            stats["alias_resolutions"] = int(stats.get("alias_resolutions", 0)) + 1
+            counts = getattr(self, "alias_counts", None)
+            if counts is None:
+                counts = Counter()
+                self.alias_counts = counts
+            key = str(raw_name) if raw_name not in (None, "") else "?"
+            counts[key] += 1
+        except Exception:
+            pass
+
     def _fl_card_id(self, name: str | None) -> int | None:
         if not name or name == "?":
             return None
-        if name in CARD_ALIASES:
-            name = CARD_ALIASES[name]
         from royaleviser.model import Names
 
-        try:
-            raw = Names.live().id_of(name)
-        except Exception:
-            raw = None
-        # UC Phase-1 root cause: id_of() returns None (not an exception)
-        # for runtime form names (MegaKnight_EV1, BalloonHero, Goblin, ...);
-        # int(None) raised TypeError and the old code returned None here,
-        # so _card_for_form was unreachable for exactly those units.
-        if raw is not None:
+        def _lookup(card_name: str) -> int | None:
+            try:
+                raw = Names.live().id_of(card_name)
+            except Exception:
+                return None
+            if raw is None:
+                return None
             cid = int(raw)
-            if cid in self.specs:
+            return cid if cid in self.specs else None
+
+        # Prefer native FL catalog lookup before falling back to CARD_ALIASES
+        # so an alias can never shadow a natively supported card.
+        cid = _lookup(name)
+        if cid is not None:
+            return cid
+        if name in CARD_ALIASES:
+            alias_name = CARD_ALIASES[name]
+            cid = _lookup(alias_name)
+            if cid is not None:
+                self._note_alias_resolution(name, alias_name)
                 return cid
         # Name may be a spawned form (e.g. BarrelGoblin): resolve via the
         # form->card reverse index / explicit form alias instead of dropping.
@@ -1106,36 +2158,54 @@ class FirstLightBridge:
         if target:
             cid = self._fl_card_id_direct(target)
             if cid is not None:
+                self._note_alias_resolution(form_name, target)
                 return cid
-        owners = self._form_to_cards.get(form_name) or self._form_to_cards.get(
-            FORM_ALIASES.get(form_name, "")
-        )
+        owners = self._form_to_cards.get(form_name)
+        if not owners:
+            # League-1: the alias target is itself often a *form* rather than a
+            # card name (Goblin -> Goblins, Skeleton -> Skeletons), so give it
+            # the same singular/plural stem treatment as the live name.
+            alias = FORM_ALIASES.get(form_name, "")
+            for stem in [alias, *_variant_stems(alias)]:
+                owners = self._form_to_cards.get(stem)
+                if owners:
+                    if alias:
+                        self._note_alias_resolution(form_name, alias)
+                    break
         if owners:
             return owners[0]
         # UC Phase-1: programmatic Evo/Hero/subform stems (MegaKnight_EV1 ->
         # MegaKnight, BalloonHero_Bomb -> Balloon, Goblin -> Goblins, ...).
         for stem in _variant_stems(form_name):
-            cid = self._fl_card_id_direct(stem)
+            cid = self._fl_card_id_direct(stem, _alias_raw=form_name)
             if cid is not None:
                 return cid
             owners = self._form_to_cards.get(stem) or self._form_to_cards.get(
                 FORM_ALIASES.get(stem, "")
             )
             if owners:
+                if (stem not in self._form_to_cards
+                        and FORM_ALIASES.get(stem)):
+                    self._note_alias_resolution(form_name, FORM_ALIASES.get(stem))
                 return owners[0]
         return None
 
-    def _fl_card_id_direct(self, name: str) -> int | None:
+    def _fl_card_id_direct(self, name: str, *, _alias_raw: str | None = None) -> int | None:
         from royaleviser.model import Names
 
+        alias_name = CARD_ALIASES.get(name)
         try:
-            raw = Names.live().id_of(CARD_ALIASES.get(name, name))
+            raw = Names.live().id_of(alias_name if alias_name is not None else name)
         except Exception:
             raw = None
         if raw is None:
             return None
         cid = int(raw)
-        return cid if cid in self.specs else None
+        if cid not in self.specs:
+            return None
+        if alias_name is not None:
+            self._note_alias_resolution(_alias_raw or name, alias_name)
+        return cid
 
     def _form_candidates(self, fl_id: int, unit_name: str | None, *, hero: bool, evo: bool) -> list[str]:
         spec = self.specs.get(fl_id) or {}
@@ -1175,22 +2245,29 @@ class FirstLightBridge:
     def _global_id(self, fl_id: int, unit_name: str | None, *, hero: bool, evo: bool) -> int | None:
         if fl_id not in self.specs:
             return None
+        alias_cand = FORM_ALIASES.get(unit_name or "")
         for cand in self._form_candidates(fl_id, unit_name, hero=hero, evo=evo):
             if cand in self.forms:
+                if alias_cand and cand == alias_cand and cand != unit_name:
+                    self._note_alias_resolution(unit_name, alias_cand)
                 return self.forms[cand]
         return None
 
     def _hp_scale(self, form_name: str | None, live_max_hp: float) -> float:
-        """Scale live (L16-era) HP onto FirstLight's Level-11 absolute scale."""
+        """Scale live (L15-era) HP onto FirstLight's Level-11 absolute scale.
+
+        ``l11_hp_for_form`` resolves base/evo/hero/nested 16.635 forms; unknown
+        auxiliary forms fall back to the calibrated live L11/L15 ratio
+        ``256/372`` (not the stale L16 256/409 ratio).
+        """
         if not live_max_hp or live_max_hp <= 0:
-            return HP_L11_OVER_L16
+            return HP_L11_OVER_L15
         key = (str(form_name or ""), round(float(live_max_hp)))
         hit = self._hp_scale_cache.get(key)
         if hit is not None:
             return hit
-        table = l11_hp_table()
-        ref = table.get(str(form_name or "")) or table.get(FORM_ALIASES.get(str(form_name or ""), ""))
-        scale = (ref / float(live_max_hp)) if ref else HP_L11_OVER_L16
+        ref = l11_hp_for_form(form_name)
+        scale = (ref / float(live_max_hp)) if ref else HP_L11_OVER_L15
         scale = max(0.05, min(4.0, scale))
         self._hp_scale_cache[key] = scale
         return scale
@@ -1216,21 +2293,137 @@ class FirstLightBridge:
         decks[1 - team] = opp
         return (decks[0], decks[1])
 
-    def _form_tags_for(self, player: Any, deck: tuple[int, ...], equipped_evo: set[str] | None = None) -> tuple[int, ...]:
+    def _hero_mode(self) -> str:
+        return str(getattr(self, "hero_coding", "off") or "off")
+
+    def _hero_card_names(self) -> set[str]:
+        """Cards whose FL spec declares ability_ids (hero cards), by name.
+
+        For the Hog deck this is {Musketeer, IceGolemite} — the two hero
+        forms the corrected coding (Task 19.4) must cover, not Musketeer only.
+        """
+        cached = getattr(self, "_hero_card_names_cache", None)
+        if cached is not None:
+            return cached
+        names: set[str] = set()
+        for spec in (getattr(self, "specs", {}) or {}).values():
+            if spec.get("ability_ids"):
+                nm = str(spec.get("name") or "").replace(" ", "")
+                if nm:
+                    names.add(nm)
+        try:
+            self._hero_card_names_cache = names
+        except Exception:
+            pass
+        return names
+
+    def _hero_card_names_exact(self) -> set[str]:
+        """Hero cards whose spec declares EXACTLY ONE ability contract.
+
+        The tensorizer rejects episode start ("an enabled hero card needs
+        exactly one ability contract") when a deck-tagged hero card's spec
+        has 0 or >1 ability_ids — e.g. ElectroWizard in boss decks.  Only
+        exactly-one specs may ever carry a hero bit / hand code 2 in on-mode.
+        """
+        cached = getattr(self, "_hero_card_names_exact_cache", None)
+        if cached is not None:
+            return cached
+        names: set[str] = set()
+        for spec in (getattr(self, "specs", {}) or {}).values():
+            if len(spec.get("ability_ids") or []) == 1:
+                nm = str(spec.get("name") or "").replace(" ", "")
+                if nm:
+                    names.add(nm)
+        try:
+            self._hero_card_names_exact_cache = names
+        except Exception:
+            pass
+        return names
+
+    def _normalize_evo_rows(self, rows: Any) -> set[str]:
+        out: set[str] = set()
+        if not rows:
+            return out
+        live = None
+        for row in rows:
+            try:
+                raw = row[0]
+                if isinstance(raw, int):
+                    if live is None:
+                        from royaleviser.model import Names
+
+                        live = Names.live()
+                    out.add(str(live.name_of(raw)).replace(" ", ""))
+                else:
+                    nm = str(raw).replace(" ", "")
+                    if nm:
+                        out.add(nm)
+            except Exception:
+                continue
+        return out
+
+    def _resolve_own_equipped_evo(self, player: Any) -> set[str]:
+        override = getattr(self, "_equipped_evo_override", None)
+        if override is not None:
+            evo_names = set(override)
+        elif getattr(self, "stage3_equipped_evo", None) is not None:
+            evo_names = {str(c).replace(" ", "") for c in self.stage3_equipped_evo if str(c).strip()}
+        else:
+            evo_names = {"Cannon", "Skeletons"}
+        evo_names.update(self._normalize_evo_rows(getattr(player, "evo", []) or []))
+        return evo_names
+
+    def _equipped_evo_for_team(self, unit_team: int, own_team: int) -> set[str]:
+        by_team = getattr(self, "_equipped_evo_by_team", None) or {}
+        if int(unit_team) in by_team:
+            return by_team[int(unit_team)]
+        if int(unit_team) == int(own_team):
+            override = getattr(self, "_equipped_evo_override", None)
+            if override is not None:
+                return set(override)
+            if getattr(self, "stage3_equipped_evo", None) is not None:
+                return {str(c).replace(" ", "") for c in self.stage3_equipped_evo if str(c).strip()}
+            return {"Cannon", "Skeletons"}
+        return set()
+
+    def _corrected_form_tags(self, player: Any, deck: tuple[int, ...],
+                             equipped_evo: set[str] | None = None) -> tuple[int, ...]:
+        from hog26.hero_evo_shadow import corrected_deck_tags
         from royaleviser.model import Names
 
-        heroes = set(getattr(player, "heroes", []) or [])
-        evo_names = set(equipped_evo or ())
-        for row in getattr(player, "evo", []) or []:
-            try:
-                evo_names.add(str(row[0]))
-            except Exception:
-                pass
+        live = Names.live()
+        names = [str(live.name_of(int(cid))).replace(" ", "") for cid in deck]
+        evo_names = {str(c).replace(" ", "") for c in (equipped_evo or ())}
+        evo_names.update(self._normalize_evo_rows(getattr(player, "evo", []) or []))
+        has_evo = {}
+        for cid, nm in zip(deck, names):
+            spec = (getattr(self, "specs", {}) or {}).get(int(cid)) or {}
+            has_evo[nm] = bool(spec.get("evo_form"))
+        return corrected_deck_tags(
+            names, hero_cards=self._hero_card_names_exact(), equipped_evo=evo_names,
+            has_evo_form_by_name=has_evo)
+
+    def _form_tags_for(self, player: Any, deck: tuple[int, ...], equipped_evo: set[str] | None = None) -> tuple[int, ...]:
+        if self._hero_mode() == "on":
+            return self._corrected_form_tags(player, deck, equipped_evo)
+        from royaleviser.model import Names
+
+        # Historical (off/shadow) coding: NO hero bits.  Every historical
+        # run sent none — live player.heroes is always [] and sim frames
+        # carried int ids that never matched a name.  (Task 20: sim now
+        # emits hero names per 19.4; honoring them here set hero bits for
+        # specs without exactly one ability contract and episode start
+        # failed: "an enabled hero card needs exactly one ability
+        # contract".)  Corrected bits are sent only in hero_coding="on".
+        heroes: set[str] = set()
+        evo_names = {str(c).replace(" ", "") for c in (equipped_evo or ())}
+        evo_names.update(self._normalize_evo_rows(getattr(player, "evo", []) or []))
         live = Names.live()
         tags = []
         evo_count = 0
         for cid in deck:
             name = live.name_of(int(cid))
+            norm_name = str(name).replace(" ", "")
             mask = 0
             spec = self.specs.get(int(cid)) or {}
             if name in heroes:
@@ -1238,15 +2431,18 @@ class FirstLightBridge:
             # Bit 1 = equipped evolution for this episode (contract: at
             # most 2 evolved + hero/evo total <= 3 per deck).  Frame evo
             # rows are empty live; callers pass known equipped evos.
-            if name in evo_names and spec.get("evo_form") and evo_count < 2:
+            if (name in evo_names or norm_name in evo_names) and spec.get("evo_form") and evo_count < 2:
                 mask |= 1
                 evo_count += 1
             tags.append(mask)
         return tuple(tags)
 
     def _hand_form_code(self, player: Any, card_name: str) -> int:
-        if card_name in (getattr(player, "heroes", []) or []):
+        if self._hero_mode() == "on" and str(card_name).replace(" ", "") in self._hero_card_names_exact():
             return 2
+        # Historical modes never returned 2 from player.heroes (always []
+        # live; int ids in sim never matched a name) — intentionally not
+        # honored here; corrected hero codes are on-mode only (Task 19.4).
         # Frame-reported evo state wins when Null's actually populates it.
         try:
             from royaleviser.model import hand_evolved
@@ -1256,15 +2452,20 @@ class FirstLightBridge:
                 return 1 if hand_evolved(player)[idx] == 1 else 0
         except Exception:
             pass
-        # Live 16.635 reports evo=[[], []]: evolve counts ourselves.  FL's
-        # tracker semantics: after `cycle_required` (2) plays the next play
-        # is evolved, then the cycle restarts (plays 3, 6, 9, ... evolved).
+        # Live 16.635 reports evo=[[], []]: evolve counts ourselves, restricted
+        # to the own team's equipped evolution set.  FL's tracker semantics:
+        # after `cycle_required` (2) plays the next play is evolved, then the
+        # cycle restarts (plays 3, 6, 9, ... evolved).
         fl = self._fl_card_id(card_name)
         spec = self.specs.get(fl) if fl else None
         if spec and spec.get("evo_form"):
-            played = int(self._own_play_counts.get(card_name, 0))
-            if played >= 2 and played % 3 == 2:
-                return 1
+            norm_name = str(card_name).replace(" ", "")
+            own_team = int(getattr(self, "team", 0) or 0)
+            own_evo = self._equipped_evo_for_team(own_team, own_team)
+            if norm_name in own_evo or card_name in own_evo:
+                played = int(self._own_play_counts.get(card_name, 0))
+                if played >= 2 and played % 3 == 2:
+                    return 1
         return 0
 
     def _tower_rows(self, frame: Any, team: int) -> list[dict[str, Any]]:
@@ -1345,6 +2546,8 @@ class FirstLightBridge:
         fl: int | None = None
         if unit_name in ENTITY_CARD_ALIASES:
             fl = self._fl_card_id(ENTITY_CARD_ALIASES[unit_name])
+            if fl is not None:
+                self._note_alias_resolution(unit_name, ENTITY_CARD_ALIASES[unit_name])
         if fl is None and card_name:
             fl = self._fl_card_id(card_name)
         if fl is None:
@@ -1419,6 +2622,8 @@ class FirstLightBridge:
         """Synthesize action_executed events from newly appearing uids."""
         new_by_key: dict[tuple[int, int, bool], list[Any]] = {}
         for u in frame.units:
+            if _is_visual_dummy(getattr(u, "name", None)):
+                continue  # render-only prop: never an entity, never an event
             uid = u.uid
             if uid not in self._first_seen:
                 self._first_seen[uid] = int(frame.tick)
@@ -1520,12 +2725,19 @@ class FirstLightBridge:
                 dt = max(1, tick - int(matched["tick"]))
                 vx = (float(p.x) - float(matched["x"])) / dt
                 vy = (float(p.y) - float(matched["y"])) / dt
-                # aim-pos is a 1-tick velocity hint; blend when dt is tiny
+                # aim-pos is a 1-tick velocity hint in some live captures,
+                # or full landing displacement in royalesim; only blend when
+                # its magnitude is a plausible single-tick displacement.
                 if dt <= 2:
-                    vx = 0.5 * (vx + float(p.aim_x - p.x))
-                    vy = 0.5 * (vy + float(p.aim_y - p.y))
+                    hx, hy = float(p.aim_x - p.x), float(p.aim_y - p.y)
+                    if (hx * hx + hy * hy) ** 0.5 <= 1500.0:
+                        vx = 0.5 * (vx + hx)
+                        vy = 0.5 * (vy + hy)
+                pname = str(getattr(p, "name", "") or "")
                 matched.update(x=float(p.x), y=float(p.y), vx=vx, vy=vy,
                                tick=tick, missed=0)
+                if pname and not matched.get("name"):
+                    matched["name"] = pname
             else:
                 tid = self._next_proj_id
                 self._next_proj_id += 1
@@ -1534,6 +2746,7 @@ class FirstLightBridge:
                     "team": int(p.team), "x": float(p.x), "y": float(p.y),
                     "vx": float(p.aim_x - p.x), "vy": float(p.aim_y - p.y),
                     "first_tick": tick, "tick": tick, "missed": 0,
+                    "name": str(getattr(p, "name", "") or ""),
                     "card": None, "landing": None, "impact_tick": None,
                 })
         # prune stale tracks (projectile impacted / vanished)
@@ -1657,10 +2870,28 @@ class FirstLightBridge:
             last = self._opp_played_tick.get(int(fl), -10_000)
             if tick - last < 40:
                 continue
-            # match a fresh opponent projectile track started around now
+            # match a fresh opponent projectile track started around now,
+            # filtering out troop/tower shots (arrows, bullets, darts).
             best_tr, best_age = None, None
             for tr in list(self._proj_tracks) + list(self._proj_finished):
                 if tr["card"] is not None:
+                    continue
+                pname = str(tr.get("name") or "")
+                pname_l = pname.lower()
+                if pname_l and any(tok in pname_l for tok in (
+                    "tower", "princess", "musket", "archer", "dart", "blowdart",
+                    "spear", "wizard", "witch", "hunter", "cannonball", "tesla",
+                )) and "spell" not in pname_l and "barrel" not in pname_l:
+                    continue
+                # If projectile explicitly names a card/spell, reject mismatched names.
+                if pname_l and before.lower() not in pname_l and "spell" in pname_l:
+                    continue
+                vx, vy = float(tr.get("vx", 0.0)), float(tr.get("vy", 0.0))
+                speed = (vx * vx + vy * vy) ** 0.5
+                if before in ("GoblinBarrel", "Rocket", "Fireball", "Snowball", "BarbBarrel") and not (80.0 <= speed <= 1500.0):
+                    continue
+                # Reject tracks moving away from our half of the arena.
+                if (team == 0 and vy > 50.0) or (team == 1 and vy < -50.0):
                     continue
                 age = tick - int(tr["first_tick"])
                 if -15 <= age <= 45 and (best_age is None or abs(age) < abs(best_age)):
@@ -1705,10 +2936,14 @@ class FirstLightBridge:
             self._battle_start_tick = int(frame.tick)
         if self._decks is None:
             self._decks = self._deck_ids(frame, team)
+            _own_evo = self._resolve_own_equipped_evo(frame.players[team])
+            _opp_evo = self._normalize_evo_rows(getattr(frame.players[1 - team], "evo", []) or [])
+            self._equipped_evo_by_team = {team: set(_own_evo), 1 - team: set(_opp_evo)}
             _tags: list[tuple[int, ...]] = [(), ()]
             _tags[team] = self._form_tags_for(frame.players[team], self._decks[team],
-                                              equipped_evo={"Cannon", "Skeletons"})
-            _tags[1 - team] = self._form_tags_for(frame.players[1 - team], self._decks[1 - team])
+                                              equipped_evo=_own_evo)
+            _tags[1 - team] = self._form_tags_for(frame.players[1 - team], self._decks[1 - team],
+                                                  equipped_evo=_opp_evo or None)
             self._form_tags = (_tags[0], _tags[1])
             p0, p1 = frame.players[0], frame.players[1]
             self._initial_elixir = {
@@ -1780,6 +3015,22 @@ class FirstLightBridge:
             taken.add(int(self._fl_card_id(cand_found)))  # type: ignore[arg-type]
         return out, bad
 
+    def _phase_at(self, frame: Any) -> str:
+        """Tick-derived match phase (Task 19.3), latching via MatchPhaseTracker.
+
+        Falls back to the plain tick rule for bare instances without a tracker.
+        """
+        tick = int(getattr(frame, "tick", 0) or 0)
+        tracker = getattr(self, "_phase_tracker", None)
+        if tracker is not None:
+            try:
+                return tracker.observe(tick, frame_overtime=bool(getattr(frame, "overtime", False)))
+            except Exception:
+                pass
+        if bool(getattr(frame, "overtime", False)) or tick >= 3600:
+            return "tiebreak" if tick >= 6000 else "overtime"
+        return "regulation"
+
     def _build_observation(self, frame: Any, team: int) -> dict[str, Any]:
         from royaleviser.model import status_bits
 
@@ -1823,6 +3074,35 @@ class FirstLightBridge:
             cycle_fl = [c for c in own_deck if c not in hand_set]
 
         form_codes = [self._hand_form_code(own, n) for n in hand_names]
+        # Task 19.4 hero coding: shadow computes corrected codes + divergence
+        # stats (observation unchanged); "on" sends corrected codes.  The
+        # correction is by card NAME against spec ability_ids (Musketeer AND
+        # IceGolemite), since live player.heroes is always [].
+        _hero_shadow: dict[str, Any] = {}
+        if self._hero_mode() in ("shadow", "on"):
+            try:
+                from hog26.hero_evo_shadow import corrected_hand_form_code
+
+                _hero_names = self._hero_card_names()
+                _corrected: list[int] = []
+                for _n in hand_names:
+                    _fl = self._fl_card_id(_n)
+                    _spec = self.specs.get(_fl) if _fl else None
+                    _corrected.append(corrected_hand_form_code(
+                        str(_n).replace(" ", ""), hero_cards=_hero_names,
+                        own_play_count=int(self._own_play_counts.get(_n, 0)),
+                        has_evo_form=bool(_spec and _spec.get("evo_form"))))
+                _diff = [i for i in range(min(len(_corrected), len(form_codes)))
+                         if _corrected[i] != form_codes[i]]
+                _hero_shadow["hand_form_codes"] = list(_corrected)
+                _hero_shadow["hand_diff_slots"] = _diff
+                if _diff:
+                    self.stats["hero_shadow_hand_diff"] += 1
+                    self.stats["hero_shadow_hand_diff_slots"] += len(_diff)
+                if self._hero_mode() == "on":
+                    form_codes = list(_corrected)
+            except Exception:
+                pass
         costs = []
         for cid in hand_fl:
             spec = self.specs.get(cid)
@@ -1850,9 +3130,28 @@ class FirstLightBridge:
         for slot in range(4):
             if hand_fl[slot] <= 0 or effective < costs[slot]:
                 hand_slots[slot] = False
+        # Short per-slot refusal backoff (Game-12 retry storm guard): a card
+        # slot the phone just refused stays masked for 30 ticks instead of
+        # being re-emitted on every 10-tick decision while the hand is frozen.
+        _tick = int(frame.tick)
+        expired = [s for s, until in self._refused_slot_until.items() if until <= _tick]
+        for s in expired:
+            self._refused_slot_until.pop(s, None)
+        for s in list(self._refused_slot_until):
+            if 0 <= s < 4:
+                if hand_slots[s]:
+                    self.stats["refusal_slot_blocked"] += 1
+                hand_slots[s] = False
         for slot in bad_hand_slots:  # substituted slots are placeholders, never playable
             if 0 <= slot < 4:
                 hand_slots[slot] = False
+
+        # Opt-in Hero ability state: filled below (after entity ids exist) and
+        # attached to OUR player only when enable_hero_abilities is set.
+        hero_ability_state: dict[str, Any] = {}
+        hero_runtime_states: list[dict[str, Any]] = []
+        hero_provenance: dict[str, Any] | None = None
+        hero_sources: list[int] = []
 
         def player_dict(owner: int) -> dict[str, Any]:
             p = frame.players[owner]
@@ -1862,8 +3161,11 @@ class FirstLightBridge:
                 "tower_ids": [TOWER_ENTITY_ID[(owner, k)] for k in ("king", "princess_left", "princess_right")],
                 "revealed_cards": [],
                 "evolution_state": {},
-                "ability_state": {},
+                "ability_state": dict(hero_ability_state) if owner == team else {},
             }
+            if owner == team and hero_runtime_states:
+                base["ability_runtime_states"] = [dict(s) for s in hero_runtime_states]
+                base["runtime_provenance"] = dict(hero_provenance or {})
             if owner == team:
                 base.update({
                     "elixir_exact": float(p.elixir_milli) / 1000.0,
@@ -1891,6 +3193,13 @@ class FirstLightBridge:
         for u in frame.units:
             if u.kind in (2, 3):
                 continue
+            if _is_visual_dummy(getattr(u, "name", None)):
+                # TombstoneHero visual props: counted once per uid for the
+                # audit, then dropped before any alias/fallback accounting.
+                if u.uid not in self._visual_dummy_uids:
+                    self._visual_dummy_uids.add(u.uid)
+                    self.stats["visual_dummies_ignored"] += 1
+                continue
             _bottle = u.kind == 1 and (u.hp is None or int(u.hp) <= 0) and (u.max_hp is None or int(u.max_hp) <= 0)
             if u.hp is not None and int(u.hp) <= 0 and not _bottle:
                 continue
@@ -1915,18 +3224,65 @@ class FirstLightBridge:
             bits = status_bits(u) or 0
             hero = bool(bits & 16)
             evo = bool(bits & 8)
-            if not evo and not hero:
-                # Evo-by-cycle inference (frame evo bit empty live): plays
-                # 3, 6, 9, ... of an evolution card are evolved.
-                _spec = self.specs.get(fl) or {}
-                if _spec.get("evo_form"):
-                    _counts = self._own_play_counts if int(u.team) == team else self._opp_play_counts
-                    _n = int(_counts.get(str(_spec.get("name")), 0))
-                    if _n >= 3 and _n % 3 == 0:
+            if self._hero_mode() in ("shadow", "on"):
+                # Task 19.4: live status_bits are always 0; the unit NAME
+                # carries the form (IceGolemiteHero, Cannon_EV1, ...).
+                try:
+                    from hog26.hero_evo_shadow import detect_form_kind
+
+                    _fk = detect_form_kind(str(getattr(u, "name", "") or ""))
+                    if _fk.is_hero != hero or _fk.is_evo != evo:
+                        _hero_shadow.setdefault("entity_diff_units", 0)
+                        _hero_shadow["entity_diff_units"] += 1
+                        self.stats["hero_shadow_entity_diff_units"] += 1
+                    if self._hero_mode() == "on" and (_fk.is_hero or _fk.is_evo):
+                        hero = hero or _fk.is_hero
+                        evo = evo or _fk.is_evo
+                        _gid2 = self._global_id(fl, str(u.name) if u.name else None,
+                                               hero=hero, evo=evo)
+                        if _gid2 is not None:
+                            gid = _gid2
+                except Exception:
+                    pass
+            _evo_uids = getattr(self, "_evo_uids", None)
+            if _evo_uids is None:
+                _evo_uids = {}
+                self._evo_uids = _evo_uids
+            _uid = getattr(u, "uid", None)
+            if not hero:
+                if _uid is not None and _uid in _evo_uids:
+                    _cached_evo = bool(_evo_uids[_uid])
+                    if _cached_evo and not evo:
                         evo_gid = self._global_id(fl, str(u.name) if u.name else None, hero=False, evo=True)
                         if evo_gid is not None:
                             gid = evo_gid
                             evo = True
+                    elif not _cached_evo and evo:
+                        _evo_uids[_uid] = True
+                else:
+                    if not evo:
+                        # Evo-by-cycle inference (frame evo bit empty live): plays
+                        # 3, 6, 9, ... of an EQUIPPED evolution card are evolved.
+                        # Latch per-uid at first observation so older basic units
+                        # never retroactively flip into Evo on play #3.
+                        _spec = self.specs.get(fl) or {}
+                        if _spec.get("evo_form"):
+                            _unit_team = int(u.team)
+                            _raw_name = str(_spec.get("name") or "")
+                            _norm_name = _raw_name.replace(" ", "")
+                            _team_evo = self._equipped_evo_for_team(_unit_team, team)
+                            if _norm_name in _team_evo or _raw_name in _team_evo:
+                                _counts = self._own_play_counts if _unit_team == team else self._opp_play_counts
+                                _n = int(_counts.get(_raw_name, 0))
+                                if _norm_name != _raw_name:
+                                    _n += int(_counts.get(_norm_name, 0))
+                                if _n >= 3 and _n % 3 == 0:
+                                    evo_gid = self._global_id(fl, str(u.name) if u.name else None, hero=False, evo=True)
+                                    if evo_gid is not None:
+                                        gid = evo_gid
+                                        evo = True
+                    if _uid is not None:
+                        _evo_uids[_uid] = bool(evo)
             kind_str = "hero" if hero else ("building" if u.kind == 1 else "troop")
             first = self._first_seen.get(u.uid, int(frame.tick))
             age_ms = max(0, (int(frame.tick) - int(first)) * 50)
@@ -1934,7 +3290,7 @@ class FirstLightBridge:
             batch = self._first_seen.get(u.uid, int(frame.tick))
             _scale = self._hp_scale(str(u.name) if u.name else None, float(u.max_hp or 0))
             if _bottle:  # e.g. RageBarbarianBottle: hp=-1 sentinel upstream
-                _nominal = l11_hp_table().get(str(u.name), 600.0)
+                _nominal = l11_hp_for_form(str(u.name)) or 600.0
                 self.stats["bottle_nominal_hp"] += 1
                 _hp_val: float | None = _nominal
                 _max_val: float | None = _nominal
@@ -2044,6 +3400,116 @@ class FirstLightBridge:
         # (ids were assigned above in frame order; targets later in the list
         #  for earlier entities are patched on the next frame at the latest)
 
+        if self.enable_hero_abilities:
+            _tick = int(frame.tick)
+            _musks = [
+                u for u in frame.units
+                if _is_musketeer_form(getattr(u, "name", ""))
+                and int(u.team) == team
+                and not (u.hp is not None and int(u.hp) <= 0)
+            ]
+            if self._hero_mode() == "on":
+                # Task 19.4: ANY hero card (spec ability_ids: Musketeer AND
+                # IceGolemite), detected from the unit-name suffix.
+                try:
+                    from hog26.hero_evo_shadow import detect_form_kind
+
+                    _hero_names = self._hero_card_names()
+                    _extra = [
+                        u for u in frame.units
+                        if int(u.team) == team
+                        and not (u.hp is not None and int(u.hp) <= 0)
+                        and detect_form_kind(str(getattr(u, "name", "") or "")).base_name.replace(" ", "") in _hero_names
+                        and u not in _musks
+                    ]
+                    _musks = _extra + _musks
+                except Exception:
+                    pass
+        if self._hero_mode() in ("shadow", "on"):
+            # Shadow divergence for abilities: corrected availability (any
+            # hero card alive + cooldown + elixir) vs the Musketeer-only path.
+            try:
+                from hog26.hero_evo_shadow import ability_shadow_state, detect_form_kind
+
+                _hero_names = self._hero_card_names()
+                _avail = []
+                for _hn in sorted(_hero_names):
+                    _alive = sum(
+                        1 for u in frame.units
+                        if int(u.team) == team
+                        and not (u.hp is not None and int(u.hp) <= 0)
+                        and detect_form_kind(str(getattr(u, "name", "") or "")).base_name.replace(" ", "") == _hn)
+                    _ticks_since = (
+                        None if self._hero_ability_last_tick is None
+                        else int(frame.tick) - int(self._hero_ability_last_tick)
+                    )
+                    _st = ability_shadow_state(
+                        hero_card=_hn, alive_hero_units=_alive,
+                        ticks_since_last_use=_ticks_since,
+                        elixir=float(own.elixir_milli) / 1000.0)
+                    _st.pop("available", None)
+                    _avail.append({**_st, "alive": _alive,
+                                   "available": bool(_st["present"] and _st["cooldown_ok"] and _st["elixir_ok"])})
+                _hero_shadow["abilities"] = _avail
+                # Divergence vs the (Musketeer-only) synthesis below is
+                # counted after synthesis, once hero_sources is populated.
+            except Exception:
+                pass
+        if self.enable_hero_abilities:
+            if not _musks:
+                self._hero_ability_uid = None
+                self._hero_ability_last_tick = None
+            else:
+                # Prefer a unit carrying the native Hero bit; live Null reports
+                # sometimes omit it, so a plain alive Musketeer is also valid.
+                _u = next((u for u in _musks if (status_bits(u) or 0) & 16), _musks[0])
+                if self._hero_ability_uid != getattr(_u, "uid", None):
+                    self._hero_ability_uid = getattr(_u, "uid", None)
+                    self._hero_ability_last_tick = None
+                _cd_ok = (self._hero_ability_last_tick is None
+                          or _tick - self._hero_ability_last_tick >= 22_000 // 50)
+                _elixir_ok = float(own.elixir_milli) / 1000.0 >= 3.0
+                _eid = self._entity_ids.get(getattr(_u, "uid", None))
+                _fl = self._fl_card_id("Musketeer")
+                if self._hero_mode() == "on":
+                    _cn = self._unit_card_name(_u)
+                    _cand = self._fl_card_id(str(_cn).replace(" ", "")) if _cn else None
+                    if _cand is not None and (self.specs.get(_cand) or {}).get("ability_ids"):
+                        _fl = _cand
+                if _cd_ok and _elixir_ok and _eid is not None and _fl is not None:
+                    _aid = str(((self.specs.get(_fl) or {}).get("ability_ids")
+                                or ["Musketeer_hero_Ability"])[0])
+                    _state = {
+                        "version": "ability-runtime-state.v1",
+                        "ability_id": _aid,
+                        "source_entity": int(_eid),
+                        "phase": "ready",
+                        "elixir_cost": 3.0,
+                        "available": True,
+                        "charges": 1,
+                        "attributes": {"source_card_id": int(_fl), "controller_slot": 0},
+                    }
+                    hero_ability_state[_aid] = _state
+                    hero_runtime_states = [_state]
+                    hero_provenance = {
+                        "version": "semantic-provenance.v1",
+                        "field_evidence": {
+                            "ability_runtime_states": "native_derived",
+                            "evolution_runtime_states": "not_applicable",
+                        },
+                    }
+                    hero_sources = [int(_eid)]
+        if self._hero_mode() in ("shadow", "on"):
+            try:
+                _avail = _hero_shadow.get("abilities") or []
+                if any(a.get("available") for a in _avail) != bool(hero_sources):
+                    self.stats["hero_shadow_ability_diff"] += 1
+                _hero_shadow["mode"] = self._hero_mode()
+                _hero_shadow["tick"] = int(frame.tick)
+                self._hero_shadow_last = dict(_hero_shadow)
+            except Exception:
+                pass
+
         pending_actions = []
         for pend in self._pending:
             pending_actions.append({
@@ -2055,7 +3521,7 @@ class FirstLightBridge:
                     "execute_offset_ticks": 1, "next_decision_ticks": DECISION_TICKS,
                 },
                 "requested_tick": pend.tick,
-                "expected_execution_tick": pend.tick + 20,
+                "expected_execution_tick": pend.tick + int(getattr(self, "deploy_delay_ticks", 20)),
                 "status": "queued",
             })
 
@@ -2064,25 +3530,29 @@ class FirstLightBridge:
             "tier": "fair",
             "owner": team,
             "tick": int(frame.tick),
-            # Native BattleEnv time: remaining_ms counts down from tick 6000.
+            # Native BattleEnv time: remaining_ms counts down from tick 6000
+            # (so it extends through the 120 s overtime: 120000 at tick 3600).
             # Omitting it made the tensorizer scalar constant 300000 (match
             # always at its start), which froze the policy into WAIT-until-10.
+            # Task 19.3: phase/elapsed are tick-derived (>=3600 => overtime);
+            # live frames never set frame.overtime.
             "time": {
                 "elapsed_ms": int(frame.tick) * 50,
                 "remaining_ms": max(0, (6000 - int(frame.tick)) * 50),
                 "tick_ms": 50,
                 "elixir_multiplier": 1.0 if int(frame.tick) < 2400 else (2.0 if int(frame.tick) < 4800 else 28000.0 / 9300.0),
             },
-            "phase": "overtime" if getattr(frame, "overtime", False) else "regulation",
+            "phase": self._phase_at(frame),
             "players": [player_dict(0), player_dict(1)],
             "towers": self._tower_rows(frame, team),
             "entities": entities,
             "events": list(self._pending_events),
             "action_mask": {
-                "kinds": {"wait": True, "play_card": any(hand_slots)},
+                "kinds": {"wait": True, "play_card": any(hand_slots),
+                          **({"activate_ability": True} if hero_sources else {})},
                 "hand_slots": hand_slots,
                 "placement_masks": entries,
-                "ability_sources": [],
+                "ability_sources": list(hero_sources),
                 "target_entities": [],
                 "reasons": {
                     "effective_elixir": effective,
@@ -2136,7 +3606,15 @@ class FirstLightBridge:
         decks[opp] = tuple(new_opp)
         self._decks = (decks[0], decks[1])
         tags = [self._form_tags[0], self._form_tags[1]] if self._form_tags else [(), ()]
-        _opp_evo = {str(n) for n, c in self._opp_play_counts.items() if int(c) >= 2}
+        _opp_evo = {str(n).replace(" ", "") for n, c in self._opp_play_counts.items() if int(c) >= 2}
+        _opp_evo.update(self._normalize_evo_rows(getattr(frame.players[opp], "evo", []) or []))
+        _opp_evo = {n for n in _opp_evo if any(
+            str(s.get("name") or "").replace(" ", "") == n and s.get("evo_form")
+            for s in self.specs.values()
+        )}
+        _opp_evo = set(sorted(_opp_evo)[:2])
+        if hasattr(self, "_equipped_evo_by_team"):
+            self._equipped_evo_by_team[opp] = set(_opp_evo)
         tags[opp] = self._form_tags_for(frame.players[opp], self._decks[opp], equipped_evo=_opp_evo)
         self._form_tags = (tags[0], tags[1])
         self._opp_restarts += 1
@@ -2160,7 +3638,14 @@ class FirstLightBridge:
 
     # -- main step ---------------------------------------------------------------
 
+    def consume_ability_emits(self) -> list[dict[str, Any]]:
+        """Return (and clear) native ``activate_ability`` actions from the last step."""
+        out = list(getattr(self, "ability_emits", []))
+        self.ability_emits = []
+        return out
+
     def step(self, frame: Any) -> Play | None:
+        self.ability_emits = []  # per-step emissions for the Hero tapper
         try:
             return self._step(frame)
         except Exception:
@@ -2233,6 +3718,7 @@ class FirstLightBridge:
                 print(f"firstlight[{self.spec}]: battle end inspector {self._inspector.summary()} "
                       f"dropped_entities={len(self._dropped_uids)} "
                       f"unknown_cards={dict(self._dropped_names)} "
+                      f"alias_counts={dict(getattr(self, 'alias_counts', {}) or {})} "
                       f"stats={diff}", flush=True)
             return None
         if self.team is None:
@@ -2243,6 +3729,15 @@ class FirstLightBridge:
             except Exception:
                 return None
         team = int(self.team)
+        if self.anti_leak_ticks > 0:
+            # Count leaking frames even on ticks where the gate is not polled:
+            # live frames are 50 ms apart, so 40 frames == 2.0 s of full bar.
+            try:
+                self._anti_leak_guard.observe(
+                    tick=int(frame.tick), elixir_milli=int(frame.players[team].elixir_milli),
+                )
+            except Exception:
+                self._anti_leak_guard.reset()
         self._ensure_episode_meta(frame, team)
         if self._sanitized_hand(frame.players[team]) is None:
             # Transient invalid hand with no substitute: hold this tick as WAIT
@@ -2253,6 +3748,17 @@ class FirstLightBridge:
         self._track_opp_spells(frame, team)
         self._track_entities_and_events(frame, team)
         self._retire_pending(frame, team)
+        if self.bridge_defense_ticks > 0:
+            # Per-frame detect: a fresh enemy troop at the river arms an
+            # immediate defensive ACT at the next decision poll.
+            try:
+                self._bridge_guard.observe(
+                    tick=int(frame.tick),
+                    uids=bridge_threat_uids(frame, team),
+                    elixir_milli=int(frame.players[team].elixir_milli),
+                )
+            except Exception:
+                self._bridge_guard.reset()
         if self._opp_deck_dirty and self._started:
             self._opp_deck_dirty = False
             if self._reconcile_opp_deck(frame, team):
@@ -2313,7 +3819,47 @@ class FirstLightBridge:
         self._pending_events = []
         self._replay_pending = False
         self.stats["acts"] += 1
-        return self._actions_to_play(frame, team, resp.get("actions") or [])
+        actions = resp.get("actions") or []
+        debug = resp.get("debug") or {}
+        n_legal = int(debug.get("n_legal_candidates", 0) or 0)
+        if "gate" in debug:
+            gate_wait = int(debug["gate"]) == 0  # GATE_WAIT == 0
+        else:  # older debug servers: WAIT decodes to no actions
+            gate_wait = not actions
+        # The enhanced server also returns ``forced_actions``: the model's own
+        # argmax legal candidate + tile under a forced ACT gate.  Both timing
+        # overrides below replay that action; neither substitutes a policy.
+        forced = list(debug.get("forced_actions") or resp.get("forced_actions") or [])
+
+        # Bridge pressure first: a fresh threat at the river must not wait for
+        # the policy's ~60-tick natural cadence.  Consume the armed threats
+        # even when no legal forced action exists, so we never spin every act.
+        if (self.bridge_defense_ticks > 0
+                and self._bridge_guard.should_force(
+                    tick=tick, gate_wait=gate_wait,
+                    last_play_tick=self._last_play_tick)):
+            self._bridge_guard.mark_fired(tick=tick)
+            _forced_bd = self._apply_counter_efficiency(frame, team, forced, debug, source="bridge_defense")
+            override = self._actions_to_play(frame, team, _forced_bd) if _forced_bd else None
+            if override is not None:
+                self.stats["bridge_defense_forced"] += 1
+                self._note_recent_def(override)
+                return override
+
+        if self.anti_leak_ticks > 0:
+            # Keep per-frame tracking aware of candidate availability; the
+            # server reports it on every act (with gate_bias/sample or the
+            # anti-leak guard enabled the enhanced debug server is in use).
+            self._anti_leak_guard.set_n_legal(n_legal)
+            if self._anti_leak_guard.should_force(gate_wait=gate_wait):
+                _forced_al = self._apply_counter_efficiency(frame, team, forced, debug, source="anti_leak")
+                override = self._actions_to_play(frame, team, _forced_al) if _forced_al else None
+                if override is not None:
+                    self.stats["anti_leak_forced"] += 1
+                    return override
+        return self._actions_to_play(
+            frame, team,
+            self._apply_counter_efficiency(frame, team, actions, debug, source="act"))
 
     def _log_once(self, msg: str) -> None:
         self._error_log_count += 1
@@ -2410,7 +3956,67 @@ class FirstLightBridge:
             slot=slot, card_id=fl, card_name=str(item["card_name"]),
             tick=int(frame.tick), grid=grid,
         ))
+        self._last_play_tick = int(frame.tick)
         return Play(slot, str(item["card_name"]), x, y, int(frame.tick))
+
+    # Task 19.1: minimum-sufficient counter suppression guard.  DEFAULT OFF
+    # and only ever suppresses a redundant bridge-defense stack fired within
+    # RECENT_DEFENSE_WINDOW_TICKS of a >=3-elixir defensive play of the same
+    # card (hog26.counter_efficiency constants).  It never substitutes a card
+    # or tile, never touches activate_ability, and passes every other action
+    # through unchanged — no rules-engine over the policy.
+    def _apply_counter_efficiency(self, frame: Any, team: int, actions: list[dict[str, Any]],
+                                  debug: dict[str, Any] | None = None,
+                                  source: str = "act") -> list[dict[str, Any]]:
+        if not getattr(self, "counter_efficiency", False) or not actions:
+            return actions
+        if any(str(a.get("kind")) == "activate_ability" for a in actions if isinstance(a, dict)):
+            return actions
+        if source != "bridge_defense":
+            return actions
+        recent_tick = getattr(self, "_recent_def_tick", None)
+        recent_card = getattr(self, "_recent_def_card", None)
+        recent_cost = float(getattr(self, "_recent_def_cost", 0.0) or 0.0)
+        if recent_tick is None or not recent_card or recent_cost < 3.0:
+            return actions
+        tick = int(getattr(frame, "tick", 0) or 0)
+        if not (0 <= tick - int(recent_tick) < 50):
+            return actions
+        # Card the model wants to stack: trust the live hand slot, as
+        # _actions_to_play does.
+        hand: list[str] = []
+        try:
+            hand = [str(c) for c in frame.players[team].hand]  # type: ignore[index]
+        except Exception:
+            hand = []
+        for act in actions:
+            if not isinstance(act, dict) or str(act.get("kind")) != "play_card":
+                continue
+            slot = act.get("hand_slot")
+            card = hand[int(slot)] if slot is not None and 0 <= int(slot) < len(hand) else None
+            if card is not None and str(card) == str(recent_card):
+                try:
+                    self.stats["bridge_defense_suppressed_recent"] += 1
+                except Exception:
+                    pass
+                return []
+            break
+        return actions
+
+    def _note_recent_def(self, play: Any) -> None:
+        """Record a defensive play for the counter-efficiency suppression window."""
+        try:
+            card = str(play.card)
+            cost = 0.0
+            for spec in (getattr(self, "specs", {}) or {}).values():
+                if str(spec.get("name") or "").replace(" ", "") == card.replace(" ", ""):
+                    cost = float(spec.get("cost") or 0.0)
+                    break
+            self._recent_def_card = card
+            self._recent_def_cost = cost
+            self._recent_def_tick = int(play.tick)
+        except Exception:
+            pass
 
     def _actions_to_play(self, frame: Any, team: int, actions: list[dict[str, Any]]) -> Play | None:
         from royaleviser.model import Names
@@ -2421,6 +4027,16 @@ class FirstLightBridge:
         for act in actions:
             kind = str(act.get("kind"))
             if kind == "activate_ability":
+                # Opt-in Hero abilities: expose the native emission to the
+                # async ADB tapper instead of only counting it as dropped.
+                if self.enable_hero_abilities:
+                    self.ability_emits.append({
+                        "tick": int(frame.tick),
+                        "ability_id": str(act.get("ability_id") or ""),
+                        "action": dict(act),
+                    })
+                    if "Musketeer" in str(act.get("ability_id") or "") or self._hero_mode() == "on":
+                        self._hero_ability_last_tick = int(frame.tick)
                 self.stats["dropped_ability"] += 1
                 continue
             if kind != "play_card":
@@ -2447,6 +4063,16 @@ class FirstLightBridge:
             if not card_name or fl_id is None:
                 self.stats["bad_action"] += 1
                 continue
+            _spec_cost = (self.specs.get(int(fl_id)) or {}).get("cost")
+            _cost = float(_spec_cost) if _spec_cost is not None else 0.0
+            _reserved = sum(
+                float((self.specs.get(int(p.card_id)) or {}).get("cost") or 0.0)
+                for p in self._pending
+            )
+            _raw_elixir = float(frame.players[team].elixir_milli) / 1000.0
+            if _cost > _raw_elixir - _reserved + 1e-6:
+                self.stats["elixir_sanity_dropped"] += 1
+                continue
             adj = self._adjust_building_tile(frame, slot, int(fl_id), gx, gy)
             if adj is None:
                 continue
@@ -2462,11 +4088,11 @@ class FirstLightBridge:
 # --------------------------------------------------------------------------
 # Offline check + session inspection CLI
 
-def _check_spec(spec: str) -> int:
+def _check_spec(spec: str, *, anti_leak_ticks: int = 0) -> int:
     from royaleviser.model import Unit
     from hog26.live_bot_dryrun import synthetic_frame
 
-    bridge = FirstLightBridge(spec, team=0)
+    bridge = FirstLightBridge(spec, team=0, anti_leak_ticks=anti_leak_ticks)
     try:
         hand_cycle = ["HogRider", "Fireball", "Musketeer", "Skeletons", "IceSpirits", "Log", "Cannon", "IceGolemite"]
         plays: list[Play] = []
@@ -2537,13 +4163,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--inspect-session", help="summarize a --record-session JSONL log")
     parser.add_argument("--check", action="store_true", help="offline synthetic check for --bot spec")
     parser.add_argument("--bot", default="firstlight:specialist2")
+    parser.add_argument("--anti-leak-ticks", type=int, default=40,
+                        help="consecutive full-elixir frames before overriding a WAIT gate (0 disables)")
     args = parser.parse_args(argv)
     if args.inspect_session:
         print(json.dumps(inspect_session(args.inspect_session), indent=2, default=str))
         return 0
     if args.check:
         spec = args.bot.split(":", 1)[1] if args.bot.startswith("firstlight:") else args.bot
-        return _check_spec(spec)
+        return _check_spec(spec, anti_leak_ticks=int(args.anti_leak_ticks))
     parser.error("pass --check or --inspect-session")
     return 2
 
