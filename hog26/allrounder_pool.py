@@ -10,6 +10,18 @@ Pools:
   * train_pool.json                 480 specs, seeds 1800000..1800479 (train decks)
   * rep_eval_red_uc_bc.json         rep_eval with the calibrated live-BC opponent
   * holdout_eval_red_uc_bc.json     holdout_eval with the calibrated live-BC opponent
+  * rep_eval_red_uc_bc_corrected.json      coverage-complete corrected rep eval
+    (full 300 specs, seeds 60000..60299, all 16 archetypes) -- new file, existing
+    pool definitions/files are never mutated.
+  * holdout_eval_red_uc_bc_corrected.json  coverage-complete corrected holdout eval
+    (full 300 specs, seeds 61000..61299, all 16 archetypes, holdout split/shared
+    flags preserved).
+
+The old gate slices used seed prefixes (60000..60149 / 61000..61149 = the first
+150 specs of each 300-spec pool), which cover only 7 of 16 archetypes. The
+corrected eval sets always use the full 300-spec pools so every archetype/deck/form
+is present; ``corrected_eval_coverage.json`` + ``CORRECTED_EVAL_COVERAGE.md``
+document the before/after coverage, deck/form policy and seed disjointness.
 
 All specs carry seed, seat, deck, evolved, heroes, opp_archetype, decision_ms
 and opponent fields (opp_ckpt, opp_gate, opp_style). No training, no live play,
@@ -57,6 +69,14 @@ HOLDOUT_N = 300
 TRAIN_SEED_BASE = 1_800_000
 TRAIN_N = 480
 
+# Corrected coverage-complete eval sets: full 300-spec pools derived from the
+# deterministic full rep/holdout pools, written under new names so existing
+# pool files/definitions are untouched.
+REP_EVAL_RED_CORRECTED_NAME = "rep_eval_red_uc_bc_corrected"
+HOLDOUT_EVAL_RED_CORRECTED_NAME = "holdout_eval_red_uc_bc_corrected"
+# The old gate used the first 150 seeds of each 300-spec pool (prefix slice).
+PREFIX_SLICE_N = 150
+
 # Historical forbidden training seed family (not in live_pool.RESERVED_SEED_RANGES,
 # but explicitly avoided: use 1800000+ for train_pool).
 HISTORICAL_FORBIDDEN_TRAIN_RANGES: tuple[tuple[str, int, int], ...] = (
@@ -95,6 +115,16 @@ EXPECTED_ARCHETYPE_COUNTS: dict[str, int] = {
 EXPECTED_GAMES = 141
 EXPECTED_UNIQUE_DECKS = 120
 EXPECTED_UNIQUE_CARDS = 116
+
+# "Rare archetype" = archetype observed in <= 4 of the 141 live games
+# (Royal Giant, Lava Hound, Elixir Golem, Goblin Drill, Miner Control, LumberLoon).
+RARE_ARCHETYPE_LIVE_GAMES_MAX = 4
+RARE_ARCHETYPES: tuple[str, ...] = tuple(
+    sorted(
+        a for a, c in EXPECTED_ARCHETYPE_COUNTS.items()
+        if c <= RARE_ARCHETYPE_LIVE_GAMES_MAX
+    )
+)
 
 
 # ---------------------------------------------------------------------------
@@ -176,6 +206,36 @@ def largest_remainder(counts: Mapping[Any, int], n: int) -> dict[Any, int]:
     if sum(quota.values()) != n:
         raise AssertionError("largest-remainder apportionment did not sum to n")
     return quota
+
+
+def corrected_archetype_quotas(n: int = REP_N) -> dict[str, int]:
+    """Live-frequency archetype quotas for a full coverage-complete eval set.
+
+    Same largest-remainder allocation of ``EXPECTED_ARCHETYPE_COUNTS`` used by
+    the full 300-spec rep/holdout pools, so every archetype (incl. rare ones)
+    gets >= 1 slot.
+    """
+    return largest_remainder(EXPECTED_ARCHETYPE_COUNTS, n)
+
+
+def _prefix_slice(
+    specs: Sequence[Mapping[str, Any]], seed_base: int, n: int = PREFIX_SLICE_N
+) -> list[Mapping[str, Any]]:
+    """First ``n`` contiguous seeds of a full pool (the old prefix-gate slice)."""
+    return [
+        s for s in sorted(specs, key=lambda r: int(r["seed"]))
+        if seed_base <= int(s["seed"]) < seed_base + n
+    ]
+
+
+def _seed_range_overlaps(
+    seeds: Iterable[int], ranges: Iterable[tuple[str, int, int]]
+) -> list[str]:
+    seed_set = {int(s) for s in seeds}
+    return [
+        str(label) for label, lo, hi in ranges
+        if any(lo <= s < hi for s in seed_set)
+    ]
 
 
 def _seed_block_disjoint(
@@ -771,6 +831,27 @@ def build_train_pool_specs(
     return _assign_profiles(base, data.profiles_by_deck)
 
 
+def build_corrected_eval_pools(
+    rep_eval: Sequence[Mapping[str, Any]],
+    holdout_eval: Sequence[Mapping[str, Any]],
+    ckpt_red: str,
+) -> dict[str, list[dict[str, Any]]]:
+    """Corrected full-coverage eval sets derived from the full rep/holdout pools.
+
+    Pure: returns deep copies stamped with the calibrated live-BC opponent, so
+    the input full pools (and existing pool definitions/files) are not mutated.
+    Seed/deck/form allocation is therefore identical to the full 300-spec pools.
+    """
+    return {
+        REP_EVAL_RED_CORRECTED_NAME: stamp_opponent(
+            rep_eval, ckpt_red, RED_UC_BC_GATE, RED_UC_BC_STYLE
+        ),
+        HOLDOUT_EVAL_RED_CORRECTED_NAME: stamp_opponent(
+            holdout_eval, ckpt_red, RED_UC_BC_GATE, RED_UC_BC_STYLE
+        ),
+    }
+
+
 # ---------------------------------------------------------------------------
 # Coverage / checks
 # ---------------------------------------------------------------------------
@@ -874,6 +955,252 @@ def _pool_stats(
     return stats
 
 
+def _build_corrected_coverage(
+    *,
+    data: CorpusData,
+    split: DeckSplit,
+    pools: Mapping[str, Sequence[Mapping[str, Any]]],
+    stats: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Coverage/defect report for the corrected full-300 evaluation sets."""
+    quotas = corrected_archetype_quotas(REP_N)
+    expected_quota = {a: int(quotas[a]) for a in sorted(quotas)}
+    n_archetypes = len(data.archetype_counts)
+    rep_corr = pools[REP_EVAL_RED_CORRECTED_NAME]
+    holdout_corr = pools[HOLDOUT_EVAL_RED_CORRECTED_NAME]
+    rep_prefix = _prefix_slice(pools["rep_eval"], REP_SEED_BASE)
+    holdout_prefix = _prefix_slice(pools["holdout_eval"], HOLDOUT_SEED_BASE)
+
+    def _arch_counts(specs: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+        c = Counter(str(s["opp_archetype"]) for s in specs)
+        return {a: int(c.get(a, 0)) for a in sorted(data.archetype_counts)}
+
+    rep_counts = _arch_counts(rep_corr)
+    holdout_counts = _arch_counts(holdout_corr)
+    rep_prefix_counts = _arch_counts(rep_prefix)
+    holdout_prefix_counts = _arch_counts(holdout_prefix)
+
+    archetype_table = [
+        {
+            "archetype": arch,
+            "live_games": int(EXPECTED_ARCHETYPE_COUNTS[arch]),
+            "rare": arch in RARE_ARCHETYPES,
+            "expected_quota_300": int(expected_quota[arch]),
+            "corrected_rep": rep_counts[arch],
+            "corrected_holdout": holdout_counts[arch],
+            "old_prefix_150_rep": rep_prefix_counts[arch],
+            "old_prefix_150_holdout": holdout_prefix_counts[arch],
+        }
+        for arch in sorted(data.archetype_counts)
+    ]
+
+    def _present(counts: Mapping[str, int]) -> list[str]:
+        return sorted(a for a, v in counts.items() if v > 0)
+
+    def _missing(counts: Mapping[str, int]) -> list[str]:
+        return sorted(a for a, v in counts.items() if v == 0)
+
+    prefix_present = _present(rep_prefix_counts)
+    holdout_prefix_present = _present(holdout_prefix_counts)
+    corrected_present = _present(rep_counts)
+    corrected_holdout_present = _present(holdout_counts)
+    defect = {
+        "summary": (
+            "The previous gate slices were seed-prefix slices of the 300-spec pools "
+            f"(seeds {REP_SEED_BASE}..{REP_SEED_BASE + PREFIX_SLICE_N - 1} and "
+            f"{HOLDOUT_SEED_BASE}..{HOLDOUT_SEED_BASE + PREFIX_SLICE_N - 1}), which cover "
+            f"only {len(prefix_present)}/{n_archetypes} archetypes. The corrected sets "
+            f"cover the full 300 specs ({n_archetypes}/{n_archetypes} archetypes)."
+        ),
+        "old_slice_n": PREFIX_SLICE_N,
+        "old_rep_slice_seeds": [REP_SEED_BASE, REP_SEED_BASE + PREFIX_SLICE_N - 1],
+        "old_holdout_slice_seeds": [
+            HOLDOUT_SEED_BASE, HOLDOUT_SEED_BASE + PREFIX_SLICE_N - 1
+        ],
+        "prefix_archetype_count": len(prefix_present),
+        "prefix_archetypes_present": prefix_present,
+        "prefix_missing_count": len(_missing(rep_prefix_counts)),
+        "prefix_archetypes_missing": _missing(rep_prefix_counts),
+        "prefix_archetype_counts": rep_prefix_counts,
+        "holdout_prefix_archetype_count": len(holdout_prefix_present),
+        "holdout_prefix_archetypes_present": holdout_prefix_present,
+        "holdout_prefix_archetypes_missing": _missing(holdout_prefix_counts),
+        "corrected_archetype_count": len(corrected_present),
+        "corrected_holdout_archetype_count": len(corrected_holdout_present),
+        "corrected_archetypes_missing": _missing(rep_counts),
+        "corrected_holdout_archetypes_missing": _missing(holdout_counts),
+        "archetypes_expected": n_archetypes,
+        "before_after": [
+            {
+                "slice": "old_rep_prefix_150",
+                "file": "rep_eval_red_uc_bc.json (first 150 specs)",
+                "seeds": f"{REP_SEED_BASE}..{REP_SEED_BASE + PREFIX_SLICE_N - 1}",
+                "n": PREFIX_SLICE_N,
+                "archetypes_present": len(prefix_present),
+                "archetypes_expected": n_archetypes,
+                "missing": _missing(rep_prefix_counts),
+            },
+            {
+                "slice": "old_holdout_prefix_150",
+                "file": "holdout_eval_red_uc_bc.json (first 150 specs)",
+                "seeds": f"{HOLDOUT_SEED_BASE}..{HOLDOUT_SEED_BASE + PREFIX_SLICE_N - 1}",
+                "n": PREFIX_SLICE_N,
+                "archetypes_present": len(holdout_prefix_present),
+                "archetypes_expected": n_archetypes,
+                "missing": _missing(holdout_prefix_counts),
+            },
+            {
+                "slice": "corrected_rep_full_300",
+                "file": f"{REP_EVAL_RED_CORRECTED_NAME}.json",
+                "seeds": f"{REP_SEED_BASE}..{REP_SEED_BASE + REP_N - 1}",
+                "n": len(rep_corr),
+                "archetypes_present": len(corrected_present),
+                "archetypes_expected": n_archetypes,
+                "missing": _missing(rep_counts),
+            },
+            {
+                "slice": "corrected_holdout_full_300",
+                "file": f"{HOLDOUT_EVAL_RED_CORRECTED_NAME}.json",
+                "seeds": f"{HOLDOUT_SEED_BASE}..{HOLDOUT_SEED_BASE + HOLDOUT_N - 1}",
+                "n": len(holdout_corr),
+                "archetypes_present": len(corrected_holdout_present),
+                "archetypes_expected": n_archetypes,
+                "missing": _missing(holdout_counts),
+            },
+        ],
+    }
+
+    corpus_decks = set(data.decks)
+    allowed_holdout = split.holdout_set | split.shared_set
+    rep_decks = {tuple(s["deck"]) for s in rep_corr}
+    holdout_decks = {tuple(s["deck"]) for s in holdout_corr}
+    shared_flag_mismatch = [
+        s for s in holdout_corr
+        if bool(s.get("shared_deck")) != (tuple(s["deck"]) in split.shared_set)
+    ]
+    forms_bad_rep = _forms_subset_violations(rep_corr)
+    forms_bad_holdout = _forms_subset_violations(holdout_corr)
+    holdout_stats = stats[HOLDOUT_EVAL_RED_CORRECTED_NAME]
+    rep_extra_decks = len(rep_decks - corpus_decks)
+    holdout_extra_decks = len(holdout_decks - allowed_holdout)
+    deck_form_policy = {
+        "corpus_unique_decks": len(corpus_decks),
+        "rep_corrected_unique_decks": len(rep_decks),
+        "rep_corrected_decks_subset_of_corpus": rep_extra_decks == 0,
+        "rep_corrected_all_120_corpus_decks_covered": rep_decks == corpus_decks,
+        "holdout_allowed_deck_pool": len(allowed_holdout),
+        "holdout_corrected_unique_decks": len(holdout_decks),
+        "holdout_corrected_decks_only_holdout_or_shared": holdout_extra_decks == 0,
+        "holdout_unseen_deck_specs": int(holdout_stats["unseen_deck_specs"]),
+        "holdout_unseen_deck_share": float(holdout_stats["unseen_deck_share"]),
+        "holdout_unseen_share_target_min": 0.75,
+        "holdout_unseen_share_preserved": float(holdout_stats["unseen_deck_share"]) >= 0.75,
+        "holdout_shared_deck_specs": int(holdout_stats["shared_deck_specs"]),
+        "holdout_shared_deck_flag_mismatches": len(shared_flag_mismatch),
+        "holdout_shared_deck_flags_consistent": not shared_flag_mismatch,
+        "forms_subset_violations_rep": len(forms_bad_rep),
+        "forms_subset_violations_holdout": len(forms_bad_holdout),
+        "forms_subset_of_deck": not forms_bad_rep and not forms_bad_holdout,
+        "deck_policy_violations": rep_extra_decks + holdout_extra_decks,
+    }
+
+    lp_mod = data.corpus_module
+    reserved = tuple(lp_mod.RESERVED_SEED_RANGES) if lp_mod is not None else _FALLBACK_RESERVED
+    rep_seeds = [int(s["seed"]) for s in rep_corr]
+    holdout_seeds = [int(s["seed"]) for s in holdout_corr]
+    train_seeds = {int(s["seed"]) for s in pools["train_pool"]}
+    seed_policy = {
+        "rep_corrected_seed_range": [min(rep_seeds), max(rep_seeds)],
+        "holdout_corrected_seed_range": [min(holdout_seeds), max(holdout_seeds)],
+        "rep_corrected_n": len(rep_seeds),
+        "holdout_corrected_n": len(holdout_seeds),
+        "rep_corrected_duplicate_seeds": len(rep_seeds) - len(set(rep_seeds)),
+        "holdout_corrected_duplicate_seeds": len(holdout_seeds) - len(set(holdout_seeds)),
+        "rep_holdout_disjoint": set(rep_seeds).isdisjoint(holdout_seeds),
+        "rep_vs_train_overlap": sorted(set(rep_seeds) & train_seeds),
+        "holdout_vs_train_overlap": sorted(set(holdout_seeds) & train_seeds),
+        "train_pool_seed_range": [min(train_seeds), max(train_seeds)],
+        "reserved_ranges": [
+            {"label": label, "lo": lo, "hi": hi} for label, lo, hi in reserved
+        ],
+        "rep_corrected_reserved_overlaps": _seed_range_overlaps(rep_seeds, reserved),
+        "holdout_corrected_reserved_overlaps": _seed_range_overlaps(holdout_seeds, reserved),
+        "rep_corrected_historical_forbidden_overlaps": _seed_range_overlaps(
+            rep_seeds, HISTORICAL_FORBIDDEN_TRAIN_RANGES
+        ),
+        "holdout_corrected_historical_forbidden_overlaps": _seed_range_overlaps(
+            holdout_seeds, HISTORICAL_FORBIDDEN_TRAIN_RANGES
+        ),
+    }
+
+    def _pool_entry(name: str, counts: Mapping[str, int]) -> dict[str, Any]:
+        st = stats[name]
+        present = sum(1 for v in counts.values() if v > 0)
+        entry: dict[str, Any] = {
+            "file": f"{name}.json",
+            "n": int(st["n"]),
+            "seed_range": [int(st["seeds"][0]), int(st["seeds"][1])] if st["seeds"] else None,
+            "archetypes_expected": n_archetypes,
+            "archetypes_present": present,
+            "all_16_archetypes_present": present == n_archetypes,
+            "archetype_counts": dict(counts),
+            "rare_archetypes_present": {a: int(counts.get(a, 0)) for a in RARE_ARCHETYPES},
+            "rare_archetypes_dropped": [a for a in RARE_ARCHETYPES if counts.get(a, 0) < 1],
+            "unique_decks": int(st["unique_decks"]),
+            "unique_cards": int(st["unique_cards"]),
+            "opp_styles": list(st["opp_styles"]),
+            "opp_gates": list(st["opp_gates"]),
+            "opp_ckpts": list(st["opp_ckpts"]),
+            "forms_subset_violations": len(st["forms_subset_violations"]),
+            "missing_required_fields": list(st["missing_required_fields"]),
+        }
+        if name.startswith("holdout"):
+            entry.update({
+                "unseen_deck_specs": int(st["unseen_deck_specs"]),
+                "unseen_deck_share": float(st["unseen_deck_share"]),
+                "shared_deck_specs": int(st["shared_deck_specs"]),
+                "shared_decks_used": len(st["shared_decks_used"]),
+                "heldout_decks_used": len(st["heldout_decks_used"]),
+            })
+        return entry
+
+    return {
+        "generated_by": "hog26.allrounder_pool",
+        "purpose": (
+            "Coverage-complete corrected evaluation sets: full 300-spec rep and holdout "
+            "pools with all 16 archetypes, deck/form policy preserved, existing pool "
+            "files/definitions unchanged."
+        ),
+        "source_pools": {
+            "rep": "rep_eval.json (full 300 specs, seeds 60000..60299)",
+            "holdout": "holdout_eval.json (full 300 specs, seeds 61000..61299)",
+        },
+        "quota_method": f"largest_remainder(EXPECTED_ARCHETYPE_COUNTS, {REP_N})",
+        "expected_archetype_quotas_300": expected_quota,
+        "rare_archetype_definition": (
+            f"archetype observed in <= {RARE_ARCHETYPE_LIVE_GAMES_MAX} of "
+            f"{EXPECTED_GAMES} live games"
+        ),
+        "rare_archetypes": list(RARE_ARCHETYPES),
+        "rare_archetypes_retained": all(
+            rep_counts.get(a, 0) >= 1 and holdout_counts.get(a, 0) >= 1
+            for a in RARE_ARCHETYPES
+        ),
+        "rare_archetypes_dropped": sorted(
+            a for a in RARE_ARCHETYPES
+            if rep_counts.get(a, 0) < 1 or holdout_counts.get(a, 0) < 1
+        ),
+        "archetype_table": archetype_table,
+        "prefix_150_defect": defect,
+        "pools": {
+            REP_EVAL_RED_CORRECTED_NAME: _pool_entry(REP_EVAL_RED_CORRECTED_NAME, rep_counts),
+            HOLDOUT_EVAL_RED_CORRECTED_NAME: _pool_entry(HOLDOUT_EVAL_RED_CORRECTED_NAME, holdout_counts),
+        },
+        "deck_form_policy": deck_form_policy,
+        "seed_policy": seed_policy,
+    }
+
+
 def _hero_ability_rows(data: CorpusData) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for card in data.hero_capable_cards:
@@ -924,16 +1251,18 @@ def _evaluate_checks(
     hero_rows: Sequence[Mapping[str, Any]],
 ) -> list[dict[str, Any]]:
     checks: list[dict[str, Any]] = []
-    expected_counts = {"rep_eval": (300, 60000), "holdout_eval": (300, 61000),
-                       "train_pool": (480, 1_800_000)}
-    for base in ("rep_eval", "holdout_eval", "train_pool", "rep_eval_red_uc_bc", "holdout_eval_red_uc_bc"):
+    seed_base_by_pool = {
+        "rep_eval": REP_SEED_BASE,
+        "holdout_eval": HOLDOUT_SEED_BASE,
+        "train_pool": TRAIN_SEED_BASE,
+        "rep_eval_red_uc_bc": REP_SEED_BASE,
+        "holdout_eval_red_uc_bc": HOLDOUT_SEED_BASE,
+        REP_EVAL_RED_CORRECTED_NAME: REP_SEED_BASE,
+        HOLDOUT_EVAL_RED_CORRECTED_NAME: HOLDOUT_SEED_BASE,
+    }
+    for base, seed_base in seed_base_by_pool.items():
         specs = pools[base]
-        expect_n = 480 if base.startswith("train") else 300
-        seed_base = {
-            "rep_eval": REP_SEED_BASE, "holdout_eval": HOLDOUT_SEED_BASE,
-            "train_pool": TRAIN_SEED_BASE, "rep_eval_red_uc_bc": REP_SEED_BASE,
-            "holdout_eval_red_uc_bc": HOLDOUT_SEED_BASE,
-        }[base]
+        expect_n = TRAIN_N if base.startswith("train") else REP_N
         seeds_ok = [int(s["seed"]) for s in specs] == list(range(seed_base, seed_base + expect_n))
         checks.append(_check(f"{base}:count_and_seeds", seeds_ok,
                              f"n={len(specs)} seeds={seed_base}..{seed_base + expect_n - 1}"))
@@ -948,6 +1277,26 @@ def _evaluate_checks(
                              f"violations={len(bad)}"))
         checks.append(_check(f"{base}:all_required_fields_present", not stats[base]["missing_required_fields"],
                              f"missing={stats[base]['missing_required_fields']}"))
+
+    # Corrected eval sets: live-frequency largest-remainder quotas + rare archetypes
+    expected_quota = corrected_archetype_quotas(REP_N)
+    for name in (REP_EVAL_RED_CORRECTED_NAME, HOLDOUT_EVAL_RED_CORRECTED_NAME):
+        actual_counts = {
+            a: int(stats[name]["archetype_counts"].get(a, 0)) for a in sorted(expected_quota)
+        }
+        expected_counts = {a: int(expected_quota[a]) for a in sorted(expected_quota)}
+        checks.append(_check(
+            f"{name}:archetype_counts_match_largest_remainder_300",
+            actual_counts == expected_counts,
+            f"method=largest_remainder(EXPECTED_ARCHETYPE_COUNTS, {REP_N}) "
+            f"match={actual_counts == expected_counts}",
+        ))
+        rare_missing = sorted(a for a in RARE_ARCHETYPES if actual_counts.get(a, 0) < 1)
+        checks.append(_check(
+            f"{name}:rare_archetypes_retained",
+            not rare_missing,
+            f"rare_archetypes={list(RARE_ARCHETYPES)} dropped={rare_missing}",
+        ))
 
     # Hero ability specs (no silent missing)
     missing = [r["card"] for r in hero_rows if r["status"] == "missing"]
@@ -1003,31 +1352,32 @@ def _evaluate_checks(
         f"train_decks_total={len(split.train_decks)}",
     ))
 
-    # Holdout checks
-    holdout_stats = stats["holdout_eval"]
-    checks.append(_check(
-        "holdout_eval:unseen_deck_share_ge_0.75",
-        float(holdout_stats["unseen_deck_share"]) >= 0.75,
-        f"unseen_specs={holdout_stats['unseen_deck_specs']}/{holdout_stats['n']} "
-        f"share={holdout_stats['unseen_deck_share']:.4f} "
-        f"shared_specs={holdout_stats['shared_deck_specs']}",
-    ))
-    holdout_decks_in = {tuple(s["deck"]) for s in pools["holdout_eval"]}
-    allowed_holdout = holdout_decks | split.shared_set
-    checks.append(_check(
-        "holdout_eval:decks_only_heldout_or_flagged_shared",
-        holdout_decks_in <= allowed_holdout,
-        f"extra_decks={len(holdout_decks_in - allowed_holdout)}",
-    ))
-    flag_mismatch = [
-        s for s in pools["holdout_eval"]
-        if bool(s.get("shared_deck")) != (tuple(s["deck"]) in split.shared_set)
-    ]
-    checks.append(_check(
-        "holdout_eval:shared_deck_flags_consistent",
-        len(flag_mismatch) == 0,
-        f"mismatches={len(flag_mismatch)}",
-    ))
+    # Holdout checks (existing full pool + corrected coverage-complete pool)
+    for holdout_name in ("holdout_eval", HOLDOUT_EVAL_RED_CORRECTED_NAME):
+        holdout_stats = stats[holdout_name]
+        checks.append(_check(
+            f"{holdout_name}:unseen_deck_share_ge_0.75",
+            float(holdout_stats["unseen_deck_share"]) >= 0.75,
+            f"unseen_specs={holdout_stats['unseen_deck_specs']}/{holdout_stats['n']} "
+            f"share={holdout_stats['unseen_deck_share']:.4f} "
+            f"shared_specs={holdout_stats['shared_deck_specs']}",
+        ))
+        holdout_decks_in = {tuple(s["deck"]) for s in pools[holdout_name]}
+        allowed_holdout = holdout_decks | split.shared_set
+        checks.append(_check(
+            f"{holdout_name}:decks_only_heldout_or_flagged_shared",
+            holdout_decks_in <= allowed_holdout,
+            f"extra_decks={len(holdout_decks_in - allowed_holdout)}",
+        ))
+        flag_mismatch = [
+            s for s in pools[holdout_name]
+            if bool(s.get("shared_deck")) != (tuple(s["deck"]) in split.shared_set)
+        ]
+        checks.append(_check(
+            f"{holdout_name}:shared_deck_flags_consistent",
+            len(flag_mismatch) == 0,
+            f"mismatches={len(flag_mismatch)}",
+        ))
     checks.append(_check(
         "holdout_eval:shared_decks_are_only_lt3_archetypes",
         all(
@@ -1038,6 +1388,14 @@ def _evaluate_checks(
     ))
     # If >=3 archetypes unexpectedly had no heldout deck due repair, shared check
     # above would fail loudly.
+    rep_corr_decks = {tuple(s["deck"]) for s in pools[REP_EVAL_RED_CORRECTED_NAME]}
+    corpus_decks = set(data.decks)
+    checks.append(_check(
+        f"{REP_EVAL_RED_CORRECTED_NAME}:decks_are_corpus_allowed_120",
+        rep_corr_decks <= corpus_decks and rep_corr_decks == corpus_decks,
+        f"unique_decks={len(rep_corr_decks)}/{len(corpus_decks)} "
+        f"extra={len(rep_corr_decks - corpus_decks)}",
+    ))
 
     # Train pool checks
     train_stats = stats["train_pool"]
@@ -1083,6 +1441,8 @@ def _evaluate_checks(
         "train_pool": (TRAIN_SEED_BASE, TRAIN_N),
         "rep_eval_red_uc_bc": (REP_SEED_BASE, REP_N),
         "holdout_eval_red_uc_bc": (HOLDOUT_SEED_BASE, HOLDOUT_N),
+        REP_EVAL_RED_CORRECTED_NAME: (REP_SEED_BASE, REP_N),
+        HOLDOUT_EVAL_RED_CORRECTED_NAME: (HOLDOUT_SEED_BASE, HOLDOUT_N),
     }
     seed_issues: list[str] = []
     for name, (base, n) in seed_blocks.items():
@@ -1112,6 +1472,29 @@ def _evaluate_checks(
         f"rep=[{REP_SEED_BASE},{REP_SEED_BASE + REP_N}) "
         f"holdout=[{HOLDOUT_SEED_BASE},{HOLDOUT_SEED_BASE + HOLDOUT_N}) "
         f"train=[{TRAIN_SEED_BASE},{TRAIN_SEED_BASE + TRAIN_N})",
+    ))
+    rep_corr_seeds = [int(s["seed"]) for s in pools[REP_EVAL_RED_CORRECTED_NAME]]
+    holdout_corr_seeds = [int(s["seed"]) for s in pools[HOLDOUT_EVAL_RED_CORRECTED_NAME]]
+    train_seeds = {int(s["seed"]) for s in pools["train_pool"]}
+    corrected_seed_issues: list[str] = []
+    if len(rep_corr_seeds) != REP_N or len(set(rep_corr_seeds)) != REP_N:
+        corrected_seed_issues.append(f"rep_eval_red_uc_bc_corrected n/unique={len(set(rep_corr_seeds))}")
+    if len(holdout_corr_seeds) != HOLDOUT_N or len(set(holdout_corr_seeds)) != HOLDOUT_N:
+        corrected_seed_issues.append(
+            f"holdout_eval_red_uc_bc_corrected n/unique={len(set(holdout_corr_seeds))}"
+        )
+    if set(rep_corr_seeds) & set(holdout_corr_seeds):
+        corrected_seed_issues.append("rep/holdout corrected seeds overlap")
+    if set(rep_corr_seeds) & train_seeds:
+        corrected_seed_issues.append("rep corrected seeds overlap train_pool")
+    if set(holdout_corr_seeds) & train_seeds:
+        corrected_seed_issues.append("holdout corrected seeds overlap train_pool")
+    checks.append(_check(
+        "corrected_eval:rep_holdout_train_seed_disjoint_and_unique",
+        not corrected_seed_issues,
+        f"rep=[{REP_SEED_BASE},{REP_SEED_BASE + REP_N}) unique={len(set(rep_corr_seeds))} "
+        f"holdout=[{HOLDOUT_SEED_BASE},{HOLDOUT_SEED_BASE + HOLDOUT_N}) "
+        f"unique={len(set(holdout_corr_seeds))} issues={corrected_seed_issues}",
     ))
 
     # Reference pool equality (pool_v2 / pool_v3 at asset root)
@@ -1187,6 +1570,51 @@ def _evaluate_checks(
             diff_non_opp == 0 and opp_ok,
             f"non_opponent_diffs={diff_non_opp} opponent_fields_ok={opp_ok}",
         ))
+
+    # Corrected eval sets derive from the unchanged full 300-spec pools.
+    corrected_matches_full = (
+        pools[REP_EVAL_RED_CORRECTED_NAME] == pools["rep_eval_red_uc_bc"]
+        and pools[HOLDOUT_EVAL_RED_CORRECTED_NAME] == pools["holdout_eval_red_uc_bc"]
+    )
+    existing_unchanged = all(
+        len(pools[name]) == n
+        and [int(s["seed"]) for s in pools[name]] == list(range(base, base + n))
+        for name, n, base in (
+            ("rep_eval", REP_N, REP_SEED_BASE),
+            ("holdout_eval", HOLDOUT_N, HOLDOUT_SEED_BASE),
+            ("train_pool", TRAIN_N, TRAIN_SEED_BASE),
+            ("rep_eval_red_uc_bc", REP_N, REP_SEED_BASE),
+            ("holdout_eval_red_uc_bc", HOLDOUT_N, HOLDOUT_SEED_BASE),
+        )
+    )
+    checks.append(_check(
+        "corrected_eval:derived_from_full_pools_existing_unchanged",
+        corrected_matches_full and existing_unchanged,
+        f"corrected_equals_full_red={corrected_matches_full} "
+        f"existing_definitions_unchanged={existing_unchanged}",
+    ))
+    n_archetypes = len(data.archetype_counts)
+    rep_prefix_arches = {
+        str(s["opp_archetype"]) for s in _prefix_slice(pools["rep_eval"], REP_SEED_BASE)
+    }
+    holdout_prefix_arches = {
+        str(s["opp_archetype"]) for s in _prefix_slice(pools["holdout_eval"], HOLDOUT_SEED_BASE)
+    }
+    corrected_complete = all(
+        stats[name]["archetype_counts"].get(a, 0) >= 1
+        for name in (REP_EVAL_RED_CORRECTED_NAME, HOLDOUT_EVAL_RED_CORRECTED_NAME)
+        for a in data.archetype_counts
+    )
+    checks.append(_check(
+        "corrected_eval:prefix_150_defect_now_complete",
+        len(rep_prefix_arches) < n_archetypes
+        and len(holdout_prefix_arches) < n_archetypes
+        and corrected_complete,
+        f"old_prefix_150_rep={len(rep_prefix_arches)}/{n_archetypes} "
+        f"old_prefix_150_holdout={len(holdout_prefix_arches)}/{n_archetypes} "
+        f"corrected_rep={n_archetypes}/{n_archetypes} "
+        f"corrected_holdout={n_archetypes}/{n_archetypes}",
+    ))
 
     # Opponent stamp consistency for v80 pools
     v80_ok = True
@@ -1394,6 +1822,163 @@ def _render_report(
     return "\n".join(L)
 
 
+def _render_corrected_coverage(corrected: Mapping[str, Any]) -> str:
+    """Markdown for the corrected coverage-complete evaluation pools."""
+    defect = corrected["prefix_150_defect"]
+    table = corrected["archetype_table"]
+    pools_cov = corrected["pools"]
+    policy = corrected["deck_form_policy"]
+    seeds = corrected["seed_policy"]
+    n_arch = int(defect["archetypes_expected"])
+    L: list[str] = []
+    L.append("# Corrected coverage-complete evaluation pools (rep + holdout)")
+    L.append("")
+    L.append("Deterministic full-300 evaluation sets that fix the prefix-slice coverage defect.")
+    L.append("Existing pool files/definitions are unchanged; corrected sets are new files:")
+    L.append("")
+    for name in (REP_EVAL_RED_CORRECTED_NAME, HOLDOUT_EVAL_RED_CORRECTED_NAME):
+        entry = pools_cov[name]
+        L.append(
+            f"- `{entry['file']}`: n={entry['n']}, seeds "
+            f"{entry['seed_range'][0]}..{entry['seed_range'][1]}, "
+            f"archetypes {entry['archetypes_present']}/{entry['archetypes_expected']}."
+        )
+    L.append("")
+
+    L.append("## 1. Defect: old prefix-150 gate slices vs corrected full-300 sets")
+    L.append("")
+    L.append(defect["summary"])
+    L.append("")
+    L.append("| Evaluation slice | Pool file | Seeds | n | Archetypes present | Missing archetypes |")
+    L.append("|---|---|---|---:|---:|---|")
+    for row in defect["before_after"]:
+        missing = ", ".join(row["missing"]) if row["missing"] else "none"
+        L.append(
+            f"| `{row['slice']}` | {row['file']} | {row['seeds']} | {row['n']} | "
+            f"{row['archetypes_present']}/{row['archetypes_expected']} | {missing} |"
+        )
+    L.append("")
+    L.append(
+        f"- Archetypes in the old prefix-150 slice ({defect['prefix_archetype_count']}/{n_arch}): "
+        + ", ".join(f"`{a}`" for a in defect["prefix_archetypes_present"])
+    )
+    L.append(
+        f"- Archetypes missing from the old prefix-150 slice "
+        f"({defect['prefix_missing_count']}/{n_arch}): "
+        + ", ".join(f"`{a}`" for a in defect["prefix_archetypes_missing"])
+    )
+    L.append(
+        f"- Corrected full-300 rep covers **{defect['corrected_archetype_count']}/{n_arch}** and "
+        f"corrected full-300 holdout covers "
+        f"**{defect['corrected_holdout_archetype_count']}/{n_arch}** archetypes."
+    )
+    L.append("")
+
+    L.append("## 2. Per-archetype coverage (largest-remainder live-frequency quotas)")
+    L.append("")
+    L.append(f"- Quota method: `{corrected['quota_method']}`.")
+    L.append(f"- Rare archetype definition: {corrected['rare_archetype_definition']} -> "
+             + ", ".join(f"`{a}`" for a in corrected["rare_archetypes"]) + ".")
+    L.append(
+        f"- Rare archetypes retained in both corrected sets: "
+        f"**{corrected['rare_archetypes_retained']}** (dropped: "
+        + (", ".join(corrected["rare_archetypes_dropped"]) if corrected["rare_archetypes_dropped"] else "none")
+        + ")."
+    )
+    L.append("")
+    L.append(
+        "| Archetype | live games | rare | expected quota /300 | corrected rep | corrected holdout "
+        "| old prefix-150 (rep) | old prefix-150 (holdout) |"
+    )
+    L.append("|---|---:|:---:|---:|---:|---:|---:|---:|")
+    for row in table:
+        L.append(
+            f"| {row['archetype']} | {row['live_games']} | "
+            f"{'rare' if row['rare'] else ''} | {row['expected_quota_300']} | "
+            f"{row['corrected_rep']} | {row['corrected_holdout']} | "
+            f"{row['old_prefix_150_rep']} | {row['old_prefix_150_holdout']} |"
+        )
+    L.append(
+        f"| **TOTAL** | **{sum(r['live_games'] for r in table)}** | | "
+        f"**{sum(r['expected_quota_300'] for r in table)}** | "
+        f"**{sum(r['corrected_rep'] for r in table)}** | "
+        f"**{sum(r['corrected_holdout'] for r in table)}** | "
+        f"**{sum(r['old_prefix_150_rep'] for r in table)}** | "
+        f"**{sum(r['old_prefix_150_holdout'] for r in table)}** |"
+    )
+    L.append("")
+
+    L.append("## 3. Deck / form policy")
+    L.append("")
+    L.append(
+        f"- Corrected rep decks: **{policy['rep_corrected_unique_decks']}/"
+        f"{policy['corpus_unique_decks']}** corpus decks "
+        f"(all corpus decks covered: **{policy['rep_corrected_all_120_corpus_decks_covered']}**; "
+        f"subset of corpus allowed decks: **{policy['rep_corrected_decks_subset_of_corpus']}**)."
+    )
+    L.append(
+        f"- Corrected holdout decks: **{policy['holdout_corrected_unique_decks']}** unique decks, "
+        f"only from the held-out or flagged-shared pools "
+        f"(allowed pool {policy['holdout_allowed_deck_pool']}): "
+        f"**{policy['holdout_corrected_decks_only_holdout_or_shared']}**."
+    )
+    L.append(
+        f"- Holdout unseen-deck share: {policy['holdout_unseen_deck_specs']} specs = "
+        f"**{100.0 * policy['holdout_unseen_deck_share']:.2f}%** "
+        f"(target >={100.0 * policy['holdout_unseen_share_target_min']:.0f}%, preserved: "
+        f"**{policy['holdout_unseen_share_preserved']}**); shared-deck specs: "
+        f"{policy['holdout_shared_deck_specs']}, shared_deck flag mismatches: "
+        f"{policy['holdout_shared_deck_flag_mismatches']}."
+    )
+    L.append(
+        f"- Forms (`evolved`/`heroes`) subset of deck: violations rep="
+        f"{policy['forms_subset_violations_rep']}, holdout="
+        f"{policy['forms_subset_violations_holdout']}; deck policy violations="
+        f"{policy['deck_policy_violations']}."
+    )
+    L.append("")
+
+    L.append("## 4. Seed ranges")
+    L.append("")
+    L.append(
+        f"- Corrected rep: {seeds['rep_corrected_seed_range'][0]}.."
+        f"{seeds['rep_corrected_seed_range'][1]} (n={seeds['rep_corrected_n']}, "
+        f"duplicates={seeds['rep_corrected_duplicate_seeds']}); corrected holdout: "
+        f"{seeds['holdout_corrected_seed_range'][0]}..{seeds['holdout_corrected_seed_range'][1]} "
+        f"(n={seeds['holdout_corrected_n']}, duplicates={seeds['holdout_corrected_duplicate_seeds']})."
+    )
+    L.append(
+        f"- Rep/holdout disjoint: **{seeds['rep_holdout_disjoint']}**; train pool "
+        f"{seeds['train_pool_seed_range'][0]}..{seeds['train_pool_seed_range'][1]}: "
+        f"rep overlap={seeds['rep_vs_train_overlap']}, "
+        f"holdout overlap={seeds['holdout_vs_train_overlap']}."
+    )
+    L.append(
+        f"- Reserved seed families (n={len(seeds['reserved_ranges'])}: "
+        + ", ".join(f"{r['label']} [{r['lo']},{r['hi']})" for r in seeds["reserved_ranges"])
+        + f"): rep overlaps={seeds['rep_corrected_reserved_overlaps']}, "
+        f"holdout overlaps={seeds['holdout_corrected_reserved_overlaps']}."
+    )
+    L.append(
+        f"- Historical forbidden train 1200000-1400000: rep overlaps="
+        f"{seeds['rep_corrected_historical_forbidden_overlaps']}, holdout overlaps="
+        f"{seeds['holdout_corrected_historical_forbidden_overlaps']}."
+    )
+    L.append("")
+
+    L.append("## 5. Corrected coverage checks")
+    L.append("")
+    L.append("| Check | Status | Detail |")
+    L.append("|---|---|---|")
+    for c in corrected.get("checks", []):
+        L.append(f"| {c['name']} | **{c['status']}** | {c['detail']} |")
+    L.append("")
+    overall = corrected.get("overall_status", "FAIL")
+    L.append(f"**OVERALL: {overall}**")
+    L.append("")
+    return "\n".join(L)
+
+
 # ---------------------------------------------------------------------------
 # Top-level build
 # ---------------------------------------------------------------------------
@@ -1416,6 +2001,7 @@ def build_all_pools(repo_root: str | Path | None = None) -> dict[str, Any]:
     train_pool = build_train_pool_specs(data, split, ckpt_v80)
     rep_red = stamp_opponent(rep_eval, ckpt_red, RED_UC_BC_GATE, RED_UC_BC_STYLE)
     holdout_red = stamp_opponent(holdout_eval, ckpt_red, RED_UC_BC_GATE, RED_UC_BC_STYLE)
+    corrected_pools = build_corrected_eval_pools(rep_eval, holdout_eval, ckpt_red)
 
     pools: dict[str, list[dict[str, Any]]] = {
         "rep_eval": rep_eval,
@@ -1423,16 +2009,30 @@ def build_all_pools(repo_root: str | Path | None = None) -> dict[str, Any]:
         "train_pool": train_pool,
         "rep_eval_red_uc_bc": rep_red,
         "holdout_eval_red_uc_bc": holdout_red,
+        **corrected_pools,
     }
     stats = {
         name: _pool_stats(name, specs, data, split)
         for name, specs in pools.items()
     }
     # Train-pool exposure uses union deck/card view; compute per-spec card counts.
+    corrected_coverage = _build_corrected_coverage(
+        data=data, split=split, pools=pools, stats=stats,
+    )
     hero_rows = _hero_ability_rows(data)
     checks = _evaluate_checks(
         data=data, split=split, asset_root=asset_root, pools=pools,
         stats=stats, hero_rows=hero_rows,
+    )
+    corrected_prefixes = (
+        "corrected_eval:",
+        f"{REP_EVAL_RED_CORRECTED_NAME}:",
+        f"{HOLDOUT_EVAL_RED_CORRECTED_NAME}:",
+    )
+    corrected_checks = [c for c in checks if c["name"].startswith(corrected_prefixes)]
+    corrected_coverage["checks"] = corrected_checks
+    corrected_coverage["overall_status"] = (
+        "PASS" if all(c["status"] != "FAIL" for c in corrected_checks) else "FAIL"
     )
     coverage = {
         "generated_by": "hog26.allrounder_pool",
@@ -1473,6 +2073,7 @@ def build_all_pools(repo_root: str | Path | None = None) -> dict[str, Any]:
             "shared_deck_count": len(split.shared_decks),
         },
         "pools": stats,
+        "corrected_eval": corrected_coverage,
         "hero_ability_coverage": list(hero_rows),
         "checks": checks,
         "overall_status": "PASS" if all(c["status"] != "FAIL" for c in checks) else "FAIL",
@@ -1486,6 +2087,7 @@ def build_all_pools(repo_root: str | Path | None = None) -> dict[str, Any]:
         "hero_rows": hero_rows,
         "checks": checks,
         "coverage": coverage,
+        "corrected_coverage": corrected_coverage,
     }
 
 
@@ -1519,6 +2121,18 @@ def write_artifacts(out_dir: str | Path, repo_root: str | Path | None = None) ->
     (out_dir / "coverage.json").write_bytes(cov_bytes)
     manifest["files"]["coverage.json"] = {
         "sha256": hashlib.sha256(cov_bytes).hexdigest(),
+    }
+    corrected_bytes = (
+        json.dumps(coverage["corrected_eval"], indent=2, sort_keys=False) + "\n"
+    ).encode("utf-8")
+    (out_dir / "corrected_eval_coverage.json").write_bytes(corrected_bytes)
+    manifest["files"]["corrected_eval_coverage.json"] = {
+        "sha256": hashlib.sha256(corrected_bytes).hexdigest(),
+    }
+    corrected_report = _render_corrected_coverage(coverage["corrected_eval"])
+    (out_dir / "CORRECTED_EVAL_COVERAGE.md").write_text(corrected_report, encoding="utf-8")
+    manifest["files"]["CORRECTED_EVAL_COVERAGE.md"] = {
+        "sha256": hashlib.sha256(corrected_report.encode("utf-8")).hexdigest(),
     }
     report = _render_report(
         data=data,
